@@ -54,6 +54,10 @@ const Map<int, String> _reciterPhotoAssets = {
   25: 'assets/images/reciters/25.jpg',
   28: 'assets/images/reciters/28.jpg',
   29: 'assets/images/reciters/29.jpg',
+  // Extra recordings of reciters who already have a photo above.
+  33: 'assets/images/reciters/13.jpg', // Al-Minshawi, Mujawwad
+  34: 'assets/images/reciters/13.jpg', // Al-Minshawi, Al-Mushaf Al-Mu'allim
+  35: 'assets/images/reciters/12.jpg', // Al-Husary, Mujawwad
 };
 
 /// The asset path for [reciterId]'s real photo, or null if none is

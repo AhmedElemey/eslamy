@@ -1605,4 +1605,87 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get azkarCategoryQuranRecitationDescription =>
       'Supplications before and during Quran recitation';
+
+  @override
+  String get reciterStyleMuallim => 'Mu\'allim (Teaching)';
+
+  @override
+  String get offlineDownloadsTitle => 'Offline downloads';
+
+  @override
+  String get downloadSurahTooltip => 'Download for offline listening';
+
+  @override
+  String get downloadedSurahTooltip => 'Downloaded, plays without internet';
+
+  @override
+  String get downloadingSurahTooltip => 'Downloading, tap to cancel';
+
+  @override
+  String surahDownloadCompleted(String surah) {
+    return '$surah is ready to play offline';
+  }
+
+  @override
+  String surahDownloadFailed(String surah) {
+    return 'Couldn\'t download $surah. Check your connection and try again.';
+  }
+
+  @override
+  String get removeDownloadTitle => 'Remove download?';
+
+  @override
+  String removeDownloadMessage(String surah) {
+    return '$surah will stream from the internet again.';
+  }
+
+  @override
+  String get removeAction => 'Remove';
+
+  @override
+  String get offlineDownloadsEmpty =>
+      'Nothing downloaded yet. Download surahs to listen to them without internet.';
+
+  @override
+  String offlineDownloadsSummary(int count, String size) {
+    return '$count surahs · $size';
+  }
+
+  @override
+  String get downloadAllSurahsAction => 'Download all surahs';
+
+  @override
+  String get downloadAllSurahsTitle => 'Download the whole Quran?';
+
+  @override
+  String downloadAllSurahsMessage(String reciter) {
+    return 'All 114 surahs by $reciter will be saved on this device. This can take over 1 GB of storage and data, so a Wi-Fi connection is best.';
+  }
+
+  @override
+  String get downloadAction => 'Download';
+
+  @override
+  String get cancelDownloadsAction => 'Cancel downloads';
+
+  @override
+  String downloadsPendingLabel(int count) {
+    return '$count left to download';
+  }
+
+  @override
+  String get deleteAllDownloadsTitle => 'Delete all downloads?';
+
+  @override
+  String deleteAllDownloadsMessage(String reciter) {
+    return 'Every downloaded surah by $reciter will be removed from this device.';
+  }
+
+  @override
+  String get deleteAllAction => 'Delete all';
+
+  @override
+  String downloadSurahsForReciterHint(String reciter) {
+    return 'Pick surahs to save for $reciter';
+  }
 }

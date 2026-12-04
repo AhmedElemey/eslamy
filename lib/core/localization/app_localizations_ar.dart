@@ -1606,4 +1606,87 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get azkarCategoryQuranRecitationDescription =>
       'أدعية قبل التلاوة وأثناءها';
+
+  @override
+  String get reciterStyleMuallim => 'المصحف المعلّم';
+
+  @override
+  String get offlineDownloadsTitle => 'التلاوات المحمّلة';
+
+  @override
+  String get downloadSurahTooltip => 'تحميل للاستماع بدون إنترنت';
+
+  @override
+  String get downloadedSurahTooltip => 'محمّلة، تعمل بدون إنترنت';
+
+  @override
+  String get downloadingSurahTooltip => 'جارٍ التحميل، اضغط للإلغاء';
+
+  @override
+  String surahDownloadCompleted(String surah) {
+    return 'سورة $surah جاهزة للاستماع بدون إنترنت';
+  }
+
+  @override
+  String surahDownloadFailed(String surah) {
+    return 'تعذّر تحميل سورة $surah. تحقق من الاتصال وحاول مرة أخرى.';
+  }
+
+  @override
+  String get removeDownloadTitle => 'حذف التحميل؟';
+
+  @override
+  String removeDownloadMessage(String surah) {
+    return 'سيتم تشغيل سورة $surah من الإنترنت مرة أخرى.';
+  }
+
+  @override
+  String get removeAction => 'حذف';
+
+  @override
+  String get offlineDownloadsEmpty =>
+      'لا توجد تلاوات محمّلة بعد. حمّل السور لتستمع إليها بدون إنترنت.';
+
+  @override
+  String offlineDownloadsSummary(int count, String size) {
+    return '$count سورة · $size';
+  }
+
+  @override
+  String get downloadAllSurahsAction => 'تحميل كل السور';
+
+  @override
+  String get downloadAllSurahsTitle => 'تحميل المصحف كاملًا؟';
+
+  @override
+  String downloadAllSurahsMessage(String reciter) {
+    return 'سيتم حفظ ١١٤ سورة بصوت $reciter على هذا الجهاز. قد يستهلك ذلك أكثر من ١ جيجابايت من المساحة والبيانات، ويُفضّل استخدام الواي فاي.';
+  }
+
+  @override
+  String get downloadAction => 'تحميل';
+
+  @override
+  String get cancelDownloadsAction => 'إلغاء التحميل';
+
+  @override
+  String downloadsPendingLabel(int count) {
+    return 'متبقٍ $count للتحميل';
+  }
+
+  @override
+  String get deleteAllDownloadsTitle => 'حذف كل التحميلات؟';
+
+  @override
+  String deleteAllDownloadsMessage(String reciter) {
+    return 'سيتم حذف كل السور المحمّلة بصوت $reciter من هذا الجهاز.';
+  }
+
+  @override
+  String get deleteAllAction => 'حذف الكل';
+
+  @override
+  String downloadSurahsForReciterHint(String reciter) {
+    return 'اختر السور لحفظها بصوت $reciter';
+  }
 }
