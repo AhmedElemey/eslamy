@@ -12,6 +12,7 @@ import '../../../hifz/presentation/pages/hifz_page.dart';
 import '../../../hijri_calendar/presentation/pages/hijri_calendar_page.dart';
 import '../../../mosque_locator/presentation/pages/mosque_locator_page.dart';
 import '../../../prayer_times/presentation/pages/qibla_page.dart';
+import '../../../quran/presentation/pages/quran_downloads_page.dart';
 import '../../../quran/presentation/widgets/reciter_selection_widget.dart';
 import '../../../tafseer/presentation/pages/tafseer_index_page.dart';
 import '../../../settings/presentation/pages/settings_page.dart';
@@ -71,6 +72,11 @@ class MorePage extends StatelessWidget {
         const HijriCalendarPage(),
       ),
       _MoreItem(Icons.school_outlined, l10n.hifzProgress, const HifzPage()),
+      _MoreItem(
+        Icons.download_for_offline_outlined,
+        l10n.offlineDownloadsTitle,
+        const QuranDownloadsPage(),
+      ),
       _MoreItem(
         Icons.settings_outlined,
         l10n.settingsTitle,
