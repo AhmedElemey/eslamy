@@ -192,7 +192,7 @@ class BubbleOverlayService : Service() {
             PendingIntent.FLAG_IMMUTABLE,
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(resources.getIdentifier("ic_launcher", "mipmap", packageName))
+            .setSmallIcon(R.drawable.ic_stat_eslamy)
             .setContentTitle("Eslamy")
             .setPriority(NotificationCompat.PRIORITY_MIN)
             .setContentIntent(contentIntent)

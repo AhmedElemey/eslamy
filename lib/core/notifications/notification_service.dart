@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import '../localization/app_localizations.dart';
 import 'adhan_delivery.dart';
+import 'prayer_alert_preferences.dart';
 
 class NotificationService {
   static final NotificationService _instance = NotificationService._internal();
@@ -17,10 +18,19 @@ class NotificationService {
   bool _initialized = false;
   static const _dailyChannelId = 'daily_werd_v2';
   static const _adhanChannelId = 'adhan_calls_v3';
+  // Separate channels because Android ties the sound to the channel: these two
+  // use the device's normal notification sound instead of the adhan.
+  static const _prayerChannelId = 'prayer_time_v1';
+  static const _reminderChannelId = 'prayer_reminder_v1';
   String _dailyChannelName = 'Daily Wird';
   String _dailyChannelDescription = 'Daily reminder for your Wird';
   String _adhanChannelName = 'Adhan';
   String _adhanChannelDescription = 'Call-to-prayer alert at each prayer time';
+  String _prayerChannelName = 'Prayer times';
+  String _prayerChannelDescription =
+      'Prayer time notification without the adhan sound';
+  String _reminderChannelName = 'Prayer reminders';
+  String _reminderChannelDescription = 'Reminder shortly before each prayer';
 
   // Android plays the *full* adhan recording (android/app/src/main/res/raw/
   // adhan_full.mp3 — a native-resource copy of assets/audio/adhan_alafasy.mp3,
@@ -43,12 +53,23 @@ class NotificationService {
   // Channel id carries a version suffix because Android locks a channel's
   // sound *and* audio attributes at creation time; bump it again if either
   // ever changes, or existing installs keep the old channel's behavior.
-  static const _adhanPrayerNames = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+  static const _adhanPrayerNames = PrayerAlertPreferences.prayerNames;
   static const _adhanBaseId = 3000;
+  static const _reminderBaseId = 3100;
   // Prevents the foreground minute-tick from re-firing an Adhan that was
   // already shown (via scheduleAdhan's same-minute path, or a previous tick)
   // during this process lifetime.
   final Set<String> _firedAdhanKeys = <String>{};
+
+  // Rescheduling cancels and re-adds alerts one by one, so two overlapping
+  // runs (e.g. quick taps in the settings) could leave a mix of old and new.
+  Future<void> _prayerAlertQueue = Future.value();
+
+  Future<void> _enqueue(Future<void> Function() action) {
+    final run = _prayerAlertQueue.then((_) => action());
+    _prayerAlertQueue = run.catchError((_) {});
+    return run;
+  }
 
   Future<void> init({AppLocalizations? l10n}) async {
     // Timezone setup
@@ -61,7 +82,9 @@ class NotificationService {
       // tz.local remains whatever timezone package defaults to
     }
 
-    const android = AndroidInitializationSettings('@mipmap/ic_launcher');
+    // Android draws only a small icon's alpha channel, so the full-colour
+    // launcher icon would show up as a blank circle.
+    const android = AndroidInitializationSettings('ic_stat_eslamy');
     const ios = DarwinInitializationSettings(
       requestAlertPermission: true,
       requestSoundPermission: true,
@@ -83,6 +106,10 @@ class NotificationService {
       _dailyChannelDescription = l10n.notificationChannelDailyWerdDescription;
       _adhanChannelName = l10n.notificationChannelAdhan;
       _adhanChannelDescription = l10n.notificationChannelAdhanDescription;
+      _prayerChannelName = l10n.notificationChannelPrayer;
+      _prayerChannelDescription = l10n.notificationChannelPrayerDescription;
+      _reminderChannelName = l10n.notificationChannelReminder;
+      _reminderChannelDescription = l10n.notificationChannelReminderDescription;
     }
     if (androidImpl != null) {
       await androidImpl.createNotificationChannel(
@@ -102,6 +129,22 @@ class NotificationService {
           playSound: true,
           sound: const RawResourceAndroidNotificationSound('adhan_full'),
           audioAttributesUsage: AudioAttributesUsage.alarm,
+        ),
+      );
+      await androidImpl.createNotificationChannel(
+        AndroidNotificationChannel(
+          _prayerChannelId,
+          _prayerChannelName,
+          description: _prayerChannelDescription,
+          importance: Importance.high,
+        ),
+      );
+      await androidImpl.createNotificationChannel(
+        AndroidNotificationChannel(
+          _reminderChannelId,
+          _reminderChannelName,
+          description: _reminderChannelDescription,
+          importance: Importance.high,
         ),
       );
       // Drop every earlier channel id so none linger as dead entries in
@@ -187,6 +230,17 @@ class NotificationService {
     return androidGranted; // Android result
   }
 
+  /// Whether alerts can fire at their exact minute. Always true outside
+  /// Android, which gates this behind "Alarms & reminders" access.
+  Future<bool> canScheduleExactAlerts() async {
+    final androidImpl =
+        _plugin
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >();
+    return await androidImpl?.canScheduleExactNotifications() ?? true;
+  }
+
   Future<bool> areNotificationsEnabled() async {
     final androidImpl =
         _plugin
@@ -261,11 +315,22 @@ class NotificationService {
   /// (name -> time maps, Sunrise excluded by the caller) — covering two
   /// days so alerts keep firing even if the app isn't reopened tomorrow.
   /// Previously-scheduled Adhan alerts are cancelled first.
+  ///
+  /// [preferences] decides each prayer's sound (or silence) and whether a
+  /// reminder is also scheduled ahead of it.
   Future<void> scheduleAdhan({
     required Map<String, DateTime> today,
     required Map<String, DateTime> tomorrow,
+    PrayerAlertPreferences preferences = const PrayerAlertPreferences(),
     AppLocalizations? l10n,
-  }) async {
+  }) => _enqueue(() => _scheduleAdhan(today, tomorrow, preferences, l10n));
+
+  Future<void> _scheduleAdhan(
+    Map<String, DateTime> today,
+    Map<String, DateTime> tomorrow,
+    PrayerAlertPreferences preferences,
+    AppLocalizations? l10n,
+  ) async {
     if (!_initialized) {
       await init(l10n: l10n);
     }
@@ -289,16 +354,23 @@ class NotificationService {
             ? AndroidScheduleMode.exactAllowWhileIdle
             : AndroidScheduleMode.inexactAllowWhileIdle;
 
-    final details = _adhanDetails();
-
     final now = DateTime.now();
+    await _scheduleReminders(
+      [today, tomorrow],
+      preferences,
+      l10n,
+      now,
+      canScheduleExact: canScheduleExact,
+    );
     var id = _adhanBaseId;
     for (final day in [today, tomorrow]) {
       for (final name in _adhanPrayerNames) {
         final notificationId = id;
         id++;
         final time = day[name];
-        if (time == null) continue;
+        final mode = preferences.modeFor(name);
+        if (time == null || mode == PrayerAlertMode.off) continue;
+        final details = _prayerDetails(mode);
         switch (adhanDeliveryFor(time, now)) {
           case AdhanDelivery.skip:
             continue;
@@ -313,7 +385,7 @@ class NotificationService {
             await _plugin.show(
               notificationId,
               _adhanTitle(name, l10n),
-              _adhanBody(name, l10n),
+              _adhanBody(name, time, l10n),
               details,
             );
             if (kDebugMode) {
@@ -324,7 +396,7 @@ class NotificationService {
             await _plugin.zonedSchedule(
               notificationId,
               _adhanTitle(name, l10n),
-              _adhanBody(name, l10n),
+              _adhanBody(name, time, l10n),
               scheduled,
               details,
               uiLocalNotificationDateInterpretation:
@@ -339,24 +411,95 @@ class NotificationService {
     }
   }
 
+  /// Schedules the "prayer is approaching" reminders for [days] and cancels
+  /// any that no longer apply.
+  ///
+  /// A reminder whose window is already open (reminder time passed, prayer
+  /// still ahead) is left alone: it is probably on screen counting down, and
+  /// cancelling it would take it away just because the app was opened.
+  ///
+  /// Without exact-alarm access no reminder is scheduled: Android may deliver
+  /// an inexact alarm well after the prayer it was meant to announce.
+  Future<void> _scheduleReminders(
+    List<Map<String, DateTime>> days,
+    PrayerAlertPreferences preferences,
+    AppLocalizations? l10n,
+    DateTime now, {
+    required bool canScheduleExact,
+  }) async {
+    final upcoming = <int, (String, DateTime, DateTime)>{};
+    final open = <int>{};
+    for (final day in days) {
+      for (final name in _adhanPrayerNames) {
+        final time = day[name];
+        if (time == null) continue;
+        final remindAt = preferences.reminderTimeFor(name, time);
+        if (remindAt == null || !time.isAfter(now)) continue;
+        final id = _reminderId(name, time);
+        if (remindAt.isAfter(now)) {
+          if (!canScheduleExact) continue;
+          upcoming[id] = (name, time, remindAt);
+        } else {
+          open.add(id);
+        }
+      }
+    }
+
+    for (var i = 0; i < _adhanPrayerNames.length * 2; i++) {
+      final id = _reminderBaseId + i;
+      if (!open.contains(id)) await _plugin.cancel(id);
+    }
+    for (final MapEntry(key: id, value: (name, time, remindAt))
+        in upcoming.entries) {
+      await _plugin.zonedSchedule(
+        id,
+        _reminderTitle(name, l10n),
+        _reminderBody(time, l10n),
+        tz.TZDateTime.from(remindAt, tz.local),
+        _reminderDetails(time, time.difference(remindAt)),
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      );
+    }
+  }
+
+  /// Alternates between two id blocks by calendar day, so one prayer's
+  /// reminder keeps its id when "tomorrow" becomes "today".
+  int _reminderId(String name, DateTime time) {
+    final day =
+        DateTime.utc(time.year, time.month, time.day).millisecondsSinceEpoch ~/
+        Duration.millisecondsPerDay;
+    return _reminderBaseId +
+        (day % 2) * _adhanPrayerNames.length +
+        _adhanPrayerNames.indexOf(name);
+  }
+
   /// If any of [today]'s prayers is in the current clock minute and has not
   /// already been shown this process, posts that Adhan notification now.
   /// Used while the app is open so a prayer boundary is not missed just
   /// because the OS scheduled alert was cancelled, delayed, or skipped.
   Future<void> notifyIfPrayerTimeNow({
     required Map<String, DateTime> today,
+    PrayerAlertPreferences preferences = const PrayerAlertPreferences(),
     AppLocalizations? l10n,
-  }) async {
+  }) => _enqueue(() => _notifyIfPrayerTimeNow(today, preferences, l10n));
+
+  Future<void> _notifyIfPrayerTimeNow(
+    Map<String, DateTime> today,
+    PrayerAlertPreferences preferences,
+    AppLocalizations? l10n,
+  ) async {
     if (!_initialized) {
       await init(l10n: l10n);
     }
     final now = DateTime.now();
     final activeIds = await _activeNotificationIds();
-    final details = _adhanDetails();
 
     for (final name in _adhanPrayerNames) {
       final time = today[name];
-      if (time == null) continue;
+      final mode = preferences.modeFor(name);
+      if (time == null || mode == PrayerAlertMode.off) continue;
       if (adhanDeliveryFor(time, now) != AdhanDelivery.showNow) continue;
       final key = _adhanFiredKey(name, time);
       final id = _adhanBaseId + _adhanPrayerNames.indexOf(name);
@@ -368,8 +511,8 @@ class NotificationService {
       await _plugin.show(
         id,
         _adhanTitle(name, l10n),
-        _adhanBody(name, l10n),
-        details,
+        _adhanBody(name, time, l10n),
+        _prayerDetails(mode),
       );
       if (kDebugMode) {
         debugPrint('Adhan shown for $name (prayer time == current minute)');
@@ -377,15 +520,18 @@ class NotificationService {
     }
   }
 
-  /// Cancels all pending Adhan alerts (today + tomorrow), e.g. when the
+  /// Cancels all pending Adhan alerts and reminders (today + tomorrow), e.g. when the
   /// user turns Adhan Alerts off — otherwise already-scheduled alerts
   /// would keep firing until they naturally expire.
-  Future<void> cancelAdhan() async {
+  Future<void> cancelAdhan() => _enqueue(_cancelAdhan);
+
+  Future<void> _cancelAdhan() async {
     if (!_initialized) {
       await init();
     }
     for (var i = 0; i < _adhanPrayerNames.length * 2; i++) {
       await _plugin.cancel(_adhanBaseId + i);
+      await _plugin.cancel(_reminderBaseId + i);
     }
     _firedAdhanKeys.clear();
   }
@@ -421,10 +567,81 @@ class NotificationService {
     return l10n?.adhanNotificationTitle(displayName) ?? 'Adhan — $name';
   }
 
-  String _adhanBody(String name, AppLocalizations? l10n) {
+  String _adhanBody(String name, DateTime time, AppLocalizations? l10n) {
     final displayName = l10n == null ? name : _localizedPrayerName(l10n, name);
-    return l10n?.adhanNotificationBody(displayName) ??
+    final body =
+        l10n?.adhanNotificationBody(displayName) ??
         'It is time for $name prayer';
+    return '$body · ${_clockTime(time, l10n)}';
+  }
+
+  String _reminderTitle(String name, AppLocalizations? l10n) {
+    final displayName = l10n == null ? name : _localizedPrayerName(l10n, name);
+    return l10n?.prayerReminderNotificationTitle(displayName) ??
+        '$name prayer is approaching';
+  }
+
+  String _reminderBody(DateTime time, AppLocalizations? l10n) {
+    final clock = _clockTime(time, l10n);
+    return l10n?.prayerReminderNotificationBody(clock) ?? 'Adhan at $clock';
+  }
+
+  String _clockTime(DateTime t, AppLocalizations? l10n) {
+    final hour = t.hour % 12 == 0 ? 12 : t.hour % 12;
+    final minute = t.minute.toString().padLeft(2, '0');
+    final period =
+        t.hour >= 12 ? (l10n?.pmLabel ?? 'PM') : (l10n?.amLabel ?? 'AM');
+    return '$hour:$minute $period';
+  }
+
+  NotificationDetails _prayerDetails(PrayerAlertMode mode) =>
+      mode == PrayerAlertMode.adhan ? _adhanDetails() : _plainPrayerDetails();
+
+  NotificationDetails _plainPrayerDetails() {
+    return NotificationDetails(
+      android: AndroidNotificationDetails(
+        _prayerChannelId,
+        _prayerChannelName,
+        channelDescription: _prayerChannelDescription,
+        importance: Importance.high,
+        priority: Priority.high,
+        category: AndroidNotificationCategory.reminder,
+        visibility: NotificationVisibility.public,
+      ),
+      iOS: const DarwinNotificationDetails(
+        presentAlert: true,
+        presentBadge: true,
+        presentSound: true,
+        interruptionLevel: InterruptionLevel.timeSensitive,
+      ),
+    );
+  }
+
+  /// On Android the reminder shows a live countdown to [prayerTime] and
+  /// removes itself once [lead] is over, when the prayer's own alert arrives.
+  /// iOS local notifications support neither, so there it is a plain alert.
+  NotificationDetails _reminderDetails(DateTime prayerTime, Duration lead) {
+    return NotificationDetails(
+      android: AndroidNotificationDetails(
+        _reminderChannelId,
+        _reminderChannelName,
+        channelDescription: _reminderChannelDescription,
+        importance: Importance.high,
+        priority: Priority.high,
+        category: AndroidNotificationCategory.reminder,
+        visibility: NotificationVisibility.public,
+        when: prayerTime.millisecondsSinceEpoch,
+        usesChronometer: true,
+        chronometerCountDown: true,
+        timeoutAfter: lead.inMilliseconds,
+      ),
+      iOS: const DarwinNotificationDetails(
+        presentAlert: true,
+        presentBadge: true,
+        presentSound: true,
+        interruptionLevel: InterruptionLevel.timeSensitive,
+      ),
+    );
   }
 
   NotificationDetails _adhanDetails() {

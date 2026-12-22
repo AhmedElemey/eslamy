@@ -1,11 +1,14 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:eslamy/core/notifications/notification_service.dart';
+import 'package:eslamy/core/notifications/prayer_alert_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   final calls = <MethodCall>[];
+  var exactAlarmsAllowed = true;
 
   const pluginChannel = MethodChannel(
     'dexterous.com/flutter/local_notifications',
@@ -35,7 +38,7 @@ void main() {
             case 'getActiveNotifications':
               return <Map<String, Object?>>[];
             case 'canScheduleExactNotifications':
-              return true;
+              return exactAlarmsAllowed;
             default:
               return null;
           }
@@ -55,19 +58,24 @@ void main() {
   });
 
   test(
-    'init() sends the @mipmap/ic_launcher small icon to the platform side',
+    'init() sends the ic_stat_eslamy small icon to the platform side',
     () async {
       await NotificationService().init();
 
       final initializeCall = calls.firstWhere((c) => c.method == 'initialize');
       expect(
         (initializeCall.arguments as Map)['defaultIcon'],
-        '@mipmap/ic_launcher',
+        'ic_stat_eslamy',
       );
 
       final channelCalls =
           calls.where((c) => c.method == 'createNotificationChannel').toList();
-      expect(channelCalls.length, 2);
+      expect(channelCalls.map((c) => (c.arguments as Map)['id']), [
+        'daily_werd_v2',
+        'adhan_calls_v3',
+        'prayer_time_v1',
+        'prayer_reminder_v1',
+      ]);
     },
   );
 
@@ -205,5 +213,94 @@ void main() {
       today: {'Dhuhr': thisMinute},
     );
     expect(calls.where((c) => c.method == 'show').length, showsAfterSchedule);
+  });
+
+  group('prayer alert preferences', () {
+    // Far enough ahead that no lead time or slow test run reaches it.
+    final prayer = DateTime.now().add(const Duration(hours: 3));
+
+    List<Map> scheduledCalls() =>
+        calls
+            .where((c) => c.method == 'zonedSchedule')
+            .map((c) => c.arguments as Map)
+            .toList();
+    String channelOf(Map args) =>
+        (args['platformSpecifics'] as Map)['channelId'] as String;
+
+    Future<void> schedule(
+      PrayerAlertPreferences preferences, {
+      DateTime? at,
+    }) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      await NotificationService().init();
+      calls.clear();
+      await NotificationService().scheduleAdhan(
+        today: {'Asr': at ?? prayer},
+        tomorrow: const {},
+        preferences: preferences,
+      );
+      debugDefaultTargetPlatformOverride = null;
+    }
+
+    test('reminds one minute ahead by default, counting down to the '
+        'prayer', () async {
+      await schedule(const PrayerAlertPreferences());
+
+      final reminder = scheduledCalls().singleWhere(
+        (a) => channelOf(a) == 'prayer_reminder_v1',
+      );
+      final android = reminder['platformSpecifics'] as Map;
+      expect(android['when'], prayer.millisecondsSinceEpoch);
+      expect(android['chronometerCountDown'], isTrue);
+      expect(android['timeoutAfter'], 60000);
+      expect(
+        DateTime.parse('${reminder['scheduledDateTime']}Z'),
+        predicate<DateTime>(
+          (d) =>
+              prayer.toUtc().difference(d).inSeconds >= 60 &&
+              prayer.toUtc().difference(d).inSeconds <= 61,
+        ),
+      );
+      expect(scheduledCalls().map(channelOf), contains('adhan_calls_v3'));
+    });
+
+    test('notification mode uses the plain sound channel', () async {
+      await schedule(
+        const PrayerAlertPreferences(
+          modes: {'Asr': PrayerAlertMode.notification},
+          reminderMinutes: 0,
+        ),
+      );
+      expect(scheduledCalls().map(channelOf), ['prayer_time_v1']);
+    });
+
+    test('a prayer switched off gets neither alert nor reminder', () async {
+      await schedule(
+        const PrayerAlertPreferences(modes: {'Asr': PrayerAlertMode.off}),
+      );
+      expect(scheduledCalls(), isEmpty);
+    });
+
+    test('a reminder that is already counting down is not cancelled', () async {
+      await schedule(
+        const PrayerAlertPreferences(reminderMinutes: 30),
+        at: DateTime.now().add(const Duration(minutes: 10)),
+      );
+      final cancelledReminders = calls.where(
+        (c) =>
+            c.method == 'cancel' && ((c.arguments as Map)['id'] as int) >= 3100,
+      );
+      expect(cancelledReminders, hasLength(9)); // All ids but the open one.
+      expect(scheduledCalls().map(channelOf), ['adhan_calls_v3']);
+    });
+
+    test('no reminder without exact-alarm access, as it could come after the '
+        'prayer', () async {
+      exactAlarmsAllowed = false;
+      addTearDown(() => exactAlarmsAllowed = true);
+      await schedule(const PrayerAlertPreferences());
+      expect(scheduledCalls().map(channelOf), ['adhan_calls_v3']);
+    });
   });
 }

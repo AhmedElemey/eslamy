@@ -1702,4 +1702,75 @@ class AppLocalizationsIt extends AppLocalizations {
   String downloadSurahsForReciterHint(String reciter) {
     return 'Scegli le sure da salvare per $reciter';
   }
+
+  @override
+  String get prayerNotificationsTitle => 'Notifiche di preghiera';
+
+  @override
+  String get prayerNotificationsDescription =>
+      'Adhan, promemoria e tipo di avviso per ogni preghiera.';
+
+  @override
+  String get prayerReminderTitle => 'Ricordamelo prima della preghiera';
+
+  @override
+  String get prayerReminderDescription =>
+      'Una notifica poco prima di ogni preghiera.';
+
+  @override
+  String get prayerReminderOff => 'No';
+
+  @override
+  String prayerReminderMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minuti',
+      one: '1 minuto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prayerAlertPerPrayerTitle => 'Avviso per ogni preghiera';
+
+  @override
+  String get prayerAlertModeAdhan => 'Adhan';
+
+  @override
+  String get prayerAlertModeNotification => 'Solo notifica';
+
+  @override
+  String get prayerAlertModeOff => 'Nessun avviso';
+
+  @override
+  String get notificationChannelPrayer => 'Orari di preghiera';
+
+  @override
+  String get notificationChannelPrayerDescription =>
+      'Notifica dell\'orario di preghiera senza il suono dell\'adhan';
+
+  @override
+  String get notificationChannelReminder => 'Promemoria di preghiera';
+
+  @override
+  String get notificationChannelReminderDescription =>
+      'Promemoria poco prima di ogni preghiera';
+
+  @override
+  String prayerReminderNotificationTitle(String name) {
+    return 'Si avvicina la preghiera di $name';
+  }
+
+  @override
+  String prayerReminderNotificationBody(String time) {
+    return 'Adhan alle $time';
+  }
+
+  @override
+  String get exactAlarmsDisabledMessage =>
+      'Gli avvisi possono arrivare in ritardo e i promemoria sono disattivati, perché l\'app non può impostare sveglie esatte.';
+
+  @override
+  String get allowButton => 'Consenti';
 }

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:eslamy/core/network/request_controller.dart';
+import 'package:eslamy/features/prayer_times/service/calculation_method.dart';
 import 'package:eslamy/features/prayer_times/service/prayer_times_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -199,5 +200,12 @@ void main() {
 
       expect(direction, 134.567);
     });
+  });
+
+  test('calculation method follows the country, else Muslim World League', () {
+    expect(calculationMethodFor('Africa/Cairo'), 5);
+    expect(calculationMethodFor('Asia/Riyadh'), 4);
+    expect(calculationMethodFor('Europe/Rome'), 3);
+    expect(calculationMethodFor(null), 3);
   });
 }
