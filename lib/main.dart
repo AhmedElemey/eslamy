@@ -67,6 +67,7 @@ Future<void> main() async {
           androidNotificationChannelId: 'com.eslamy.eslamy.audio',
           androidNotificationChannelName:
               startupL10n.notificationChannelQuranPlayback,
+          androidNotificationIcon: 'drawable/ic_stat_eslamy',
           androidNotificationOngoing: true,
           androidStopForegroundOnPause: true,
         ),

@@ -69,6 +69,12 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState>
   double? _lastLat;
   double? _lastLng;
   int _loadSerial = 0;
+  int _scheduleSerial = 0;
+
+  /// Tomorrow's timings for [_tomorrowKey]. Kept so that changing an alert
+  /// setting reschedules without another request to the rate-limited API.
+  DailyPrayerTimes? _tomorrow;
+  String? _tomorrowKey;
 
   /// Set when Enable opens system Settings. The next resume reloads times
   /// with whatever permission the user just changed.
@@ -200,9 +206,16 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState>
   /// them (it already checks the saved enabled flag).
   Future<void> applyAdhanEnabledChange(bool enabled) async {
     if (!enabled) {
+      _scheduleSerial++; // Drop any scheduling still waiting on the network.
       await NotificationService().cancelAdhan();
       return;
     }
+    await applyAlertPreferencesChange();
+  }
+
+  /// Reschedules with the saved [PrayerAlertPreferences], called when the
+  /// user changes a prayer's alert or the reminder in the settings.
+  Future<void> applyAlertPreferencesChange() async {
     final today = state.timings;
     if (today == null) {
       await load();
@@ -238,6 +251,7 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState>
 
       await NotificationService().notifyIfPrayerTimeNow(
         today: _asAdhanMap(timings),
+        preferences: await SettingsDatabase().getPrayerAlertPreferences(),
         l10n: await loadStoredLocalizations(),
       );
     } catch (e, st) {
@@ -257,6 +271,7 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState>
     double lng,
     DailyPrayerTimes today,
   ) async {
+    final serial = ++_scheduleSerial;
     try {
       final enabled = await SettingsDatabase().getAdhanEnabled();
       if (!enabled) return;
@@ -271,13 +286,17 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState>
       // Fetched separately from `today` (already known) so a rate-limited
       // or otherwise failed fetch for tomorrow doesn't also throw away the
       // Adhan alerts we can already schedule for today.
-      DailyPrayerTimes? tomorrow;
+      final date = DateTime.now().add(const Duration(days: 1));
+      final key = '$lat,$lng,${date.year}-${date.month}-${date.day}';
+      DailyPrayerTimes? tomorrow = _tomorrowKey == key ? _tomorrow : null;
       try {
-        tomorrow = await _service.fetchTimings(
+        tomorrow ??= await _service.fetchTimings(
           latitude: lat,
           longitude: lng,
-          date: DateTime.now().add(const Duration(days: 1)),
+          date: date,
         );
+        _tomorrow = tomorrow;
+        _tomorrowKey = key;
       } catch (e, st) {
         debugPrint('Adhan: failed to fetch tomorrow\'s timings: $e\n$st');
         unawaited(
@@ -289,10 +308,15 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState>
           ),
         );
       }
+      final preferences = await SettingsDatabase().getPrayerAlertPreferences();
+      final l10n = await loadStoredLocalizations();
+      // A newer change (or switching alerts off) has taken over meanwhile.
+      if (serial != _scheduleSerial) return;
       await NotificationService().scheduleAdhan(
         today: _asAdhanMap(today),
         tomorrow: tomorrow == null ? {} : _asAdhanMap(tomorrow),
-        l10n: await loadStoredLocalizations(),
+        preferences: preferences,
+        l10n: l10n,
       );
     } catch (e, st) {
       // Adhan scheduling is a side effect — never block or fail the main

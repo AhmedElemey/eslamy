@@ -96,6 +96,7 @@ class _AdhanRescheduleFlutterApi extends WorkmanagerFlutterApi {
       await NotificationService().scheduleAdhan(
         today: asMap(today),
         tomorrow: tomorrow == null ? {} : asMap(tomorrow),
+        preferences: await SettingsDatabase().getPrayerAlertPreferences(),
         l10n: await loadStoredLocalizations(),
       );
     } catch (e, st) {

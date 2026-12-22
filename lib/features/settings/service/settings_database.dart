@@ -2,6 +2,7 @@ import 'package:sqflite/sqflite.dart';
 import 'package:flutter/material.dart';
 import 'package:path/path.dart';
 
+import '../../../core/notifications/prayer_alert_preferences.dart';
 import '../../../core/widget/widget_content_kind.dart';
 
 class SettingsDatabase {
@@ -83,6 +84,23 @@ class SettingsDatabase {
 
   Future<void> setAdhanEnabled(bool enabled) =>
       setValue('adhan_enabled', enabled ? '1' : '0');
+
+  Future<PrayerAlertPreferences> getPrayerAlertPreferences() async {
+    final minutes = int.tryParse(
+      await getValue('prayer_reminder_minutes') ?? '',
+    );
+    return PrayerAlertPreferences(
+      modes: PrayerAlertPreferences.decodeModes(
+        await getValue('prayer_alert_modes'),
+      ),
+      reminderMinutes: minutes ?? PrayerAlertPreferences.defaultReminderMinutes,
+    );
+  }
+
+  Future<void> setPrayerAlertPreferences(PrayerAlertPreferences prefs) async {
+    await setValue('prayer_alert_modes', prefs.encodeModes());
+    await setValue('prayer_reminder_minutes', '${prefs.reminderMinutes}');
+  }
 
   /// The content kinds rotating through the home-screen widget, and their
   /// order. Defaults to every kind enabled — matches the widget's behavior

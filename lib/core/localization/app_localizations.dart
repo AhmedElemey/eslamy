@@ -2937,6 +2937,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pick surahs to save for {reciter}'**
   String downloadSurahsForReciterHint(String reciter);
+
+  /// No description provided for @prayerNotificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer notifications'**
+  String get prayerNotificationsTitle;
+
+  /// No description provided for @prayerNotificationsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Adhan, reminders and an alert choice for each prayer.'**
+  String get prayerNotificationsDescription;
+
+  /// No description provided for @prayerReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me before prayer'**
+  String get prayerReminderTitle;
+
+  /// No description provided for @prayerReminderDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A notification shortly before each prayer\'s time.'**
+  String get prayerReminderDescription;
+
+  /// No description provided for @prayerReminderOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get prayerReminderOff;
+
+  /// No description provided for @prayerReminderMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
+  String prayerReminderMinutes(int count);
+
+  /// No description provided for @prayerAlertPerPrayerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert for each prayer'**
+  String get prayerAlertPerPrayerTitle;
+
+  /// No description provided for @prayerAlertModeAdhan.
+  ///
+  /// In en, this message translates to:
+  /// **'Adhan'**
+  String get prayerAlertModeAdhan;
+
+  /// No description provided for @prayerAlertModeNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification only'**
+  String get prayerAlertModeNotification;
+
+  /// No description provided for @prayerAlertModeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'No alert'**
+  String get prayerAlertModeOff;
+
+  /// No description provided for @notificationChannelPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer times'**
+  String get notificationChannelPrayer;
+
+  /// No description provided for @notificationChannelPrayerDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer time notification without the adhan sound'**
+  String get notificationChannelPrayerDescription;
+
+  /// No description provided for @notificationChannelReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer reminders'**
+  String get notificationChannelReminder;
+
+  /// No description provided for @notificationChannelReminderDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder shortly before each prayer'**
+  String get notificationChannelReminderDescription;
+
+  /// No description provided for @prayerReminderNotificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} prayer is approaching'**
+  String prayerReminderNotificationTitle(String name);
+
+  /// No description provided for @prayerReminderNotificationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Adhan at {time}'**
+  String prayerReminderNotificationBody(String time);
+
+  /// No description provided for @exactAlarmsDisabledMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts may arrive late and reminders are off, because the app isn\'t allowed to set exact alarms.'**
+  String get exactAlarmsDisabledMessage;
+
+  /// No description provided for @allowButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get allowButton;
 }
 
 class _AppLocalizationsDelegate

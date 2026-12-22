@@ -7,6 +7,7 @@ import '../../../../shared/widgets/shell_app_bar.dart';
 import '../controllers/prayer_times_providers.dart';
 import '../widgets/prayer_name_localizer.dart';
 import '../../../../core/theme/app_colors.dart';
+import 'prayer_notifications_page.dart';
 import 'qibla_page.dart';
 
 const _prayerIcons = {
@@ -33,6 +34,17 @@ class PrayerTimesPage extends ConsumerWidget {
       appBar: ShellAwareAppBar(
         title: Text(l10n.prayerTimesTitle),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.notifications_outlined),
+            tooltip: l10n.prayerNotificationsTitle,
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const PrayerNotificationsPage(),
+                ),
+              );
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.explore_outlined),
             tooltip: l10n.qiblaDirectionTooltip,

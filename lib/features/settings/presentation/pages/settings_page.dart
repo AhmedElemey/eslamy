@@ -1,7 +1,5 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:just_audio/just_audio.dart';
 import '../controllers/language_providers.dart';
 import '../controllers/settings_providers.dart';
 import '../controllers/theme_mode_providers.dart';
@@ -11,7 +9,7 @@ import '../../../../core/localization/context_l10n_extension.dart';
 import '../../../../core/localization/error_localizer.dart';
 import '../../../../core/notifications/notification_service.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../prayer_times/presentation/controllers/prayer_times_providers.dart';
+import '../../../prayer_times/presentation/pages/prayer_notifications_page.dart';
 import '../../../../shared/widgets/app_background.dart';
 import '../../../../shared/widgets/glass_card.dart';
 import '../../../../shared/widgets/number_seal.dart';
@@ -356,20 +354,49 @@ class SettingsPage extends ConsumerWidget {
               ),
               const SizedBox(height: 14),
               GlassCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const PrayerNotificationsPage(),
+                    ),
+                  );
+                },
+                child: Row(
                   children: [
-                    _SectionHeader(
-                      icon: Icons.mosque,
-                      title: l10n.adhanAlertsTitle,
+                    Container(
+                      width: 32,
+                      height: 32,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: AppColors.primary.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(
+                        Icons.mosque,
+                        color: AppColors.primary,
+                        size: 17,
+                      ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      l10n.adhanAlertsDescription,
-                      style: theme.textTheme.bodySmall,
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.prayerNotificationsTitle,
+                            style: theme.textTheme.titleMedium,
+                          ),
+                          Text(
+                            l10n.prayerNotificationsDescription,
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 8),
-                    const _AdhanToggleRow(),
+                    Icon(
+                      chevronFor(context),
+                      color: AppColors.mutedText(context),
+                    ),
                   ],
                 ),
               ),
@@ -425,132 +452,6 @@ class SettingsPage extends ConsumerWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _AdhanToggleRow extends ConsumerStatefulWidget {
-  const _AdhanToggleRow();
-
-  @override
-  ConsumerState<_AdhanToggleRow> createState() => _AdhanToggleRowState();
-}
-
-class _AdhanToggleRowState extends ConsumerState<_AdhanToggleRow> {
-  bool? _enabled;
-
-  @override
-  void initState() {
-    super.initState();
-    SettingsDatabase().getAdhanEnabled().then((value) {
-      if (!mounted) return;
-      setState(() => _enabled = value);
-    });
-  }
-
-  Future<void> _onChanged(bool value) async {
-    setState(() => _enabled = value);
-    await SettingsDatabase().setAdhanEnabled(value);
-    if (value) {
-      try {
-        await NotificationService().requestPermissions();
-      } catch (_) {
-        // Permission plumbing is best-effort — a failure here (e.g. another
-        // permission request already in flight) must not stop us from still
-        // trying to schedule alerts below.
-      }
-    }
-    if (!mounted) return;
-    // Apply immediately — schedule or cancel alerts right away instead of
-    // waiting for the next cold-start prayer-times load to notice the
-    // saved flag.
-    await ref.read(prayerTimesProvider.notifier).applyAdhanEnabledChange(value);
-    if (!mounted) return;
-    if (value) {
-      final notificationsOn =
-          await NotificationService().areNotificationsEnabled();
-      if (!mounted) return;
-      if (!notificationsOn) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.notificationsDisabledMessage)),
-        );
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final enabled = _enabled ?? true;
-    return Row(
-      children: [
-        Expanded(
-          child: SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(context.l10n.enabledLabel),
-            value: enabled,
-            onChanged: _enabled == null ? null : _onChanged,
-          ),
-        ),
-        const _AdhanPreviewButton(),
-      ],
-    );
-  }
-}
-
-/// Plays a short preview of the bundled adhan recording using its own
-/// AudioPlayer instance (kept separate from the Quran feature's shared
-/// player) so it doesn't interfere with any Quran playback in progress.
-class _AdhanPreviewButton extends StatefulWidget {
-  const _AdhanPreviewButton();
-
-  @override
-  State<_AdhanPreviewButton> createState() => _AdhanPreviewButtonState();
-}
-
-class _AdhanPreviewButtonState extends State<_AdhanPreviewButton> {
-  final _player = AudioPlayer();
-  StreamSubscription<PlayerState>? _stateSubscription;
-  bool _playing = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _stateSubscription = _player.playerStateStream.listen((state) {
-      if (!mounted) return;
-      if (state.processingState == ProcessingState.completed) {
-        setState(() => _playing = false);
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _stateSubscription?.cancel();
-    _player.dispose();
-    super.dispose();
-  }
-
-  Future<void> _toggle() async {
-    if (_playing) {
-      await _player.stop();
-      if (!mounted) return;
-      setState(() => _playing = false);
-      return;
-    }
-    setState(() => _playing = true);
-    await _player.setAsset('assets/audio/adhan_alafasy.mp3');
-    await _player.play();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return IconButton(
-      tooltip:
-          _playing ? context.l10n.stopTooltip : context.l10n.previewTooltip,
-      icon: Icon(
-        _playing ? Icons.stop_circle_outlined : Icons.play_circle_outline,
-      ),
-      onPressed: _toggle,
     );
   }
 }
