@@ -1428,9 +1428,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get hadithBookQudsi => '40 Hadith Qudsi';
 
   @override
-  String get hadithBookDehlawi => 'I 40 Hadith di Shah Waliullah';
-
-  @override
   String get reciterStyleMujawwadMelodic => 'Mujawwad (melodico)';
 
   @override

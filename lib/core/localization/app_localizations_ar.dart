@@ -1426,9 +1426,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hadithBookQudsi => 'الأربعون القدسية';
 
   @override
-  String get hadithBookDehlawi => 'أربعون شاه ولي الله';
-
-  @override
   String get reciterStyleMujawwadMelodic => 'مجوّد (مرنّم)';
 
   @override

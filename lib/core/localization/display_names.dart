@@ -114,7 +114,6 @@ String localizedHadithBookName(
     'malik' => l10n.hadithBookMalik,
     'nawawi' => l10n.hadithBookNawawi,
     'qudsi' => l10n.hadithBookQudsi,
-    'dehlawi' => l10n.hadithBookDehlawi,
     _ => fallback,
   };
 }

@@ -46,11 +46,6 @@ const hadithBooks = <HadithBook>[
     editionSlug: 'eng-nawawi',
   ),
   HadithBook(slug: 'qudsi', name: '40 Hadith Qudsi', editionSlug: 'eng-qudsi'),
-  HadithBook(
-    slug: 'dehlawi',
-    name: "Shah Waliullah's 40 Hadith",
-    editionSlug: 'eng-dehlawi',
-  ),
 ];
 
 int syntheticHadithId(String bookSlug, num hadithNumber) {
