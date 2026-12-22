@@ -20,25 +20,19 @@ jobs:
           keytool -genkeypair -keystore android/app/release.keystore -storepass trialpass -keypass trialpass -alias trial -keyalg RSA -dname CN=trial -validity 1
           printf 'storePassword=trialpass\nkeyPassword=trialpass\nkeyAlias=trial\nstoreFile=app/release.keystore\n' > android/key.properties
       - run: flutter build apk --release
-      - name: Emulator smoke test
-        run: |
+      - run: |
+          mkdir -p apk evidence; cp build/app/outputs/flutter-apk/app-release.apk apk/
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
-          SDK=$ANDROID_HOME/cmdline-tools/latest/bin; IMG="system-images;android-34;google_apis;x86_64"
-          yes | $SDK/sdkmanager "$IMG" emulator platform-tools > /dev/null || true
-          echo no | $SDK/avdmanager create avd -n t -k "$IMG" --device pixel_6
-          export PATH=$ANDROID_HOME/platform-tools:$PATH
-          nohup $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect > /dev/null 2>&1 &
-          timeout 300 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
-          mkdir -p shots
-          adb install build/app/outputs/flutter-apk/app-release.apk
-          adb shell pm grant com.eslamy.eslamy android.permission.POST_NOTIFICATIONS || true
-          adb logcat -c
-          adb shell monkey -p com.eslamy.eslamy -c android.intent.category.LAUNCHER 1
-          for i in 1 2 3 4; do sleep 12; adb exec-out screencap -p > shots/$i.png; done
-          adb logcat -d > shots/logcat.txt
-          adb shell pidof com.eslamy.eslamy
-          ! grep -E "FATAL EXCEPTION|ClassNotFoundException.*eslamy|MissingPluginException" shots/logcat.txt
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 15
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: bash .github/tmp-deliver.sh
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: trial, path: "shots/\nbuild/app/outputs/flutter-apk/app-release.apk"}
+        with: {name: trial, path: evidence}
