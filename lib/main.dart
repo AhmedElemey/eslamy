@@ -133,7 +133,12 @@ Future<void> main() async {
         debugPrint('Ignored recoverable playback error: $error');
         return;
       }
-      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+      debugPrint('Uncaught error: $error\n$stack');
+      // Startup can fail before Firebase is ready; touching Crashlytics then
+      // throws from this handler and hides the original error.
+      if (Firebase.apps.isNotEmpty) {
+        FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+      }
       _navigateToError(error, stack);
     },
   );
