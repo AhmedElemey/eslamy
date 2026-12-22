@@ -21,7 +21,7 @@ adb shell cat /data/data/$P/shared_prefs/scheduled_notifications.xml > evidence/
 echo "scheduled entries: $(grep -o 'scheduledDateTime' evidence/scheduled.xml | wc -l)"
 grep -o 'scheduledDateTime&quot;:&quot;[^&]*' evidence/scheduled.xml | sed 's/.*;//' | sort | tee evidence/times.txt
 NEXT=$(head -1 evidence/times.txt)
-[ -z "$NEXT" ] && { adb logcat -d | grep -iE 'flutter|AndroidRuntime' | tail -60; echo "RESULT: nothing scheduled"; exit 1; }
+[ -z "$NEXT" ] && { adb logcat -d | grep -iE 'flutter|AndroidRuntime|ComponentDiscovery|FirebaseInit|WM-|NoSuchMethod' | tail -120; echo "RESULT: nothing scheduled"; exit 1; }
 T=$(date -u -d "$NEXT 20 seconds ago" +%m%d%H%M%Y.%S)
 echo "next alert $NEXT, setting device clock to $T"
 adb shell date $T
