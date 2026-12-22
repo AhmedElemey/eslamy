@@ -1618,4 +1618,88 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get azkarCategoryQuranRecitationDescription =>
       'Suppliche prima e durante la recitazione del Corano';
+
+  @override
+  String get reciterStyleMuallim => 'Mu\'allim (didattico)';
+
+  @override
+  String get offlineDownloadsTitle => 'Download offline';
+
+  @override
+  String get downloadSurahTooltip => 'Scarica per l\'ascolto offline';
+
+  @override
+  String get downloadedSurahTooltip => 'Scaricata, funziona senza internet';
+
+  @override
+  String get downloadingSurahTooltip =>
+      'Download in corso, tocca per annullare';
+
+  @override
+  String surahDownloadCompleted(String surah) {
+    return '$surah è pronta per l\'ascolto offline';
+  }
+
+  @override
+  String surahDownloadFailed(String surah) {
+    return 'Impossibile scaricare $surah. Controlla la connessione e riprova.';
+  }
+
+  @override
+  String get removeDownloadTitle => 'Rimuovere il download?';
+
+  @override
+  String removeDownloadMessage(String surah) {
+    return '$surah verrà di nuovo riprodotta da internet.';
+  }
+
+  @override
+  String get removeAction => 'Rimuovi';
+
+  @override
+  String get offlineDownloadsEmpty =>
+      'Ancora nessun download. Scarica le sure per ascoltarle senza internet.';
+
+  @override
+  String offlineDownloadsSummary(int count, String size) {
+    return '$count sure · $size';
+  }
+
+  @override
+  String get downloadAllSurahsAction => 'Scarica tutte le sure';
+
+  @override
+  String get downloadAllSurahsTitle => 'Scaricare tutto il Corano?';
+
+  @override
+  String downloadAllSurahsMessage(String reciter) {
+    return 'Tutte le 114 sure recitate da $reciter verranno salvate su questo dispositivo. Possono servire più di 1 GB di spazio e di dati: meglio usare il Wi-Fi.';
+  }
+
+  @override
+  String get downloadAction => 'Scarica';
+
+  @override
+  String get cancelDownloadsAction => 'Annulla download';
+
+  @override
+  String downloadsPendingLabel(int count) {
+    return '$count ancora da scaricare';
+  }
+
+  @override
+  String get deleteAllDownloadsTitle => 'Eliminare tutti i download?';
+
+  @override
+  String deleteAllDownloadsMessage(String reciter) {
+    return 'Tutte le sure scaricate di $reciter verranno rimosse da questo dispositivo.';
+  }
+
+  @override
+  String get deleteAllAction => 'Elimina tutto';
+
+  @override
+  String downloadSurahsForReciterHint(String reciter) {
+    return 'Scegli le sure da salvare per $reciter';
+  }
 }

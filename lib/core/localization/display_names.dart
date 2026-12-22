@@ -55,6 +55,7 @@ String localizedReciterStyle(AppLocalizations l10n, String style) {
     'Modern' => l10n.reciterStyleModern,
     'Traditional' => l10n.reciterStyleTraditional,
     'Murattal' => l10n.reciterStyleMurattal,
+    'Muallim (Teaching)' => l10n.reciterStyleMuallim,
     _ => style,
   };
 }
