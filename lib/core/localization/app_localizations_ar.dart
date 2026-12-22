@@ -1689,4 +1689,77 @@ class AppLocalizationsAr extends AppLocalizations {
   String downloadSurahsForReciterHint(String reciter) {
     return 'اختر السور لحفظها بصوت $reciter';
   }
+
+  @override
+  String get prayerNotificationsTitle => 'إشعارات الصلاة';
+
+  @override
+  String get prayerNotificationsDescription =>
+      'الأذان والتذكير قبل الصلاة واختيار التنبيه لكل صلاة.';
+
+  @override
+  String get prayerReminderTitle => 'ذكّرني قبل الصلاة';
+
+  @override
+  String get prayerReminderDescription => 'إشعار قبل دخول وقت كل صلاة.';
+
+  @override
+  String get prayerReminderOff => 'إيقاف';
+
+  @override
+  String prayerReminderMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دقيقة',
+      many: '$count دقيقة',
+      few: '$count دقائق',
+      two: 'دقيقتان',
+      one: 'دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prayerAlertPerPrayerTitle => 'تنبيه كل صلاة';
+
+  @override
+  String get prayerAlertModeAdhan => 'أذان';
+
+  @override
+  String get prayerAlertModeNotification => 'إشعار فقط';
+
+  @override
+  String get prayerAlertModeOff => 'بدون تنبيه';
+
+  @override
+  String get notificationChannelPrayer => 'مواقيت الصلاة';
+
+  @override
+  String get notificationChannelPrayerDescription =>
+      'إشعار دخول وقت الصلاة بدون صوت الأذان';
+
+  @override
+  String get notificationChannelReminder => 'التذكير قبل الصلاة';
+
+  @override
+  String get notificationChannelReminderDescription =>
+      'تذكير قبل دخول وقت كل صلاة';
+
+  @override
+  String prayerReminderNotificationTitle(String name) {
+    return 'اقترب وقت صلاة $name';
+  }
+
+  @override
+  String prayerReminderNotificationBody(String time) {
+    return 'الأذان الساعة $time';
+  }
+
+  @override
+  String get exactAlarmsDisabledMessage =>
+      'التنبيهات قد تتأخر والتذكير متوقف، لأن التطبيق غير مسموح له بضبط منبّهات دقيقة.';
+
+  @override
+  String get allowButton => 'السماح';
 }

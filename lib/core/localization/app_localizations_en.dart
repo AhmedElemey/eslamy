@@ -1688,4 +1688,75 @@ class AppLocalizationsEn extends AppLocalizations {
   String downloadSurahsForReciterHint(String reciter) {
     return 'Pick surahs to save for $reciter';
   }
+
+  @override
+  String get prayerNotificationsTitle => 'Prayer notifications';
+
+  @override
+  String get prayerNotificationsDescription =>
+      'Adhan, reminders and an alert choice for each prayer.';
+
+  @override
+  String get prayerReminderTitle => 'Remind me before prayer';
+
+  @override
+  String get prayerReminderDescription =>
+      'A notification shortly before each prayer\'s time.';
+
+  @override
+  String get prayerReminderOff => 'Off';
+
+  @override
+  String prayerReminderMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prayerAlertPerPrayerTitle => 'Alert for each prayer';
+
+  @override
+  String get prayerAlertModeAdhan => 'Adhan';
+
+  @override
+  String get prayerAlertModeNotification => 'Notification only';
+
+  @override
+  String get prayerAlertModeOff => 'No alert';
+
+  @override
+  String get notificationChannelPrayer => 'Prayer times';
+
+  @override
+  String get notificationChannelPrayerDescription =>
+      'Prayer time notification without the adhan sound';
+
+  @override
+  String get notificationChannelReminder => 'Prayer reminders';
+
+  @override
+  String get notificationChannelReminderDescription =>
+      'Reminder shortly before each prayer';
+
+  @override
+  String prayerReminderNotificationTitle(String name) {
+    return '$name prayer is approaching';
+  }
+
+  @override
+  String prayerReminderNotificationBody(String time) {
+    return 'Adhan at $time';
+  }
+
+  @override
+  String get exactAlarmsDisabledMessage =>
+      'Alerts may arrive late and reminders are off, because the app isn\'t allowed to set exact alarms.';
+
+  @override
+  String get allowButton => 'Allow';
 }

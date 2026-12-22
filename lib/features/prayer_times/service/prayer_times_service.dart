@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
 import '../../../core/network/request_controller.dart';
 import '../models/prayer_times.dart';
+import 'calculation_method.dart';
 
 final prayerTimesServiceProvider = Provider((ref) {
   final rc = ref.watch(requestControllerProvider);
@@ -28,8 +30,7 @@ class PrayerTimesService {
       query: {
         'latitude': latitude,
         'longitude': longitude,
-        // Muslim World League — widely used global default.
-        'method': 3,
+        'method': calculationMethodFor(await _deviceTimezone()),
       },
     );
 
@@ -58,6 +59,14 @@ class PrayerTimesService {
       hijriMonth: hijri['month']['number'] as int,
       hijriYear: int.parse(hijri['year'].toString()),
     );
+  }
+
+  Future<String?> _deviceTimezone() async {
+    try {
+      return await FlutterTimezone.getLocalTimezone();
+    } catch (_) {
+      return null; // Falls back to the default calculation method.
+    }
   }
 
   Future<double> fetchQiblaDirection({
