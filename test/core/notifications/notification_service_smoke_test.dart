@@ -58,14 +58,14 @@ void main() {
   });
 
   test(
-    'init() sends the @mipmap/ic_launcher small icon to the platform side',
+    'init() sends the ic_stat_eslamy small icon to the platform side',
     () async {
       await NotificationService().init();
 
       final initializeCall = calls.firstWhere((c) => c.method == 'initialize');
       expect(
         (initializeCall.arguments as Map)['defaultIcon'],
-        '@mipmap/ic_launcher',
+        'ic_stat_eslamy',
       );
 
       final channelCalls =

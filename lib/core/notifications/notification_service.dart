@@ -82,7 +82,9 @@ class NotificationService {
       // tz.local remains whatever timezone package defaults to
     }
 
-    const android = AndroidInitializationSettings('@mipmap/ic_launcher');
+    // Android draws only a small icon's alpha channel, so the full-colour
+    // launcher icon would show up as a blank circle.
+    const android = AndroidInitializationSettings('ic_stat_eslamy');
     const ios = DarwinInitializationSettings(
       requestAlertPermission: true,
       requestSoundPermission: true,
