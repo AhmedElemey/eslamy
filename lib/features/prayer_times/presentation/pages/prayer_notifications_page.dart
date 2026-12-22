@@ -357,11 +357,15 @@ class _AdhanToggleRowState extends ConsumerState<_AdhanToggleRow> {
     return Row(
       children: [
         Expanded(
-          child: SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(context.l10n.enabledLabel),
-            value: enabled,
-            onChanged: _enabled == null ? null : _onChanged,
+          // Its own Material, or GlassCard's background hides the ink splash.
+          child: Material(
+            type: MaterialType.transparency,
+            child: SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(context.l10n.enabledLabel),
+              value: enabled,
+              onChanged: _enabled == null ? null : _onChanged,
+            ),
           ),
         ),
         const _AdhanPreviewButton(),
