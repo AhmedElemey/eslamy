@@ -1,9 +1,10 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 
 import 'package:eslamy/core/localization/app_localizations.dart';
@@ -37,7 +38,11 @@ class _FakeNotifier extends PrayerTimesNotifier {
 void main() {
   setUpAll(() async {
     initSqfliteFfiForTests();
-    await deleteDatabase(join(await getDatabasesPath(), 'settings.db'));
+    // Its own folder: settings_database_test.dart deletes and writes the
+    // default settings.db, and test files run in parallel.
+    final dir = Directory.systemTemp.createTempSync('prayer_notifications');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    await databaseFactory.setDatabasesPath(dir.path);
   });
 
   testWidgets('saves and applies the reminder and a prayer\'s alert', (
