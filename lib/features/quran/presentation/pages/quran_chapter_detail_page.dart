@@ -7,9 +7,11 @@ import '../../models/last_read_position.dart';
 import '../../models/quran_models.dart';
 import '../../service/quran_audio_handler.dart';
 import '../../service/quran_audio_service.dart';
+import '../../service/reciter_preferences_service.dart';
 import '../controllers/quran_providers.dart';
 import '../widgets/mushaf_pager.dart';
 import '../widgets/reciter_selection_widget.dart';
+import '../widgets/surah_download_button.dart';
 import '../widgets/tajweed_legend_sheet.dart';
 import 'quran_verse_detail_page.dart';
 
@@ -337,168 +339,189 @@ class _QuranChapterDetailPageState
         ) ??
         const <int, String>{};
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(
-          l10n.chapterWithNameTitle(widget.chapterNumber, widget.chapterName),
-        ),
-        centerTitle: true,
-        actions: [
-          IconButton(
-            icon: Icon(
-              isPlaying
-                  ? Icons.pause_circle_filled_rounded
-                  : Icons.play_circle_fill_rounded,
-            ),
-            onPressed:
-                () => _onPlayButton(
-                  handler,
-                  isThisChapterActive: isThisChapterActive,
-                  isPlaying: isPlaying,
-                ),
-            tooltip:
+    return SurahDownloadOutcomeListener(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        extendBodyBehindAppBar: true,
+        appBar: AppBar(
+          title: Text(
+            l10n.chapterWithNameTitle(widget.chapterNumber, widget.chapterName),
+          ),
+          centerTitle: true,
+          actions: [
+            IconButton(
+              icon: Icon(
                 isPlaying
-                    ? l10n.pauseChapterAudioTooltip
-                    : l10n.playChapterAudioTooltip,
-          ),
-          IconButton(
-            icon: const Icon(Icons.format_list_numbered_rounded),
-            onPressed:
-                chapterAsync.valueOrNull == null
-                    ? null
-                    : () => _openPlaybackModeSheet(
-                      chapterAsync.valueOrNull!.data.numberOfAyahs,
-                    ),
-            tooltip: l10n.openAyahRangePlayerTooltip,
-          ),
-          IconButton(
-            icon: const Icon(Icons.record_voice_over),
-            onPressed: _openReciterPicker,
-            tooltip: selectedReciter?.name ?? l10n.quranReciterLabel,
-          ),
-          IconButton(
-            icon: Icon(
-              tajweedEnabled
-                  ? Icons.format_color_text
-                  : Icons.format_color_reset,
+                    ? Icons.pause_circle_filled_rounded
+                    : Icons.play_circle_fill_rounded,
+              ),
+              onPressed:
+                  () => _onPlayButton(
+                    handler,
+                    isThisChapterActive: isThisChapterActive,
+                    isPlaying: isPlaying,
+                  ),
+              tooltip:
+                  isPlaying
+                      ? l10n.pauseChapterAudioTooltip
+                      : l10n.playChapterAudioTooltip,
             ),
-            onPressed:
-                () => ref
-                    .read(tajweedColoringEnabledProvider.notifier)
-                    .setEnabled(!tajweedEnabled),
-            tooltip: l10n.toggleTajweedColoringTooltip,
-          ),
-          IconButton(
-            icon: const Icon(Icons.palette_outlined),
-            onPressed: () => showTajweedLegendSheet(context),
-            tooltip: l10n.tajweedLegendTitle,
-          ),
-        ],
-      ),
-      body: AppBackground(
-        child: SafeArea(
-          child: chapterAsync.when(
-            data: (chapterResponse) {
-              final ayahs = chapterResponse.data.ayahs ?? <QuranVerse>[];
-              final totalAyahs = chapterResponse.data.numberOfAyahs;
-              final showBasmala =
-                  widget.chapterNumber != 1 && widget.chapterNumber != 9;
-              if (_audioMode == _ChapterAudioMode.range) {
-                _ayahRange ??= RangeValues(1, totalAyahs.toDouble());
-              }
-              return Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            IconButton(
+              icon: const Icon(Icons.format_list_numbered_rounded),
+              onPressed:
+                  chapterAsync.valueOrNull == null
+                      ? null
+                      : () => _openPlaybackModeSheet(
+                        chapterAsync.valueOrNull!.data.numberOfAyahs,
+                      ),
+              tooltip: l10n.openAyahRangePlayerTooltip,
+            ),
+            IconButton(
+              icon: const Icon(Icons.record_voice_over),
+              onPressed: _openReciterPicker,
+              tooltip: selectedReciter?.name ?? l10n.quranReciterLabel,
+            ),
+            IconButton(
+              icon: Icon(
+                tajweedEnabled
+                    ? Icons.format_color_text
+                    : Icons.format_color_reset,
+              ),
+              onPressed:
+                  () => ref
+                      .read(tajweedColoringEnabledProvider.notifier)
+                      .setEnabled(!tajweedEnabled),
+              tooltip: l10n.toggleTajweedColoringTooltip,
+            ),
+            IconButton(
+              icon: const Icon(Icons.palette_outlined),
+              onPressed: () => showTajweedLegendSheet(context),
+              tooltip: l10n.tajweedLegendTitle,
+            ),
+          ],
+        ),
+        body: AppBackground(
+          child: SafeArea(
+            child: chapterAsync.when(
+              data: (chapterResponse) {
+                final ayahs = chapterResponse.data.ayahs ?? <QuranVerse>[];
+                final totalAyahs = chapterResponse.data.numberOfAyahs;
+                final showBasmala =
+                    widget.chapterNumber != 1 && widget.chapterNumber != 9;
+                if (_audioMode == _ChapterAudioMode.range) {
+                  _ayahRange ??= RangeValues(1, totalAyahs.toDouble());
+                }
+                return Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                      child: Row(
+                        children: [
+                          // Balances the download button so the text stays
+                          // centered.
+                          const SizedBox(width: 48),
+                          Expanded(
+                            child: Column(
+                              children: [
+                                Text(
+                                  chapterResponse.data.englishNameTranslation,
+                                  style: TextStyle(
+                                    color: AppColors.mutedText(context),
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  l10n.versesCountRevelationType(
+                                    chapterResponse.data.numberOfAyahs,
+                                    chapterResponse.data.revelationType ==
+                                            'Meccan'
+                                        ? l10n.quranOriginMeccan
+                                        : l10n.quranOriginMedinian,
+                                  ),
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.mutedText(context),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          SurahDownloadButton(
+                            reciterKey:
+                                selectedReciter?.relativePath ??
+                                ReciterPreferencesService.getDefaultReciter()
+                                    .relativePath,
+                            surah: widget.chapterNumber,
+                          ),
+                        ],
+                      ),
+                    ),
+                    Expanded(
+                      child: MushafPager(
+                        surahArabicName: chapterResponse.data.name,
+                        ayahs: ayahs,
+                        showBasmala: showBasmala,
+                        tajweedByVerse: tajweedByVerse,
+                        highlightedAyahs: _highlightedAyahs,
+                        scrollToAyah: _scrollToAyah,
+                        onPositionChanged:
+                            (pageNumber, ayahNumber) => _saveLastReadPosition(
+                              chapterResponse.data,
+                              pageNumber,
+                              ayahNumber,
+                            ),
+                        onVerseTap: (verseNumber, verseText) {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder:
+                                  (context) => QuranVerseDetailPage(
+                                    chapterNumber: widget.chapterNumber,
+                                    verseNumber: verseNumber,
+                                    verseText: verseText,
+                                  ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                );
+              },
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error:
+                  (error, stack) => Center(
                     child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
+                        Icon(
+                          Icons.error_outline,
+                          size: 64,
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                        const SizedBox(height: 16),
                         Text(
-                          chapterResponse.data.englishNameTranslation,
+                          l10n.failedToLoadChapter,
+                          style: Theme.of(context).textTheme.headlineSmall,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          error.toString(),
+                          textAlign: TextAlign.center,
                           style: TextStyle(color: AppColors.mutedText(context)),
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          l10n.versesCountRevelationType(
-                            chapterResponse.data.numberOfAyahs,
-                            chapterResponse.data.revelationType == 'Meccan'
-                                ? l10n.quranOriginMeccan
-                                : l10n.quranOriginMedinian,
-                          ),
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.mutedText(context),
-                          ),
+                        const SizedBox(height: 16),
+                        FilledButton(
+                          onPressed:
+                              () => ref.refresh(
+                                chapterProvider(widget.chapterNumber),
+                              ),
+                          child: Text(l10n.retry),
                         ),
                       ],
                     ),
                   ),
-                  Expanded(
-                    child: MushafPager(
-                      surahArabicName: chapterResponse.data.name,
-                      ayahs: ayahs,
-                      showBasmala: showBasmala,
-                      tajweedByVerse: tajweedByVerse,
-                      highlightedAyahs: _highlightedAyahs,
-                      scrollToAyah: _scrollToAyah,
-                      onPositionChanged:
-                          (pageNumber, ayahNumber) => _saveLastReadPosition(
-                            chapterResponse.data,
-                            pageNumber,
-                            ayahNumber,
-                          ),
-                      onVerseTap: (verseNumber, verseText) {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder:
-                                (context) => QuranVerseDetailPage(
-                                  chapterNumber: widget.chapterNumber,
-                                  verseNumber: verseNumber,
-                                  verseText: verseText,
-                                ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              );
-            },
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error:
-                (error, stack) => Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.error_outline,
-                        size: 64,
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        l10n.failedToLoadChapter,
-                        style: Theme.of(context).textTheme.headlineSmall,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        error.toString(),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: AppColors.mutedText(context)),
-                      ),
-                      const SizedBox(height: 16),
-                      FilledButton(
-                        onPressed:
-                            () => ref.refresh(
-                              chapterProvider(widget.chapterNumber),
-                            ),
-                        child: Text(l10n.retry),
-                      ),
-                    ],
-                  ),
-                ),
+            ),
           ),
         ),
       ),

@@ -2805,6 +2805,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Supplications before and during Quran recitation'**
   String get azkarCategoryQuranRecitationDescription;
+
+  /// No description provided for @reciterStyleMuallim.
+  ///
+  /// In en, this message translates to:
+  /// **'Mu\'allim (Teaching)'**
+  String get reciterStyleMuallim;
+
+  /// No description provided for @offlineDownloadsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline downloads'**
+  String get offlineDownloadsTitle;
+
+  /// No description provided for @downloadSurahTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Download for offline listening'**
+  String get downloadSurahTooltip;
+
+  /// No description provided for @downloadedSurahTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded, plays without internet'**
+  String get downloadedSurahTooltip;
+
+  /// No description provided for @downloadingSurahTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading, tap to cancel'**
+  String get downloadingSurahTooltip;
+
+  /// No description provided for @surahDownloadCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{surah} is ready to play offline'**
+  String surahDownloadCompleted(String surah);
+
+  /// No description provided for @surahDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t download {surah}. Check your connection and try again.'**
+  String surahDownloadFailed(String surah);
+
+  /// No description provided for @removeDownloadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove download?'**
+  String get removeDownloadTitle;
+
+  /// No description provided for @removeDownloadMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{surah} will stream from the internet again.'**
+  String removeDownloadMessage(String surah);
+
+  /// No description provided for @removeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get removeAction;
+
+  /// No description provided for @offlineDownloadsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing downloaded yet. Download surahs to listen to them without internet.'**
+  String get offlineDownloadsEmpty;
+
+  /// No description provided for @offlineDownloadsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} surahs · {size}'**
+  String offlineDownloadsSummary(int count, String size);
+
+  /// No description provided for @downloadAllSurahsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Download all surahs'**
+  String get downloadAllSurahsAction;
+
+  /// No description provided for @downloadAllSurahsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the whole Quran?'**
+  String get downloadAllSurahsTitle;
+
+  /// No description provided for @downloadAllSurahsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'All 114 surahs by {reciter} will be saved on this device. This can take over 1 GB of storage and data, so a Wi-Fi connection is best.'**
+  String downloadAllSurahsMessage(String reciter);
+
+  /// No description provided for @downloadAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get downloadAction;
+
+  /// No description provided for @cancelDownloadsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel downloads'**
+  String get cancelDownloadsAction;
+
+  /// No description provided for @downloadsPendingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} left to download'**
+  String downloadsPendingLabel(int count);
+
+  /// No description provided for @deleteAllDownloadsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all downloads?'**
+  String get deleteAllDownloadsTitle;
+
+  /// No description provided for @deleteAllDownloadsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Every downloaded surah by {reciter} will be removed from this device.'**
+  String deleteAllDownloadsMessage(String reciter);
+
+  /// No description provided for @deleteAllAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all'**
+  String get deleteAllAction;
+
+  /// No description provided for @downloadSurahsForReciterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick surahs to save for {reciter}'**
+  String downloadSurahsForReciterHint(String reciter);
 }
 
 class _AppLocalizationsDelegate
