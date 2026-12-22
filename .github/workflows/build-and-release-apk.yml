@@ -41,11 +41,10 @@
 # BUILD NOTES
 # -----------------------------------------------------------------------------
 # - Single build variant (no product flavors) — applicationId com.eslamy.eslamy.
-# - Flutter's stable channel can outpace this project's pinned Gradle wrapper
-#   (android/gradle/wrapper/gradle-wrapper.properties), which trips the
-#   Flutter Gradle plugin's minimum-Gradle-version check — build with
-#   --android-skip-build-dependency-validation rather than floating the
-#   wrapper version, which local devs also build against.
+# - Flutter is pinned below, because each stable release can require newer
+#   AGP/Gradle/Kotlin versions in android/. Bump them together.
+# - Java 21: the lint bundled with AGP 9.3 crashes on Java 17
+#   (NoSuchMethodError: List.removeLast).
 # - Every run auto-increments the build number (the `+N` in pubspec.yaml's
 #   `version:` line) and commits that change back to the branch before
 #   building, so each release has a unique, traceable build number. Pull
@@ -98,7 +97,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -162,7 +161,7 @@ jobs:
           } > android/key.properties
 
       - name: Build release APK
-        run: flutter build apk --release --android-skip-build-dependency-validation
+        run: flutter build apk --release
 
       - name: Remove signing material from workspace
         if: always()
