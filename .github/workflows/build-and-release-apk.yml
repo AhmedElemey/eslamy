@@ -104,6 +104,10 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          # Pinned: newer stable releases can drop support for this project's
+          # Android Gradle plugin (3.50.4 fails to build with AGP 8.9.1).
+          # Bump together with AGP/Gradle/Kotlin in android/.
+          flutter-version: "3.47.5"
           cache: true
 
       - name: Bump build number in pubspec.yaml
