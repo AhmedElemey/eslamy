@@ -2446,12 +2446,6 @@ abstract class AppLocalizations {
   /// **'40 Hadith Qudsi'**
   String get hadithBookQudsi;
 
-  /// No description provided for @hadithBookDehlawi.
-  ///
-  /// In en, this message translates to:
-  /// **'Shah Waliullah\'s 40 Hadith'**
-  String get hadithBookDehlawi;
-
   /// No description provided for @reciterStyleMujawwadMelodic.
   ///
   /// In en, this message translates to:
