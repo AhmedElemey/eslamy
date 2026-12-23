@@ -9,6 +9,11 @@ def shot(n):
     open('s.png','wb').write(d)
     j=subprocess.run('convert s.png -resize 720x -quality 80 jpg:-',shell=True,capture_output=True).stdout
     print(f'SHOT-{tag}-{n} '+base64.b64encode(j).decode(),flush=True)
+NEW=tag=='api34'
+ROOT=[.075,.076,.965,.322]; CHEV=[.10,.09,.16,.115]
+def px(b): return [int(b[0]*W),int(b[1]*H),int(b[2]*W),int(b[3]*H)]
+def wnodes():
+    return [('',px(CHEV),'x/eslamy_widget_next'),('',px(ROOT),'x/eslamy_widget_root'),('',px(ROOT),'x/eslamy_widget_primary')] if NEW else nodes()
 def nodes():
     for _ in range(3):
         sh('rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml'); x=sh('cat /sdcard/u.xml')
@@ -32,7 +37,7 @@ def stap(label,n=8):
         up()
     print('NOT FOUND after scroll',label,[t[:40] for t,_,_ in nodes() if len(t)>1][:30],flush=True)
 def widget(n):
-    ns=[(i.split('/')[-1],t.strip('|')) for t,_,i in nodes() if 'eslamy_widget' in i and len(t)>1]
+    ns=[(i.split('/')[-1],t.strip('|')) for t,_,i in wnodes() if 'eslamy_widget' in i and len(t)>1]
     print(f'## {n} @ {sh("date").strip()}:',ns,flush=True); shot(n)
 def clock(ms): sh(f'date @{ms//1000}'); time.sleep(4)
 def home(): sh('input keyevent HOME'); time.sleep(3)
@@ -57,7 +62,7 @@ def add():
     home(); widget('home')
 def nexts():
     for k in ('ayah','dua','hijri','prayer'):
-        m=[b for _,b,i in nodes() if i.endswith('eslamy_widget_next')]
+        m=[b for _,b,i in wnodes() if i.endswith('eslamy_widget_next')]
         print('next button',m); 
         if m: tapb(m[0])
         widget('after-next-'+k)
@@ -75,18 +80,18 @@ def later():
     clock(D['days'][15]['times'][0]+4*3600_000); widget('two-weeks-later')
 def dark():
     sh('cmd uimode night yes'); time.sleep(4); widget('dark')
-    m=[b for _,b,i in nodes() if i.endswith('eslamy_widget_next')]
+    m=[b for _,b,i in wnodes() if i.endswith('eslamy_widget_next')]
     if m: tapb(m[0]); widget('dark-ayah')
     sh('cmd uimode night no'); time.sleep(3)
 def resize():
-    m=[b for _,b,i in nodes() if i.endswith('eslamy_widget_root')]; b=m[0]; x,y=(b[0]+b[2])//2,(b[1]+b[3])//2
+    m=[b for _,b,i in wnodes() if i.endswith('eslamy_widget_root')]; b=m[0]; x,y=(b[0]+b[2])//2,(b[1]+b[3])//2
     sh(f'input swipe {x} {y} {x} {y} 1200'); time.sleep(2); shot('resize-handles')
     sh(f'input swipe {x} {b[3]} {x} {b[1]+(b[3]-b[1])//2-20} 1200'); time.sleep(2); home(); widget('short')
     for k in range(3):
         for i in range(1,10): sh(f'am broadcast -n {P}/.EslamyWidgetProvider -a com.eslamy.eslamy.widget.NEXT --ei appWidgetId {i}')
     time.sleep(3); widget('short-prayer')
 def taps():
-    m=[b for _,b,i in nodes() if i.endswith('eslamy_widget_primary')]
+    m=[b for _,b,i in wnodes() if i.endswith('eslamy_widget_primary')]
     if m: tapb(m[0]); time.sleep(12); shot('opened')
 t0=time.time()
 for f in (add,nexts,alarm,night,later,dark,resize,taps): step(f)
