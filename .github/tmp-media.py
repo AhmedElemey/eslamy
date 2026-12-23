@@ -55,6 +55,14 @@ def openq(name):
 if which=='timer':
     openq('Al-Baqara'); tap('تشغيل صوت السورة'); time.sleep(10); launch(3); tap('البقرة',last=True); tap('مؤقت النوم'); shot('sheet'); tap('بعد 15'); shot('on'); media('timer started'); sh('input keyevent SLEEP')
     time.sleep(13*60); media('~13.5 min (expect playing)'); time.sleep(150); media('~16 min (expect paused)'); sys.exit()
+def seekx(f): sh(f'input tap {int(320*(.14+.72*f))} 432'); time.sleep(3)
+if which=='seek':
+    openq('Al-Baqara'); tap('تشغيل صوت السورة'); time.sleep(12); tap('البقرة',last=True); seekx(.5); time.sleep(15); media('seek to middle (expect ~7924000)'); shot('middle')
+    tap('تغيير القارئ'); tap('مشاري راشد العفاسي'); time.sleep(25); media('reciter changed while playing (expect ~middle of 2:05:39 = 3770000)'); shot('changed')
+    key('pause'); tap('تغيير القارئ'); shot('recents'); tap('مرتّل'); time.sleep(6); media('changed while paused (expect paused)'); key('play'); time.sleep(25); media('then play (expect ~middle)'); shot('changed2')
+    tap('سرعة التلاوة'); shot('speed'); tap('1.25'); time.sleep(3); media('speed 1.25'); shot('speed-on')
+    key('pause'); time.sleep(2); sh(f'am force-stop {P}'); launch(18); shot('relaunch'); tap('كمّل الاستماع'); time.sleep(25); media('continued after kill (expect ~middle, 1.25)'); shot('resumed')
+    key('pause'); openq('Al-Faatiha'); tap('تشغيل صوت السورة'); time.sleep(12); tap('الفاتحة',last=True); time.sleep(2); tap('مؤقت النوم'); tap('مع نهاية السورة'); seekx(.8); media('fatiha 80%'); shot('near-end'); time.sleep(50); media('after end (expect paused, surah 1)'); shot('after-end'); sys.exit()
 openq('Al-Baqara'); shot('surah')
 tap('تشغيل صوت السورة'); time.sleep(6); tap('ليس الآن',tries=2); time.sleep(12); shot('playing'); media('playing')
 sh('input keyevent HOME'); time.sleep(4); media('after home'); shot('bubble-home')

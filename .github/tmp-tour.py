@@ -59,6 +59,6 @@ def settings():
     stap('اختبار الآن',3); print('test notification:', [l.strip()[:90] for l in sh('dumpsys notification --noredact').split('\n') if 'NotificationRecord' in l and P in l],flush=True); look('after-test')
     root(); tap('الرئيسية'); time.sleep(2); look('home-dark')
 def english(): more('الإعدادات'); stap('الإنجليزية',3); look('settings-en'); root(); look('more-en'); tap('Home',last=True); time.sleep(2); look('home-en')
-PLAN={'tour1':[mosques,tafseer,hadith],'tour2':[hijri,hifz,quran,settings],'tour3':[surah,verse,english]}
+PLAN={'tour4':[english],'tour1':[mosques,tafseer,hadith],'tour2':[hijri,hifz,quran,settings],'tour3':[surah,verse,english]}
 for f in PLAN[which]: step(f.__name__,f)
 crashes()
