@@ -7,9 +7,18 @@ def shot(n):
     open('s.png','wb').write(d)
     j=subprocess.run('convert s.png -resize 640x -quality 70 jpg:-',shell=True,capture_output=True).stdout
     print(f'SHOT-{which}-{n} '+base64.b64encode(j).decode(),flush=True)
+def playing():
+    d=sh('dumpsys media_session'); i=d.find('package='+P); return i>=0 and 'state=PLAYING' in d[i:i+3500]
 def nodes():
+    # uiautomator needs an idle screen, which the running seek bar never gives: pause while reading it
+    was=playing()
+    if was: sh('cmd media_session dispatch pause'); time.sleep(1.5)
+    try: return _nodes()
+    finally:
+        if was: sh('cmd media_session dispatch play'); time.sleep(.5)
+def _nodes():
     for _ in range(4):
-        sh('uiautomator dump /sdcard/u.xml'); x=sh('cat /sdcard/u.xml')
+        sh('rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml'); x=sh('cat /sdcard/u.xml')
         try: root=ET.fromstring(x)
         except Exception: time.sleep(1); continue
         return [((n.get('content-desc') or '')+'|'+(n.get('text') or ''),list(map(int,re.findall(r'\d+',n.get('bounds')))),n.get('class') or '') for n in root.iter('node')]
@@ -40,17 +49,20 @@ def launch(w): sh(f'monkey -p {P} -c android.intent.category.LAUNCHER 1'); time.
 def key(k): sh('cmd media_session dispatch '+k); time.sleep(3)
 # MAIN
 subprocess.run(['adb','install','-g','apk/app-release.apk'])
-sh(f'appops set {P} SCHEDULE_EXACT_ALARM allow'); sh('logcat -c'); launch(40)
+sh(f'appops set {P} SCHEDULE_EXACT_ALARM allow'); sh('locksettings set-disabled false'); sh('logcat -c'); launch(40)
 def openq(name):
     tap('القرآن'); tap(name,tries=1) or (tap('إعادة المحاولة',tries=1),time.sleep(10),tap(name)); time.sleep(8)
+if which=='timer':
+    openq('Al-Baqara'); tap('تشغيل صوت السورة'); time.sleep(10); launch(3); tap('البقرة',last=True); tap('مؤقت النوم'); shot('sheet'); tap('بعد 15'); shot('on'); media('timer started'); sh('input keyevent SLEEP')
+    time.sleep(13*60); media('~13.5 min (expect playing)'); time.sleep(150); media('~16 min (expect paused)'); sys.exit()
 openq('Al-Baqara'); shot('surah')
 tap('تشغيل صوت السورة'); time.sleep(6); tap('ليس الآن',tries=2); time.sleep(12); shot('playing'); media('playing')
-sh('input keyevent HOME'); time.sleep(4); media('after home')
+sh('input keyevent HOME'); time.sleep(4); media('after home'); shot('bubble-home')
 sh('cmd statusbar expand-notifications'); time.sleep(4); shot('shade'); sh('cmd statusbar collapse')
 sh('input keyevent SLEEP'); time.sleep(3); sh('input keyevent WAKEUP'); time.sleep(3); shot('lock'); media('locked')
 sh('wm dismiss-keyguard'); time.sleep(2)
 def dumplog(): print(sh('logcat -d | grep -iE "flutter |E AndroidRuntime|IllegalArg|icon resource" | cut -c1-300 | tail -30'))
-if which=='released': dumplog(); sys.exit()
+
 key('pause'); media('pause from system'); key('play'); media('play from system')
 key('next'); time.sleep(12); media('next from system (surah 3)'); key('previous'); time.sleep(12); media('previous (surah 2)')
 launch(4); shot('mini'); tap('البقرة',last=True); shot('nowplaying')
@@ -72,8 +84,4 @@ sh('input keyevent BACK'); time.sleep(3); shot('back-on-surah')
 tap('تشغيل السورة كاملة أو نطاق'); shot('mode-sheet'); tap('نطاق آيات',last=True); shot('range-dialog'); tap('حسنًا',last=True)
 tap('تشغيل صوت السورة'); time.sleep(8)
 for i in range(4): media(f'range {i}'); shot(f'range{i}'); time.sleep(9)
-# real 15 minute timer with the screen off
-openq('Al-Baqara') if False else None
-sh('input keyevent BACK'); time.sleep(2); openq('Aal-i-Imraan'); tap('تشغيل صوت السورة'); time.sleep(12); tap('آل عمران',last=True); tap('مؤقت النوم'); tap('بعد 15'); sh('input keyevent SLEEP')
-time.sleep(14*60-20); media('14 min (expect playing)'); time.sleep(100); media('15.5 min (expect paused)')
 dumplog()
