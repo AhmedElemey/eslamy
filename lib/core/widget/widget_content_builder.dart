@@ -16,6 +16,8 @@ import 'widget_content_kind.dart';
 class WidgetContentBuilder {
   WidgetContentBuilder._();
 
+  static final _arabicLetter = RegExp(r'[\u0600-\u06FF]');
+
   /// The five daily prayers of [day], without Sunrise.
   static List<PrayerTime> dailyPrayers(DailyPrayerTimes day) =>
       day.prayers.where((p) => p.name != 'Sunrise').toList();
@@ -109,7 +111,8 @@ class WidgetContentBuilder {
   }
 
   /// Under the ayah: where it is from in Arabic, otherwise its translation
-  /// when there is one.
+  /// when there is one. The chosen translation can be an Arabic tafsir, which
+  /// would be out of place in another language.
   static WidgetContent ayah(AyahOfTheDay ayah, AppLocalizations l10n) {
     final arabic = l10n.localeName == 'ar';
     return WidgetContent(
@@ -117,7 +120,9 @@ class WidgetContentBuilder {
       kicker: l10n.homeHighlightAyahOfDayTitle,
       primary: ayah.arabicText,
       secondary:
-          arabic || ayah.translationText.isEmpty
+          arabic ||
+                  ayah.translationText.isEmpty ||
+                  _arabicLetter.hasMatch(ayah.translationText)
               ? l10n.homeHighlightSurahAyahLabel(
                 arabic ? ayah.chapterArabicName : ayah.chapterEnglishName,
                 ayah.verseNumber,

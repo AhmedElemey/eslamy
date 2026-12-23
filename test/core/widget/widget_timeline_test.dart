@@ -108,4 +108,20 @@ void main() {
     expect(days[1]['ayah'][2], 'Praise be to God');
     expect(days[2]['ayah'][2], contains('Al-Faatiha'));
   });
+
+  test('an Arabic tafsir is not shown in another language', () {
+    const ayah = AyahOfTheDay(
+      chapterNumber: 1,
+      chapterArabicName: 'الفاتحة',
+      chapterEnglishName: 'Al-Faatiha',
+      verseNumber: 2,
+      arabicText: 'نص',
+      translationText: 'الثناء على الله',
+      dateKey: '2026-12-23',
+    );
+    expect(
+      WidgetContentBuilder.ayah(ayah, en).secondary,
+      contains('Al-Faatiha'),
+    );
+  });
 }

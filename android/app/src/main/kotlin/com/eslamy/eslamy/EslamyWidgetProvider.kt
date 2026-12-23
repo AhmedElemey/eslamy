@@ -149,10 +149,20 @@ open class EslamyWidgetProvider : HomeWidgetProvider() {
                 "setLayoutDirection",
                 if (timeline.rtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR,
             )
+            // Not autoMirrored: a widget that is already on screen keeps the old
+            // direction when the app's language changes.
+            setImageViewResource(
+                R.id.eslamy_widget_pattern,
+                if (timeline.rtl) R.drawable.eslamy_widget_pattern_rtl else R.drawable.eslamy_widget_pattern,
+            )
             setOnClickPendingIntent(R.id.eslamy_widget_root, launchIntent(context, kind))
             // The compact prayer layout has no such button.
             if (kind != Kind.PRAYER || height >= TALL_FROM) {
                 show(R.id.eslamy_widget_next, kinds.size > 1)
+                setImageViewResource(
+                    R.id.eslamy_widget_next,
+                    if (timeline.rtl) R.drawable.eslamy_widget_next_rtl else R.drawable.eslamy_widget_next,
+                )
                 setOnClickPendingIntent(R.id.eslamy_widget_next, nextIntent(context, id))
             }
         }
