@@ -15,21 +15,31 @@ def step(n,f):
     print('=== '+n,flush=True)
     try: f()
     except Exception as e: print('SCRIPT ERROR',n,repr(e),flush=True)
+def front():
+    if P not in sh('dumpsys activity activities | grep -m1 -i topResumedActivity'): print('!! LEFT THE APP',flush=True); launch(12); tap('متابعة بدون إنترنت',tries=1)
+def tab(i):
+    front()
+    for _ in range(5):
+        m=[b for t,b,_ in nodes() if f'علامة التبويب {i} من 4' in t]
+        if m: tapb(m[0]); return
+        back(); front()
+    print('NO TAB BAR',i)
+def exact(label):
+    m=[b for t,b,_ in nodes() if label in re.split(r'[|\n]',t)]
+    print('exact',label,len(m),flush=True)
+    if m: tapb(m[0])
+    return bool(m)
 def mushaf():
-    tap('القرآن',last=True); time.sleep(3); look('index'); tap('Al-Baqara'); time.sleep(5); look('baqara'); back()
-    tap('صفحة'); time.sleep(2); tap('2'); time.sleep(4); look('page'); back(); tap('سورة'); time.sleep(1)
+    tab(2); look('index'); tap('Al-Baqara'); time.sleep(5); look('baqara'); back(); look('back-to-index')
+    exact('صفحة') or tap('صفحة'); time.sleep(2); look('page-grid'); exact('2') or exact('٢'); time.sleep(4); look('page')
 def search():
-    tap('البحث في الآيات'); time.sleep(2); sh('input text "2:255"'); time.sleep(6); look('search'); tap('آية 255'); time.sleep(5); look('kursi'); back(3); look('after-search')
+    tab(2); tap('البحث في الآيات'); time.sleep(2); sh('input text "2:255"'); time.sleep(5); look('search'); tap('255'); time.sleep(5); look('kursi')
 def khatma():
-    tap('الرئيسية'); time.sleep(2); tap('الختمة'); time.sleep(2); look('khatma-start'); tap('ابدأ الختمة'); time.sleep(3); look('khatma'); tap('اقرأ ورد اليوم'); time.sleep(5); look('reader1')
-    nextpage(); nextpage(); look('reader3'); back(); look('khatma-after'); back(); look('home-khatma')
+    tab(1); tap('الختمة'); time.sleep(2); look('khatma-start'); swipeup(); tap('ابدأ الختمة'); time.sleep(3); look('khatma'); tap('اقرأ ورد اليوم'); time.sleep(5); look('reader1')
+    nextpage(); nextpage(); look('reader3'); back(); look('khatma-after'); tab(1); look('home-khatma')
 def hifz():
-    tap('المزيد',last=True); time.sleep(2)
-    for _ in range(4):
-        if any('تقدّم الحفظ' in t for t,_,_ in nodes()): break
-        swipeup()
-    tap('تقدّم الحفظ'); time.sleep(3); look('hifz'); tap('Al-Faatiha',tries=1) or tap('ٱلْفَاتِحَةِ'); time.sleep(3); look('hifz-surah')
+    tab(1); tap('المحفوظ'); time.sleep(3); look('hifz'); tap('ٱلْفَاتِحَةِ'); time.sleep(3); look('hifz-surah')
     m=[b for _,b,c in nodes() if 'CheckBox' in c]; print(len(m),'checkboxes'); [tapb(b) for b in m[:2]]; look('hifz-marked'); back(); look('hifz-after')
 for f in (mushaf,search,khatma,hifz): step(f.__name__,f)
-sh(f'am force-stop {P}'); launch(20); tap('متابعة بدون إنترنت',tries=2); look('home-relaunch')
+sh(f'am force-stop {P}'); launch(20); tap('متابعة بدون إنترنت',tries=2); time.sleep(2); look('home-relaunch')
 print('CRASHES:', sh('logcat -d | grep -E "FATAL EXCEPTION|E flutter|Uncaught error|overflowed|ANR in com.eslamy" | cut -c1-300 | tail -30') or 'none',flush=True)
