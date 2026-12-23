@@ -16,8 +16,8 @@ ahmedtahaelelemy@gmail.com.
 
 ### Location
 Used to calculate prayer times, the Qibla direction, and nearby mosques.
-Your coordinates are sent, per request, to:
-- [Aladhan API](https://aladhan.com/prayer-times-api) (prayer times, Qibla)
+Prayer times and the Qibla are worked out on the device. Your coordinates
+are only sent when you search for nearby mosques, to:
 - [Overpass API](https://overpass-api.de) / OpenStreetMap (nearby mosques)
 
 Location is not stored on any server the app controls. On-device, the last
@@ -38,15 +38,14 @@ builds.
 
 ### Local storage (stays on your device)
 The following never leaves your device unless you explicitly export/share
-it: favorited hadiths, Hifz (memorization) progress, streak history, and
-app settings (theme, language, text size, selected reciter, notification
+it: favorited hadiths, Hifz (memorization) progress, streak history,
+recorded and missed prayers, and app settings (theme, language, text size, selected reciter, notification
 preferences).
 
 ## Third-party services
 
 | Service | Purpose | Data sent |
 |---|---|---|
-| Aladhan API | Prayer times, Qibla direction | Latitude/longitude |
 | Overpass API (OpenStreetMap) | Nearby mosque search | Latitude/longitude |
 | hadithapi.com | Hadith content | None (read-only content fetch) |
 | Firebase Cloud Messaging | Push notifications | Device push token |

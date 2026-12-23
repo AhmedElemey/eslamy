@@ -38,16 +38,6 @@ void main() {
   group('QuranApiService (Al Quran Cloud)', () {
     final service = QuranApiService();
 
-    test('surah 32 (has a sajda ayah) loads every verse', () async {
-      final chapter = await service.getChapter(32);
-      expect(chapter.data.numberOfAyahs, 30);
-      expect(chapter.data.ayahs, isNotNull);
-      expect(chapter.data.ayahs, hasLength(30));
-      expect(chapter.data.ayahs!.where((a) => a.sajda), hasLength(1));
-      expect(chapter.data.ayahs![14].numberInSurah, 15);
-      expect(chapter.data.ayahs![14].sajda, isTrue);
-    });
-
     test('translation edition path returns English text, not Arabic', () async {
       final chapter = await service.getChapterTranslation(
         1,

@@ -23,6 +23,7 @@ class MushafPager extends StatefulWidget {
     required this.onVerseTap,
     this.tajweedByVerse = const {},
     this.highlightedAyahs = const {},
+    this.bookmarkedAyahs = const {},
     this.scrollToAyah,
     this.onPositionChanged,
   });
@@ -42,6 +43,9 @@ class MushafPager extends StatefulWidget {
   /// Verse numbers (numberInSurah) to shade — e.g. the ayah range currently
   /// selected for playback.
   final Set<int> highlightedAyahs;
+
+  /// Verse numbers the user bookmarked.
+  final Set<int> bookmarkedAyahs;
 
   /// Bump this (with a fresh `nonce`, so repeat requests for the same ayah
   /// still fire) to make the pager jump to the page containing `ayah` —
@@ -296,6 +300,7 @@ class _MushafPagerState extends State<MushafPager> {
                           onVerseTap: widget.onVerseTap,
                           bodyFontSize: fontSize,
                           highlightedAyahs: widget.highlightedAyahs,
+                          bookmarkedAyahs: widget.bookmarkedAyahs,
                         ),
                       ],
                     );

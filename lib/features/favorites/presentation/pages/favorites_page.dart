@@ -5,6 +5,8 @@ import '../controllers/favorites_providers.dart';
 import '../../models/favorite_hadith.dart';
 import '../../models/favorite_surah.dart';
 import '../../../hadith/presentation/widgets/hadith_share_sheet.dart';
+import '../../../quran/presentation/controllers/ayah_search_providers.dart';
+import '../../../quran/presentation/pages/ayah_bookmarks_page.dart';
 import '../../../quran/presentation/pages/quran_chapter_detail_page.dart';
 import '../../../../core/localization/context_l10n_extension.dart';
 import '../../../../core/localization/display_names.dart';
@@ -25,7 +27,7 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = TabController(length: 3, vsync: this);
     _tabController.addListener(() {
       // Rebuild for every index change (not just committed swipes) so the
       // header/delete-all button track the tab as it's being dragged.
@@ -52,6 +54,8 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage>
     final quranState = ref.watch(quranFavoritesProvider);
     final quranNotifier = ref.read(quranFavoritesProvider.notifier);
     final isQuranTab = _tabController.index == 1;
+    final isAyahTab = _tabController.index == 2;
+    final ayahBookmarks = ref.watch(ayahBookmarksProvider);
 
     final textColor = Theme.of(context).textTheme.titleMedium?.color;
 
@@ -69,9 +73,9 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage>
           style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
         ),
         actions: [
-          if (isQuranTab
+          if (!isAyahTab && isQuranTab
               ? quranState.favorites.isNotEmpty
-              : hadithState.favorites.isNotEmpty)
+              : !isAyahTab && hadithState.favorites.isNotEmpty)
             IconButton(
               icon: const Icon(Icons.delete_outline, color: Colors.red),
               onPressed:
@@ -102,7 +106,11 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage>
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Icon(
-                        isQuranTab ? Icons.menu_book_rounded : Icons.favorite,
+                        isAyahTab
+                            ? Icons.bookmark_rounded
+                            : isQuranTab
+                            ? Icons.menu_book_rounded
+                            : Icons.favorite,
                         color: primary,
                         size: 28,
                       ),
@@ -113,7 +121,9 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            isQuranTab
+                            isAyahTab
+                                ? l10n.ayahBookmarksTitle
+                                : isQuranTab
                                 ? l10n.bookmarkedQuran
                                 : l10n.bookmarkedHadiths,
                             style: TextStyle(
@@ -124,7 +134,9 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage>
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            isQuranTab
+                            isAyahTab
+                                ? l10n.ayahSearchResults(ayahBookmarks.length)
+                                : isQuranTab
                                 ? l10n.surahsSavedCount(
                                   quranState.favorites.length,
                                 )
@@ -151,6 +163,7 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage>
                 tabs: [
                   Tab(text: l10n.hadithLabel),
                   Tab(text: l10n.navQuranLabel),
+                  Tab(text: l10n.ayahBookmarksTitle),
                 ],
               ),
 
@@ -160,6 +173,7 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage>
                   children: [
                     _buildHadithContent(hadithState, hadithNotifier),
                     _buildQuranContent(quranState, quranNotifier),
+                    const AyahBookmarksList(),
                   ],
                 ),
               ),

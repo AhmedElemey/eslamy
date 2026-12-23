@@ -11,11 +11,13 @@ import '../../../hajj_umrah/presentation/pages/hajj_umrah_home_page.dart';
 import '../../../hifz/presentation/pages/hifz_page.dart';
 import '../../../tafseer/presentation/pages/tafseer_index_page.dart';
 import '../../../hijri_calendar/presentation/pages/hijri_calendar_page.dart';
+import '../../../names_of_allah/presentation/pages/names_of_allah_page.dart';
 import '../../../prayer_times/presentation/controllers/prayer_times_providers.dart';
 import '../../../prayer_times/presentation/pages/qibla_page.dart';
 import '../../../quran/presentation/controllers/quran_providers.dart';
 import '../../../settings/presentation/pages/settings_page.dart';
 import '../../../tasbih/presentation/pages/tasbih_page.dart';
+import '../../../zakat/presentation/pages/zakat_page.dart';
 import '../controllers/shell_providers.dart';
 
 class AppDrawer extends ConsumerWidget {
@@ -64,6 +66,16 @@ class AppDrawer extends ConsumerWidget {
           Icons.auto_awesome_outlined,
           l10n.duasAzkarTitle,
           pageBuilder: () => const AzkarCategoriesPage(),
+        ),
+        _DrawerItem(
+          Icons.brightness_7_outlined,
+          l10n.namesOfAllahTitle,
+          pageBuilder: () => const NamesOfAllahPage(),
+        ),
+        _DrawerItem(
+          Icons.calculate_outlined,
+          l10n.zakatTitle,
+          pageBuilder: () => const ZakatPage(),
         ),
         _DrawerItem(
           Icons.calendar_month_outlined,

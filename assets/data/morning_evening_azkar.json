@@ -1,0 +1,498 @@
+{
+ "data": {
+  "categories": [
+   {
+    "id": "morning",
+    "name": "Morning Adhkar",
+    "description": "Supplications for the morning"
+   },
+   {
+    "id": "evening",
+    "name": "Evening Adhkar",
+    "description": "Supplications for the evening"
+   }
+  ],
+  "duas": [
+   {
+    "id": 1001,
+    "category": "morning",
+    "title": "Ayat al-Kursi",
+    "arabic": "ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلۡحَيُّ ٱلۡقَيُّومُۚ لَا تَأۡخُذُهُۥ سِنَةٞ وَلَا نَوۡمٞۚ لَّهُۥ مَا فِي ٱلسَّمَٰوَٰتِ وَمَا فِي ٱلۡأَرۡضِۗ مَن ذَا ٱلَّذِي يَشۡفَعُ عِندَهُۥٓ إِلَّا بِإِذۡنِهِۦۚ يَعۡلَمُ مَا بَيۡنَ أَيۡدِيهِمۡ وَمَا خَلۡفَهُمۡۖ وَلَا يُحِيطُونَ بِشَيۡءٖ مِّنۡ عِلۡمِهِۦٓ إِلَّا بِمَا شَآءَۚ وَسِعَ كُرۡسِيُّهُ ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضَۖ وَلَا يَـُٔودُهُۥ حِفۡظُهُمَاۚ وَهُوَ ٱلۡعَلِيُّ ٱلۡعَظِيمُ",
+    "transliteration": "",
+    "translation": "Allah: there is no god but Him, the Ever-Living, the Sustainer of all. Neither drowsiness nor sleep overtakes Him. To Him belongs all that is in the heavens and on the earth. Who could intercede with Him except by His permission? He knows what is before them and what is behind them, and they grasp nothing of His knowledge except what He wills. His Seat extends over the heavens and the earth, and preserving them does not tire Him. He is the Most High, the Most Great.",
+    "source": "Al-Hakim 1:562",
+    "repeat": 1
+   },
+   {
+    "id": 1002,
+    "category": "morning",
+    "title": "Surah Al-Ikhlas",
+    "arabic": "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ\nقُلۡ هُوَ ٱللَّهُ أَحَدٌ ۝ ٱللَّهُ ٱلصَّمَدُ ۝ لَمۡ يَلِدۡ وَلَمۡ يُولَدۡ ۝ وَلَمۡ يَكُن لَّهُۥ كُفُوًا أَحَدُۢ",
+    "transliteration": "",
+    "translation": "Say: He is Allah, the One. Allah, the Eternal Refuge. He neither begets nor was He begotten, and there is none comparable to Him.",
+    "source": "Abu Dawud 5082, At-Tirmidhi 3575",
+    "repeat": 3
+   },
+   {
+    "id": 1003,
+    "category": "morning",
+    "title": "Surah Al-Falaq",
+    "arabic": "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ\nقُلۡ أَعُوذُ بِرَبِّ ٱلۡفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ ٱلنَّفَّـٰثَٰتِ فِي ٱلۡعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ",
+    "transliteration": "",
+    "translation": "Say: I seek refuge in the Lord of daybreak, from the evil of what He has created, from the evil of darkness when it settles, from the evil of those who blow on knots, and from the evil of an envier when he envies.",
+    "source": "Abu Dawud 5082, At-Tirmidhi 3575",
+    "repeat": 3
+   },
+   {
+    "id": 1004,
+    "category": "morning",
+    "title": "Surah An-Nas",
+    "arabic": "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ\nقُلۡ أَعُوذُ بِرَبِّ ٱلنَّاسِ ۝ مَلِكِ ٱلنَّاسِ ۝ إِلَٰهِ ٱلنَّاسِ ۝ مِن شَرِّ ٱلۡوَسۡوَاسِ ٱلۡخَنَّاسِ ۝ ٱلَّذِي يُوَسۡوِسُ فِي صُدُورِ ٱلنَّاسِ ۝ مِنَ ٱلۡجِنَّةِ وَٱلنَّاسِ",
+    "transliteration": "",
+    "translation": "Say: I seek refuge in the Lord of mankind, the King of mankind, the God of mankind, from the evil of the retreating whisperer who whispers in the hearts of mankind, from among jinn and mankind.",
+    "source": "Abu Dawud 5082, At-Tirmidhi 3575",
+    "repeat": 3
+   },
+   {
+    "id": 1005,
+    "category": "morning",
+    "title": "The Kingdom Belongs to Allah",
+    "arabic": "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذَا الْيَوْمِ وَخَيرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ",
+    "transliteration": "",
+    "translation": "We have entered the morning and the whole kingdom belongs to Allah, and all praise is for Allah. There is no god but Allah alone, without partner. His is the dominion and His is the praise, and He is able to do all things. My Lord, I ask You for the good of this day and the good of what follows it, and I seek refuge in You from the evil of this day and the evil of what follows it. My Lord, I seek refuge in You from laziness and the misery of old age. My Lord, I seek refuge in You from punishment in the Fire and punishment in the grave.",
+    "source": "Sahih Muslim 2723",
+    "repeat": 1
+   },
+   {
+    "id": 1006,
+    "category": "morning",
+    "title": "By You We Live and Die",
+    "arabic": "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ",
+    "transliteration": "",
+    "translation": "O Allah, by You we enter the morning and by You we enter the evening, by You we live and by You we die, and to You is the resurrection.",
+    "source": "At-Tirmidhi 3391",
+    "repeat": 1
+   },
+   {
+    "id": 1007,
+    "category": "morning",
+    "title": "Master of Forgiveness (Sayyid al-Istighfar)",
+    "arabic": "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلاَّ أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لاَ يَغْفِرُ الذُّنوبَ إِلاَّ أَنْتَ",
+    "transliteration": "",
+    "translation": "O Allah, You are my Lord; there is no god but You. You created me and I am Your servant, and I keep Your covenant and promise as best I can. I seek refuge in You from the evil of what I have done. I acknowledge Your favour upon me and I acknowledge my sin, so forgive me, for none forgives sins but You.",
+    "source": "Sahih Al-Bukhari 6306",
+    "repeat": 1
+   },
+   {
+    "id": 1008,
+    "category": "morning",
+    "title": "Bearing Witness to Allah's Oneness",
+    "arabic": "اللَّهُمَّ إِنِّي أَصْبَحْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلاَئِكَتَكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَهَ إِلاَّ أَنْتَ وَحْدَكَ لاَ شَرِيكَ لَكَ، وَأَنَّ مُحَمَّداً عَبْدُكَ وَرَسُولُكَ",
+    "transliteration": "",
+    "translation": "O Allah, I have entered the morning calling You to witness, and calling the bearers of Your Throne, Your angels and all Your creation to witness, that You are Allah, there is no god but You alone, without partner, and that Muhammad is Your servant and Messenger.",
+    "source": "Abu Dawud 5071, Al-Adab Al-Mufrad 1201",
+    "repeat": 4
+   },
+   {
+    "id": 1009,
+    "category": "morning",
+    "title": "Thanks for Every Blessing",
+    "arabic": "اللَّهُمَّ مَا أَصْبَحَ بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لاَ شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ",
+    "transliteration": "",
+    "translation": "O Allah, whatever blessing has come to me or to any of Your creation this morning is from You alone, without partner. All praise is Yours and all thanks are Yours.",
+    "source": "Abu Dawud 5075",
+    "repeat": 1
+   },
+   {
+    "id": 1010,
+    "category": "morning",
+    "title": "Well-being in Body, Hearing and Sight",
+    "arabic": "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لاَ إِلَهَ إِلاَّ أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ، وَالفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ القَبْرِ، لاَ إِلَهَ إِلاَّ أَنْتَ",
+    "transliteration": "",
+    "translation": "O Allah, grant me well-being in my body. O Allah, grant me well-being in my hearing. O Allah, grant me well-being in my sight. There is no god but You. O Allah, I seek refuge in You from disbelief and poverty, and I seek refuge in You from the punishment of the grave. There is no god but You.",
+    "source": "Abu Dawud 5092, Ahmad 20430",
+    "repeat": 3
+   },
+   {
+    "id": 1011,
+    "category": "morning",
+    "title": "Allah Is Sufficient for Me",
+    "arabic": "حَسْبِيَ اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ عَلَيهِ تَوَكَّلتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ",
+    "transliteration": "",
+    "translation": "Allah is sufficient for me. There is no god but Him. In Him I put my trust, and He is the Lord of the Mighty Throne.",
+    "source": "Abu Dawud 5081, Ibn As-Sunni 71",
+    "repeat": 7
+   },
+   {
+    "id": 1012,
+    "category": "morning",
+    "title": "Pardon and Well-being",
+    "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ: فِي دِينِي وَدُنْيَايَ وَأَهْلِي، وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي، وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَينِ يَدَيَّ، وَمِنْ خَلْفِي، وَعَنْ يَمِينِي، وَعَنْ شِمَالِي، وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي",
+    "transliteration": "",
+    "translation": "O Allah, I ask You for pardon and well-being in this world and the Hereafter. O Allah, I ask You for pardon and well-being in my religion, my worldly life, my family and my wealth. O Allah, conceal my faults and calm my fears. O Allah, protect me from in front and behind, from my right and my left, and from above, and I seek refuge in Your greatness from being struck from beneath me.",
+    "source": "Abu Dawud 5074, Ibn Majah 3871",
+    "repeat": 1
+   },
+   {
+    "id": 1013,
+    "category": "morning",
+    "title": "Knower of the Unseen and the Seen",
+    "arabic": "اللَّهُمَّ عَالِمَ الغَيْبِ وَالشَّهَادَةِ فَاطِرَ السَّمَوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَمِنْ شَرِّ الشَّيْطانِ وَشَرَكِهِ، وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءاً، أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ",
+    "transliteration": "",
+    "translation": "O Allah, Knower of the unseen and the seen, Creator of the heavens and the earth, Lord and Sovereign of all things, I bear witness that there is no god but You. I seek refuge in You from the evil of my own self, from the evil of Satan and the association he calls to, and from bringing evil upon myself or upon any Muslim.",
+    "source": "At-Tirmidhi 3392, Abu Dawud 5067",
+    "repeat": 1
+   },
+   {
+    "id": 1014,
+    "category": "morning",
+    "title": "In the Name of Allah, With Whose Name Nothing Harms",
+    "arabic": "بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلاَ فِي السّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",
+    "transliteration": "",
+    "translation": "In the name of Allah, with whose name nothing on earth or in heaven can cause harm, and He is the All-Hearing, the All-Knowing.",
+    "source": "Abu Dawud 5088, At-Tirmidhi 3388, Ibn Majah 3869",
+    "repeat": 3
+   },
+   {
+    "id": 1015,
+    "category": "morning",
+    "title": "Content With Allah as Lord",
+    "arabic": "رَضِيتُ بِاللَّهِ رَبَّاً، وَبِالْإِسْلاَمِ دِيناً، وَبِمُحَمَّدٍ ﷺ نَبِيّاً",
+    "transliteration": "",
+    "translation": "I am content with Allah as Lord, with Islam as religion, and with Muhammad, peace be upon him, as Prophet.",
+    "source": "At-Tirmidhi 3389, Ahmad 18967",
+    "repeat": 3
+   },
+   {
+    "id": 1016,
+    "category": "morning",
+    "title": "O Ever-Living, O Sustainer",
+    "arabic": "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغيثُ أَصْلِحْ لِي شَأْنِيَ كُلَّهُ وَلاَ تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ",
+    "transliteration": "",
+    "translation": "O Ever-Living, O Sustainer, by Your mercy I seek help. Set right all my affairs, and do not leave me to myself even for the blink of an eye.",
+    "source": "Al-Hakim 1:545",
+    "repeat": 1
+   },
+   {
+    "id": 1017,
+    "category": "morning",
+    "title": "The Good of This Time",
+    "arabic": "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ رَبِّ الْعَالَمِينَ، اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ هَذَا الْيَوْمِ: فَتْحَهُ، وَنَصْرَهُ، وَنورَهُ، وَبَرَكَتَهُ، وَهُدَاهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِيهِ وَشَرِّ مَا بَعْدَهُ",
+    "transliteration": "",
+    "translation": "We have entered the morning and the whole kingdom belongs to Allah, Lord of the worlds. O Allah, I ask You for the good of this day: its opening, its help, its light, its blessing and its guidance, and I seek refuge in You from the evil in it and the evil of what follows it.",
+    "source": "Abu Dawud 5084",
+    "repeat": 1
+   },
+   {
+    "id": 1018,
+    "category": "morning",
+    "title": "Upon the Natural Faith of Islam",
+    "arabic": "أَصْبَحْنا عَلَى فِطْرَةِ الْإِسْلاَمِ، وَعَلَى كَلِمَةِ الْإِخْلاَصِ، وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ ﷺ، وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ، حَنِيفاً مُسْلِماً وَمَا كَانَ مِنَ الْمُشرِكِينَ",
+    "transliteration": "",
+    "translation": "We have entered the morning upon the natural faith of Islam, the word of sincerity, the religion of our Prophet Muhammad, peace be upon him, and the way of our father Ibrahim, who was upright and Muslim and was not one of those who associate partners with Allah.",
+    "source": "Ahmad 15360, Ibn As-Sunni 34",
+    "repeat": 1
+   },
+   {
+    "id": 1019,
+    "category": "morning",
+    "title": "Glory and Praise 100 Times",
+    "arabic": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+    "transliteration": "",
+    "translation": "Glory and praise be to Allah.",
+    "source": "Sahih Muslim 2692",
+    "repeat": 100
+   },
+   {
+    "id": 1020,
+    "category": "morning",
+    "title": "Tahlil 10 Times",
+    "arabic": "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+    "transliteration": "",
+    "translation": "There is no god but Allah alone, without partner. His is the dominion and His is the praise, and He is able to do all things.",
+    "source": "Abu Dawud 5077, Ibn Majah 3798",
+    "repeat": 10
+   },
+   {
+    "id": 1021,
+    "category": "morning",
+    "title": "Tahlil 100 Times a Day",
+    "arabic": "لاَ إِلَهَ إِلاَّ اللَّهُ، وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+    "transliteration": "",
+    "translation": "There is no god but Allah alone, without partner. His is the dominion and His is the praise, and He is able to do all things.",
+    "source": "Sahih Al-Bukhari 3293, Sahih Muslim 2691",
+    "repeat": 100
+   },
+   {
+    "id": 1022,
+    "category": "morning",
+    "title": "Glory as Many as His Creation",
+    "arabic": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ: عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ",
+    "transliteration": "",
+    "translation": "Glory and praise be to Allah, as many times as the number of His creation, as much as pleases Him, as much as the weight of His Throne, and as much as the ink of His words.",
+    "source": "Sahih Muslim 2726",
+    "repeat": 3
+   },
+   {
+    "id": 1023,
+    "category": "morning",
+    "title": "Beneficial Knowledge and Good Provision",
+    "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْماً نَافِعاً، وَرِزْقاً طَيِّباً، وَعَمَلاً مُتَقَبَّلاً",
+    "transliteration": "",
+    "translation": "O Allah, I ask You for beneficial knowledge, good provision and accepted deeds.",
+    "source": "Ibn Majah 925, Ibn As-Sunni 54",
+    "repeat": 1
+   },
+   {
+    "id": 1024,
+    "category": "morning",
+    "title": "Seeking Forgiveness 100 Times a Day",
+    "arabic": "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ",
+    "transliteration": "",
+    "translation": "I seek Allah's forgiveness and turn to Him in repentance.",
+    "source": "Sahih Al-Bukhari 6307, Sahih Muslim 2702",
+    "repeat": 100
+   },
+   {
+    "id": 1025,
+    "category": "morning",
+    "title": "Blessings Upon the Prophet",
+    "arabic": "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ",
+    "transliteration": "",
+    "translation": "O Allah, send blessings and peace upon our Prophet Muhammad.",
+    "source": "At-Tabarani",
+    "repeat": 10
+   },
+   {
+    "id": 2001,
+    "category": "evening",
+    "title": "Ayat al-Kursi",
+    "arabic": "ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلۡحَيُّ ٱلۡقَيُّومُۚ لَا تَأۡخُذُهُۥ سِنَةٞ وَلَا نَوۡمٞۚ لَّهُۥ مَا فِي ٱلسَّمَٰوَٰتِ وَمَا فِي ٱلۡأَرۡضِۗ مَن ذَا ٱلَّذِي يَشۡفَعُ عِندَهُۥٓ إِلَّا بِإِذۡنِهِۦۚ يَعۡلَمُ مَا بَيۡنَ أَيۡدِيهِمۡ وَمَا خَلۡفَهُمۡۖ وَلَا يُحِيطُونَ بِشَيۡءٖ مِّنۡ عِلۡمِهِۦٓ إِلَّا بِمَا شَآءَۚ وَسِعَ كُرۡسِيُّهُ ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضَۖ وَلَا يَـُٔودُهُۥ حِفۡظُهُمَاۚ وَهُوَ ٱلۡعَلِيُّ ٱلۡعَظِيمُ",
+    "transliteration": "",
+    "translation": "Allah: there is no god but Him, the Ever-Living, the Sustainer of all. Neither drowsiness nor sleep overtakes Him. To Him belongs all that is in the heavens and on the earth. Who could intercede with Him except by His permission? He knows what is before them and what is behind them, and they grasp nothing of His knowledge except what He wills. His Seat extends over the heavens and the earth, and preserving them does not tire Him. He is the Most High, the Most Great.",
+    "source": "Al-Hakim 1:562",
+    "repeat": 1
+   },
+   {
+    "id": 2002,
+    "category": "evening",
+    "title": "Surah Al-Ikhlas",
+    "arabic": "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ\nقُلۡ هُوَ ٱللَّهُ أَحَدٌ ۝ ٱللَّهُ ٱلصَّمَدُ ۝ لَمۡ يَلِدۡ وَلَمۡ يُولَدۡ ۝ وَلَمۡ يَكُن لَّهُۥ كُفُوًا أَحَدُۢ",
+    "transliteration": "",
+    "translation": "Say: He is Allah, the One. Allah, the Eternal Refuge. He neither begets nor was He begotten, and there is none comparable to Him.",
+    "source": "Abu Dawud 5082, At-Tirmidhi 3575",
+    "repeat": 3
+   },
+   {
+    "id": 2003,
+    "category": "evening",
+    "title": "Surah Al-Falaq",
+    "arabic": "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ\nقُلۡ أَعُوذُ بِرَبِّ ٱلۡفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ ٱلنَّفَّـٰثَٰتِ فِي ٱلۡعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ",
+    "transliteration": "",
+    "translation": "Say: I seek refuge in the Lord of daybreak, from the evil of what He has created, from the evil of darkness when it settles, from the evil of those who blow on knots, and from the evil of an envier when he envies.",
+    "source": "Abu Dawud 5082, At-Tirmidhi 3575",
+    "repeat": 3
+   },
+   {
+    "id": 2004,
+    "category": "evening",
+    "title": "Surah An-Nas",
+    "arabic": "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ\nقُلۡ أَعُوذُ بِرَبِّ ٱلنَّاسِ ۝ مَلِكِ ٱلنَّاسِ ۝ إِلَٰهِ ٱلنَّاسِ ۝ مِن شَرِّ ٱلۡوَسۡوَاسِ ٱلۡخَنَّاسِ ۝ ٱلَّذِي يُوَسۡوِسُ فِي صُدُورِ ٱلنَّاسِ ۝ مِنَ ٱلۡجِنَّةِ وَٱلنَّاسِ",
+    "transliteration": "",
+    "translation": "Say: I seek refuge in the Lord of mankind, the King of mankind, the God of mankind, from the evil of the retreating whisperer who whispers in the hearts of mankind, from among jinn and mankind.",
+    "source": "Abu Dawud 5082, At-Tirmidhi 3575",
+    "repeat": 3
+   },
+   {
+    "id": 2005,
+    "category": "evening",
+    "title": "The Kingdom Belongs to Allah",
+    "arabic": "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذِهِ اللَّيْلَةِ وَخَيرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ",
+    "transliteration": "",
+    "translation": "We have entered the evening and the whole kingdom belongs to Allah, and all praise is for Allah. There is no god but Allah alone, without partner. His is the dominion and His is the praise, and He is able to do all things. My Lord, I ask You for the good of this night and the good of what follows it, and I seek refuge in You from the evil of this night and the evil of what follows it. My Lord, I seek refuge in You from laziness and the misery of old age. My Lord, I seek refuge in You from punishment in the Fire and punishment in the grave.",
+    "source": "Sahih Muslim 2723",
+    "repeat": 1
+   },
+   {
+    "id": 2006,
+    "category": "evening",
+    "title": "By You We Live and Die",
+    "arabic": "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ الْمَصِيرُ",
+    "transliteration": "",
+    "translation": "O Allah, by You we enter the evening and by You we enter the morning, by You we live and by You we die, and to You is the final return.",
+    "source": "At-Tirmidhi 3391",
+    "repeat": 1
+   },
+   {
+    "id": 2007,
+    "category": "evening",
+    "title": "Master of Forgiveness (Sayyid al-Istighfar)",
+    "arabic": "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلاَّ أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لاَ يَغْفِرُ الذُّنوبَ إِلاَّ أَنْتَ",
+    "transliteration": "",
+    "translation": "O Allah, You are my Lord; there is no god but You. You created me and I am Your servant, and I keep Your covenant and promise as best I can. I seek refuge in You from the evil of what I have done. I acknowledge Your favour upon me and I acknowledge my sin, so forgive me, for none forgives sins but You.",
+    "source": "Sahih Al-Bukhari 6306",
+    "repeat": 1
+   },
+   {
+    "id": 2008,
+    "category": "evening",
+    "title": "Bearing Witness to Allah's Oneness",
+    "arabic": "اللَّهُمَّ إِنِّي أَمْسَيْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلاَئِكَتَكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَهَ إِلاَّ أَنْتَ وَحْدَكَ لاَ شَرِيكَ لَكَ، وَأَنَّ مُحَمَّداً عَبْدُكَ وَرَسُولُكَ",
+    "transliteration": "",
+    "translation": "O Allah, I have entered the evening calling You to witness, and calling the bearers of Your Throne, Your angels and all Your creation to witness, that You are Allah, there is no god but You alone, without partner, and that Muhammad is Your servant and Messenger.",
+    "source": "Abu Dawud 5071, Al-Adab Al-Mufrad 1201",
+    "repeat": 4
+   },
+   {
+    "id": 2009,
+    "category": "evening",
+    "title": "Thanks for Every Blessing",
+    "arabic": "اللَّهُمَّ مَا أَمْسَى بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لاَ شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ",
+    "transliteration": "",
+    "translation": "O Allah, whatever blessing has come to me or to any of Your creation this evening is from You alone, without partner. All praise is Yours and all thanks are Yours.",
+    "source": "Abu Dawud 5075",
+    "repeat": 1
+   },
+   {
+    "id": 2010,
+    "category": "evening",
+    "title": "Well-being in Body, Hearing and Sight",
+    "arabic": "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لاَ إِلَهَ إِلاَّ أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ، وَالفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ القَبْرِ، لاَ إِلَهَ إِلاَّ أَنْتَ",
+    "transliteration": "",
+    "translation": "O Allah, grant me well-being in my body. O Allah, grant me well-being in my hearing. O Allah, grant me well-being in my sight. There is no god but You. O Allah, I seek refuge in You from disbelief and poverty, and I seek refuge in You from the punishment of the grave. There is no god but You.",
+    "source": "Abu Dawud 5092, Ahmad 20430",
+    "repeat": 3
+   },
+   {
+    "id": 2011,
+    "category": "evening",
+    "title": "Allah Is Sufficient for Me",
+    "arabic": "حَسْبِيَ اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ عَلَيهِ تَوَكَّلتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ",
+    "transliteration": "",
+    "translation": "Allah is sufficient for me. There is no god but Him. In Him I put my trust, and He is the Lord of the Mighty Throne.",
+    "source": "Abu Dawud 5081, Ibn As-Sunni 71",
+    "repeat": 7
+   },
+   {
+    "id": 2012,
+    "category": "evening",
+    "title": "Pardon and Well-being",
+    "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ: فِي دِينِي وَدُنْيَايَ وَأَهْلِي، وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي، وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَينِ يَدَيَّ، وَمِنْ خَلْفِي، وَعَنْ يَمِينِي، وَعَنْ شِمَالِي، وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي",
+    "transliteration": "",
+    "translation": "O Allah, I ask You for pardon and well-being in this world and the Hereafter. O Allah, I ask You for pardon and well-being in my religion, my worldly life, my family and my wealth. O Allah, conceal my faults and calm my fears. O Allah, protect me from in front and behind, from my right and my left, and from above, and I seek refuge in Your greatness from being struck from beneath me.",
+    "source": "Abu Dawud 5074, Ibn Majah 3871",
+    "repeat": 1
+   },
+   {
+    "id": 2013,
+    "category": "evening",
+    "title": "Knower of the Unseen and the Seen",
+    "arabic": "اللَّهُمَّ عَالِمَ الغَيْبِ وَالشَّهَادَةِ فَاطِرَ السَّمَوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَمِنْ شَرِّ الشَّيْطانِ وَشَرَكِهِ، وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءاً، أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ",
+    "transliteration": "",
+    "translation": "O Allah, Knower of the unseen and the seen, Creator of the heavens and the earth, Lord and Sovereign of all things, I bear witness that there is no god but You. I seek refuge in You from the evil of my own self, from the evil of Satan and the association he calls to, and from bringing evil upon myself or upon any Muslim.",
+    "source": "At-Tirmidhi 3392, Abu Dawud 5067",
+    "repeat": 1
+   },
+   {
+    "id": 2014,
+    "category": "evening",
+    "title": "In the Name of Allah, With Whose Name Nothing Harms",
+    "arabic": "بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلاَ فِي السّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",
+    "transliteration": "",
+    "translation": "In the name of Allah, with whose name nothing on earth or in heaven can cause harm, and He is the All-Hearing, the All-Knowing.",
+    "source": "Abu Dawud 5088, At-Tirmidhi 3388, Ibn Majah 3869",
+    "repeat": 3
+   },
+   {
+    "id": 2015,
+    "category": "evening",
+    "title": "Content With Allah as Lord",
+    "arabic": "رَضِيتُ بِاللَّهِ رَبَّاً، وَبِالْإِسْلاَمِ دِيناً، وَبِمُحَمَّدٍ ﷺ نَبِيّاً",
+    "transliteration": "",
+    "translation": "I am content with Allah as Lord, with Islam as religion, and with Muhammad, peace be upon him, as Prophet.",
+    "source": "At-Tirmidhi 3389, Ahmad 18967",
+    "repeat": 3
+   },
+   {
+    "id": 2016,
+    "category": "evening",
+    "title": "O Ever-Living, O Sustainer",
+    "arabic": "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغيثُ أَصْلِحْ لِي شَأْنِيَ كُلَّهُ وَلاَ تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ",
+    "transliteration": "",
+    "translation": "O Ever-Living, O Sustainer, by Your mercy I seek help. Set right all my affairs, and do not leave me to myself even for the blink of an eye.",
+    "source": "Al-Hakim 1:545",
+    "repeat": 1
+   },
+   {
+    "id": 2017,
+    "category": "evening",
+    "title": "The Good of This Time",
+    "arabic": "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ رَبِّ الْعَالَمِينَ، اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ هَذِهِ اللَّيْلَةِ: فَتْحَهَا، وَنَصْرَهَا، وَنورَهَا، وَبَرَكَتَهَا، وَهُدَاهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِيهَا وَشَرِّ مَا بَعْدَهَا",
+    "transliteration": "",
+    "translation": "We have entered the evening and the whole kingdom belongs to Allah, Lord of the worlds. O Allah, I ask You for the good of this night: its opening, its help, its light, its blessing and its guidance, and I seek refuge in You from the evil in it and the evil of what follows it.",
+    "source": "Abu Dawud 5084",
+    "repeat": 1
+   },
+   {
+    "id": 2018,
+    "category": "evening",
+    "title": "Upon the Natural Faith of Islam",
+    "arabic": "أَمْسَيْنا عَلَى فِطْرَةِ الْإِسْلاَمِ، وَعَلَى كَلِمَةِ الْإِخْلاَصِ، وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ ﷺ، وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ، حَنِيفاً مُسْلِماً وَمَا كَانَ مِنَ الْمُشرِكِينَ",
+    "transliteration": "",
+    "translation": "We have entered the evening upon the natural faith of Islam, the word of sincerity, the religion of our Prophet Muhammad, peace be upon him, and the way of our father Ibrahim, who was upright and Muslim and was not one of those who associate partners with Allah.",
+    "source": "Ahmad 15360, Ibn As-Sunni 34",
+    "repeat": 1
+   },
+   {
+    "id": 2019,
+    "category": "evening",
+    "title": "Glory and Praise 100 Times",
+    "arabic": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+    "transliteration": "",
+    "translation": "Glory and praise be to Allah.",
+    "source": "Sahih Muslim 2692",
+    "repeat": 100
+   },
+   {
+    "id": 2020,
+    "category": "evening",
+    "title": "Tahlil 10 Times",
+    "arabic": "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+    "transliteration": "",
+    "translation": "There is no god but Allah alone, without partner. His is the dominion and His is the praise, and He is able to do all things.",
+    "source": "Abu Dawud 5077, Ibn Majah 3798",
+    "repeat": 10
+   },
+   {
+    "id": 2021,
+    "category": "evening",
+    "title": "Seeking Forgiveness 100 Times a Day",
+    "arabic": "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ",
+    "transliteration": "",
+    "translation": "I seek Allah's forgiveness and turn to Him in repentance.",
+    "source": "Sahih Al-Bukhari 6307, Sahih Muslim 2702",
+    "repeat": 100
+   },
+   {
+    "id": 2022,
+    "category": "evening",
+    "title": "Refuge in Allah's Perfect Words",
+    "arabic": "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
+    "transliteration": "",
+    "translation": "I seek refuge in the perfect words of Allah from the evil of what He has created.",
+    "source": "Ahmad 7898, Ibn As-Sunni 68",
+    "repeat": 3
+   },
+   {
+    "id": 2023,
+    "category": "evening",
+    "title": "Blessings Upon the Prophet",
+    "arabic": "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ",
+    "transliteration": "",
+    "translation": "O Allah, send blessings and peace upon our Prophet Muhammad.",
+    "source": "At-Tabarani",
+    "repeat": 10
+   }
+  ]
+ }
+}

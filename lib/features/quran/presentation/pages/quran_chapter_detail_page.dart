@@ -8,6 +8,7 @@ import '../../models/quran_models.dart';
 import '../../service/quran_audio_handler.dart';
 import '../../service/quran_audio_service.dart';
 import '../../service/reciter_preferences_service.dart';
+import '../controllers/ayah_search_providers.dart';
 import '../controllers/quran_providers.dart';
 import '../widgets/mushaf_pager.dart';
 import '../widgets/reciter_selection_widget.dart';
@@ -480,6 +481,9 @@ class _QuranChapterDetailPageState
                         showBasmala: showBasmala,
                         tajweedByVerse: tajweedByVerse,
                         highlightedAyahs: _highlightedAyahs(recitedAyah),
+                        bookmarkedAyahs: ref.watch(
+                          surahBookmarksProvider(widget.chapterNumber),
+                        ),
                         scrollToAyah: _scrollToAyah,
                         onPositionChanged:
                             (pageNumber, ayahNumber) => _saveLastReadPosition(

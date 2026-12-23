@@ -9,6 +9,7 @@ import '../../../../core/localization/context_l10n_extension.dart';
 import '../../../../core/localization/error_localizer.dart';
 import '../../../../core/notifications/notification_service.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../backup/presentation/pages/backup_page.dart';
 import '../../../prayer_times/presentation/pages/prayer_notifications_page.dart';
 import '../../../../shared/widgets/app_background.dart';
 import '../../../../shared/widgets/glass_card.dart';
@@ -449,6 +450,58 @@ class SettingsPage extends ConsumerWidget {
                     ),
                   ],
                 ),
+              ),
+              const SizedBox(height: 14),
+              GlassCard(
+                onTap: () {
+                  Navigator.of(
+                    context,
+                  ).push(MaterialPageRoute(builder: (_) => const BackupPage()));
+                },
+                child: Row(
+                  children: [
+                    Container(
+                      width: 32,
+                      height: 32,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: AppColors.primary.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(
+                        Icons.settings_backup_restore_rounded,
+                        color: AppColors.primary,
+                        size: 17,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.backupTitle,
+                            style: theme.textTheme.titleMedium,
+                          ),
+                          Text(
+                            l10n.backupSettingsDescription,
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      chevronFor(context),
+                      color: AppColors.mutedText(context),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                l10n.quranTextCredit,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall,
               ),
             ],
           ),

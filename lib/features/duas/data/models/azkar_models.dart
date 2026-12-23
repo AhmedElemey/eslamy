@@ -57,6 +57,21 @@ class AzkarDataset {
 
   const AzkarDataset({required this.categories, required this.items});
 
+  /// This dataset with every category [other] covers taken from [other].
+  AzkarDataset withCategoriesFrom(AzkarDataset other) {
+    final replaced = other.categories.map((c) => c.id).toSet();
+    return AzkarDataset(
+      categories: [
+        ...other.categories,
+        ...categories.where((c) => !replaced.contains(c.id)),
+      ],
+      items: [
+        ...other.items,
+        ...items.where((i) => !replaced.contains(i.categoryId)),
+      ],
+    );
+  }
+
   factory AzkarDataset.fromJson(Map<String, dynamic> json) {
     final data = json['data'] as Map<String, dynamic>;
     final categoriesJson = data['categories'] as List<dynamic>;

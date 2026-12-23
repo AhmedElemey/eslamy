@@ -8,6 +8,7 @@ import '../../../../shared/widgets/app_background.dart';
 import '../../../../shared/widgets/ayah_block.dart';
 import '../../../../shared/widgets/list_error_view.dart';
 import '../../models/quran_models.dart';
+import '../../service/quran_local_source.dart';
 import 'quran_verse_detail_page.dart';
 
 /// Displays the ayahs of a Juz, mushaf page, or Hizb quarter — the three
@@ -56,6 +57,9 @@ class QuranRangeDetailPage extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         if (isNewSurah) _SurahHeader(ayah: ayah),
+                        if (ayah.numberInSurah == 1 &&
+                            QuranText.opensWithBasmala(ayah.surahNumber))
+                          const BasmalaHeader(),
                         AyahBlock(
                           number: ayah.numberInSurah,
                           arabic: ayah.text,
@@ -92,7 +96,7 @@ class _SurahHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10, top: 4),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
       child: Row(
         children: [
           Expanded(

@@ -425,11 +425,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get loadingEllipsis => 'جارٍ التحميل…';
 
   @override
-  String surahsMemorizedProgress(int memorized, int total) {
-    return 'تم حفظ $memorized من $total سورة';
-  }
-
-  @override
   String versesCount(num count) {
     final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
       locale: localeName,
@@ -1015,6 +1010,246 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quranTafseerTitle => 'تفسير القرآن';
+
+  @override
+  String get ayahSearchTitle => 'البحث في الآيات';
+
+  @override
+  String get ayahSearchHint => 'كلمات من الآية، أو 2:255';
+
+  @override
+  String get ayahSearchIntro => 'اكتب كلمات من الآية، بالتشكيل أو من غيره.';
+
+  @override
+  String ayahSearchFor(String query) {
+    return 'ابحث عن «$query» في الآيات';
+  }
+
+  @override
+  String ayahSearchResults(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count آية',
+      few: '$count آيات',
+      two: 'آيتان',
+      one: 'آية واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ayahSearchNoResults(String query) {
+    return 'لا توجد آية تطابق «$query»';
+  }
+
+  @override
+  String ayahReference(String surah, int ayah) {
+    return '$surah، آية $ayah';
+  }
+
+  @override
+  String get ayahBookmarksTitle => 'الآيات المحفوظة';
+
+  @override
+  String get ayahBookmarksEmpty => 'افتح أي آية واضغط على العلامة لحفظها هنا.';
+
+  @override
+  String get addAyahBookmarkTooltip => 'حفظ علامة عند الآية';
+
+  @override
+  String get removeAyahBookmarkTooltip => 'إزالة العلامة';
+
+  @override
+  String get ayahBookmarkAdded => 'تم حفظ علامة عند الآية';
+
+  @override
+  String get ayahBookmarkRemoved => 'تمت إزالة العلامة';
+
+  @override
+  String get khatmaTitle => 'الختمة';
+
+  @override
+  String get khatmaIntro =>
+      'اختم القرآن في المدة التي تختارها. لك ورد كل يوم، وإذا فاتك يوم يُعاد توزيع الباقي.';
+
+  @override
+  String get khatmaDurationLabel => 'أختم خلال';
+
+  @override
+  String khatmaDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يومًا',
+      few: '$count أيام',
+      two: 'يومان',
+      one: 'يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String khatmaPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صفحة',
+      few: '$count صفحات',
+      two: 'صفحتان',
+      one: 'صفحة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String khatmaPagesPerDay(String pages) {
+    return 'نحو $pages في اليوم';
+  }
+
+  @override
+  String get khatmaCustomDays => 'مدة أخرى';
+
+  @override
+  String get khatmaCustomDaysTitle => 'عدد الأيام';
+
+  @override
+  String get khatmaStart => 'ابدأ الختمة';
+
+  @override
+  String get khatmaTodayTitle => 'ورد اليوم';
+
+  @override
+  String khatmaPageRange(int from, int to) {
+    return 'من صفحة $from إلى صفحة $to';
+  }
+
+  @override
+  String get khatmaRead => 'اقرأ ورد اليوم';
+
+  @override
+  String get khatmaContinue => 'أكمل القراءة';
+
+  @override
+  String get khatmaReadMore => 'اقرأ زيادة';
+
+  @override
+  String get khatmaTodayDone => 'أتممت ورد اليوم';
+
+  @override
+  String khatmaProgress(int done, int total) {
+    return '$done من $total صفحة';
+  }
+
+  @override
+  String khatmaDaysLeft(int count) {
+    return 'الأيام الباقية: $count';
+  }
+
+  @override
+  String get khatmaOverdue => 'انتهت المدة التي اخترتها. أكمل بنفس المعدل.';
+
+  @override
+  String get khatmaSetPage => 'وصلت إلى صفحة أخرى';
+
+  @override
+  String get khatmaSetPageTitle => 'آخر صفحة أتممتها';
+
+  @override
+  String get khatmaReminder => 'التذكير اليومي';
+
+  @override
+  String get khatmaReminderOff => 'غير محدد';
+
+  @override
+  String get khatmaCancel => 'إنهاء هذه الختمة';
+
+  @override
+  String get khatmaCancelConfirm => 'سيُحذف تقدمك في هذه الختمة.';
+
+  @override
+  String get khatmaFinishPart => 'أتممت القراءة';
+
+  @override
+  String get khatmaFinished => 'ختمت القرآن، تقبل الله منك.';
+
+  @override
+  String khatmaCompletedCount(int count) {
+    return 'الختمات المكتملة: $count';
+  }
+
+  @override
+  String get khatmaHomeEmpty => 'حدد وردًا يوميًا واختم القرآن';
+
+  @override
+  String hifzAyahsProgress(int done, int total) {
+    return 'تم حفظ $done من $total آية';
+  }
+
+  @override
+  String hifzSurahAyahs(int done, int total) {
+    return '$done من $total آية';
+  }
+
+  @override
+  String get hifzSelectRange => 'تحديد آيات محفوظة من … إلى …';
+
+  @override
+  String get hifzRemoveSurahTitle => 'إزالة هذه السورة؟';
+
+  @override
+  String get hifzRemoveSurahBody =>
+      'ستُحذف الآيات المحفوظة منها ومواعيد مراجعتها.';
+
+  @override
+  String get hifzRemoveAction => 'إزالة';
+
+  @override
+  String get hifzReviewTitle => 'مراجعة اليوم';
+
+  @override
+  String hifzReviewDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مقطعًا للمراجعة',
+      few: '$count مقاطع للمراجعة',
+      two: 'مقطعان للمراجعة',
+      one: 'مقطع واحد للمراجعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hifzReviewNone => 'لا توجد مراجعة اليوم';
+
+  @override
+  String hifzReviewNext(String date) {
+    return 'المراجعة القادمة: $date';
+  }
+
+  @override
+  String get hifzReviewHelp => 'اقرأ من حفظك، ثم أظهر النص لتتأكد.';
+
+  @override
+  String hifzReviewAyahs(String ranges, int page) {
+    return 'الآيات $ranges • صفحة $page';
+  }
+
+  @override
+  String get hifzShowText => 'إظهار النص';
+
+  @override
+  String get hifzHideText => 'إخفاء النص';
+
+  @override
+  String get hifzRemembered => 'متقن';
+
+  @override
+  String get hifzForgot => 'يحتاج تثبيتًا';
+
+  @override
+  String get quranTextCredit => 'نص القرآن: مشروع تنزيل (tanzil.net)';
 
   @override
   String get hifzProgress => 'تقدّم الحفظ';
@@ -1608,6 +1843,167 @@ class AppLocalizationsAr extends AppLocalizations {
       'أدعية قبل التلاوة وأثناءها';
 
   @override
+  String get namesOfAllahTitle => 'أسماء الله الحسنى';
+
+  @override
+  String get namesOfAllahHadith =>
+      'قال ﷺ: «إن لله تسعة وتسعين اسمًا، مائة إلا واحدًا، من أحصاها دخل الجنة» متفق عليه';
+
+  @override
+  String get namesOfAllahSourceNote =>
+      'الأسماء مرتبة كما في رواية الترمذي (3507). وقد ضعّف أهل العلم سرد الأسماء في هذه الرواية، أما الحديث أعلاه فصحيح.';
+
+  @override
+  String get namesOfAllahSearchHint => 'ابحث عن اسم أو معنى';
+
+  @override
+  String get namesOfAllahNoResults => 'لا توجد أسماء مطابقة';
+
+  @override
+  String get zakatTitle => 'حاسبة الزكاة';
+
+  @override
+  String get zakatIntro =>
+      'اكتب ما حال عليه الحول (سنة هجرية كاملة) من مالك، وبعملة واحدة في كل الخانات.';
+
+  @override
+  String get zakatSectionPrices => 'أسعار الجرام اليوم';
+
+  @override
+  String get zakatGoldPrice21 => 'الذهب عيار 21';
+
+  @override
+  String get zakatSilverPrice => 'الفضة';
+
+  @override
+  String get zakatSectionMoney => 'النقود والتجارة';
+
+  @override
+  String get zakatCash => 'النقود والمدخرات في البنك';
+
+  @override
+  String get zakatTradeGoods => 'بضاعة للبيع بسعر اليوم';
+
+  @override
+  String get zakatReceivables => 'ديون لك ترجو سدادها';
+
+  @override
+  String get zakatSectionMetals => 'الذهب والفضة بالجرام';
+
+  @override
+  String get zakatGold24 => 'ذهب عيار 24';
+
+  @override
+  String get zakatGold21 => 'ذهب عيار 21';
+
+  @override
+  String get zakatGold18 => 'ذهب عيار 18';
+
+  @override
+  String get zakatSilverGrams => 'فضة';
+
+  @override
+  String get zakatJewelleryNote =>
+      'ذهب المرأة المتخذ للزينة لا زكاة فيه عند جمهور العلماء ودار الإفتاء المصرية، وتجب فيه عند الحنفية. فلا تكتبه إن أخذت بقول الجمهور.';
+
+  @override
+  String get zakatSectionDebts => 'ديون عليك';
+
+  @override
+  String get zakatDebts => 'ديون مستحقة السداد الآن';
+
+  @override
+  String get zakatSectionNisab => 'النصاب';
+
+  @override
+  String get zakatNisabGold21 => '85 جرام ذهب عيار 21 (دار الإفتاء المصرية)';
+
+  @override
+  String get zakatNisabGold24 => '85 جرام ذهب خالص عيار 24';
+
+  @override
+  String get zakatNisabSilver => '595 جرام فضة';
+
+  @override
+  String get zakatDueLabel => 'الزكاة الواجبة';
+
+  @override
+  String get zakatNetWealth => 'المال بعد خصم الديون';
+
+  @override
+  String get zakatNisabValue => 'قيمة النصاب اليوم';
+
+  @override
+  String get zakatBelowNisab => 'أقل من النصاب، فلا زكاة فيه.';
+
+  @override
+  String get zakatRateNote => '2.5% من المال بعد خصم الديون';
+
+  @override
+  String get zakatNeedGoldPrice => 'اكتب سعر جرام الذهب لتظهر النتيجة.';
+
+  @override
+  String get zakatNeedSilverPrice => 'اكتب سعر جرام الفضة لتظهر النتيجة.';
+
+  @override
+  String get zakatDisclaimer =>
+      'هذه نتيجة تقديرية. اسأل أهل العلم في زكاة الزروع والأنعام والأسهم والحالات الخاصة.';
+
+  @override
+  String get zakatClear => 'مسح الكل';
+
+  @override
+  String get backupTitle => 'النسخة الاحتياطية';
+
+  @override
+  String get backupSettingsDescription => 'احفظ بياناتك في ملف أو استرجعها';
+
+  @override
+  String get backupSaveTitle => 'حفظ نسخة';
+
+  @override
+  String get backupSaveBody =>
+      'المفضلة والآيات المحفوظة والختمة والحفظ ومتابعة الصلوات والمداومة والتسبيح وموضع القراءة والإعدادات في ملف واحد. احتفظ به خارج الموبايل، مثل Google Drive.';
+
+  @override
+  String get backupSaveAction => 'حفظ ملف النسخة';
+
+  @override
+  String get backupRestoreTitle => 'استرجاع نسخة';
+
+  @override
+  String get backupRestoreBody =>
+      'اختر ملف نسخة حفظته من قبل. التلاوات المحمّلة ليست في الملف، وتحتاج إلى تحميلها من جديد.';
+
+  @override
+  String get backupRestoreAction => 'اختيار ملف';
+
+  @override
+  String get backupConfirmTitle => 'استبدال بياناتك الحالية؟';
+
+  @override
+  String backupConfirmBody(String date) {
+    return 'بياناتك الموجودة في التطبيق الآن ستُستبدل بنسخة $date. لا يمكن التراجع عن ذلك.';
+  }
+
+  @override
+  String get backupConfirmAction => 'استبدال';
+
+  @override
+  String get backupRestored => 'رجعت بياناتك';
+
+  @override
+  String get backupInvalidFile =>
+      'هذا ليس ملف نسخة من التطبيق، أو أنه تالف. لم يتغير شيء.';
+
+  @override
+  String get backupTooNew =>
+      'هذه النسخة من إصدار أحدث من التطبيق. حدّث التطبيق ثم حاول مرة أخرى.';
+
+  @override
+  String get backupFailed => 'حدث خطأ. لم تتغير بياناتك.';
+
+  @override
   String get reciterStyleMuallim => 'المصحف المعلّم';
 
   @override
@@ -1689,6 +2085,133 @@ class AppLocalizationsAr extends AppLocalizations {
   String downloadSurahsForReciterHint(String reciter) {
     return 'اختر السور لحفظها بصوت $reciter';
   }
+
+  @override
+  String get prayerTrackerTitle => 'متابعة الصلوات';
+
+  @override
+  String get prayerTrackerToday => 'صلوات اليوم';
+
+  @override
+  String get prayerTrackerYesterday => 'صلوات أمس';
+
+  @override
+  String get prayerTrackerPickDay => 'اختيار يوم';
+
+  @override
+  String prayerTrackerStreak(int days) {
+    return 'أيام متتالية كاملة: $days';
+  }
+
+  @override
+  String get prayerStatusUnmarked => 'تسجيل';
+
+  @override
+  String get prayerStatusPrayed => 'صلّيتها';
+
+  @override
+  String get prayerStatusJamaah => 'في جماعة';
+
+  @override
+  String get prayerStatusMissed => 'فاتتني';
+
+  @override
+  String get prayerStatusMadeUp => 'قضيتها';
+
+  @override
+  String get prayerStatusExcused => 'عذر شرعي';
+
+  @override
+  String get prayerStatusClear => 'مسح التسجيل';
+
+  @override
+  String get qadaTitle => 'صلوات عليك قضاؤها';
+
+  @override
+  String get qadaDescription =>
+      'كل صلاة تسجّلها «فاتتني» تُضاف هنا، ويمكنك إضافة صلوات أقدم.';
+
+  @override
+  String get qadaNone => 'ليس عليك صلوات مسجّلة للقضاء';
+
+  @override
+  String get qadaMadeUpOne => 'قضيت واحدة';
+
+  @override
+  String get qadaAddDays => 'إضافة أيام فائتة';
+
+  @override
+  String get qadaAddDaysHint => 'عدد الأيام. تُضاف الصلوات الخمس عن كل يوم.';
+
+  @override
+  String get qadaAddOne => 'إضافة صلاة فائتة';
+
+  @override
+  String get ramadanTitle => 'رمضان والإمساكية';
+
+  @override
+  String ramadanYearTitle(int year) {
+    return 'رمضان $year';
+  }
+
+  @override
+  String ramadanDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'باقي $count يوم',
+      many: 'باقي $count يومًا',
+      few: 'باقي $count أيام',
+      two: 'باقي يومان',
+      one: 'يبدأ غدًا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ramadanDayNumber(int day) {
+    return 'اليوم $day من رمضان';
+  }
+
+  @override
+  String get ramadanUntilImsak => 'باقي على الإمساك';
+
+  @override
+  String get ramadanUntilIftar => 'باقي على الإفطار';
+
+  @override
+  String ramadanMomentAt(String name, String time) {
+    return '$name الساعة $time';
+  }
+
+  @override
+  String get ramadanIftar => 'الإفطار';
+
+  @override
+  String get ramadanImsak => 'الإمساك';
+
+  @override
+  String get ramadanFinished => 'تقبّل الله منا ومنكم، وعيد مبارك';
+
+  @override
+  String get ramadanDayColumn => 'اليوم';
+
+  @override
+  String get ramadanImsakSetting => 'الإمساك قبل الفجر';
+
+  @override
+  String get ramadanImsakNote =>
+      'الإمساك وقت احتياطي، والصيام يبدأ من أذان الفجر.';
+
+  @override
+  String get ramadanImsakAtFajr => 'مع الفجر';
+
+  @override
+  String get ramadanStartSetting => 'أول يوم رمضان في بلدك';
+
+  @override
+  String get ramadanStartNote =>
+      'التاريخ المتوقع من تقويم أم القرى. لو اختلفت رؤية الهلال في بلدك اختر اليوم الصحيح، وسيتغيّر التاريخ الهجري في التطبيق كله.';
 
   @override
   String get prayerNotificationsTitle => 'إشعارات الصلاة';

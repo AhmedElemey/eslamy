@@ -79,8 +79,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -88,9 +87,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -693,12 +690,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Loading…'**
   String get loadingEllipsis;
-
-  /// No description provided for @surahsMemorizedProgress.
-  ///
-  /// In en, this message translates to:
-  /// **'{memorized} of {total} surahs memorized'**
-  String surahsMemorizedProgress(int memorized, int total);
 
   /// No description provided for @versesCount.
   ///
@@ -1707,6 +1698,354 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quran Tafseer'**
   String get quranTafseerTitle;
+
+  /// No description provided for @ayahSearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search the ayahs'**
+  String get ayahSearchTitle;
+
+  /// No description provided for @ayahSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Words from an ayah, or 2:255'**
+  String get ayahSearchHint;
+
+  /// No description provided for @ayahSearchIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a few words in Arabic, with or without diacritics.'**
+  String get ayahSearchIntro;
+
+  /// No description provided for @ayahSearchFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for \"{query}\" in the ayahs'**
+  String ayahSearchFor(String query);
+
+  /// No description provided for @ayahSearchResults.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 ayah} other{{count} ayahs}}'**
+  String ayahSearchResults(int count);
+
+  /// No description provided for @ayahSearchNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No ayah matches \"{query}\"'**
+  String ayahSearchNoResults(String query);
+
+  /// No description provided for @ayahReference.
+  ///
+  /// In en, this message translates to:
+  /// **'{surah}, ayah {ayah}'**
+  String ayahReference(String surah, int ayah);
+
+  /// No description provided for @ayahBookmarksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved ayahs'**
+  String get ayahBookmarksTitle;
+
+  /// No description provided for @ayahBookmarksEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Open an ayah and tap the bookmark to save it here.'**
+  String get ayahBookmarksEmpty;
+
+  /// No description provided for @addAyahBookmarkTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Save this ayah'**
+  String get addAyahBookmarkTooltip;
+
+  /// No description provided for @removeAyahBookmarkTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the bookmark'**
+  String get removeAyahBookmarkTooltip;
+
+  /// No description provided for @ayahBookmarkAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayah saved'**
+  String get ayahBookmarkAdded;
+
+  /// No description provided for @ayahBookmarkRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark removed'**
+  String get ayahBookmarkRemoved;
+
+  /// No description provided for @khatmaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Khatma'**
+  String get khatmaTitle;
+
+  /// No description provided for @khatmaIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the whole Quran in the time you choose. Each day you get your share, and if you miss a day the rest is spread again.'**
+  String get khatmaIntro;
+
+  /// No description provided for @khatmaDurationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish in'**
+  String get khatmaDurationLabel;
+
+  /// No description provided for @khatmaDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String khatmaDays(int count);
+
+  /// No description provided for @khatmaPages.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page} other{{count} pages}}'**
+  String khatmaPages(int count);
+
+  /// No description provided for @khatmaPagesPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'About {pages} a day'**
+  String khatmaPagesPerDay(String pages);
+
+  /// No description provided for @khatmaCustomDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get khatmaCustomDays;
+
+  /// No description provided for @khatmaCustomDaysTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of days'**
+  String get khatmaCustomDaysTitle;
+
+  /// No description provided for @khatmaStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the khatma'**
+  String get khatmaStart;
+
+  /// No description provided for @khatmaTodayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s reading'**
+  String get khatmaTodayTitle;
+
+  /// No description provided for @khatmaPageRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages {from} to {to}'**
+  String khatmaPageRange(int from, int to);
+
+  /// No description provided for @khatmaRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read today\'s part'**
+  String get khatmaRead;
+
+  /// No description provided for @khatmaContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue reading'**
+  String get khatmaContinue;
+
+  /// No description provided for @khatmaReadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Read ahead'**
+  String get khatmaReadMore;
+
+  /// No description provided for @khatmaTodayDone.
+  ///
+  /// In en, this message translates to:
+  /// **'You finished today\'s reading'**
+  String get khatmaTodayDone;
+
+  /// No description provided for @khatmaProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} pages'**
+  String khatmaProgress(int done, int total);
+
+  /// No description provided for @khatmaDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Days left: {count}'**
+  String khatmaDaysLeft(int count);
+
+  /// No description provided for @khatmaOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'The time you chose has passed. Carry on at the same pace.'**
+  String get khatmaOverdue;
+
+  /// No description provided for @khatmaSetPage.
+  ///
+  /// In en, this message translates to:
+  /// **'I reached another page'**
+  String get khatmaSetPage;
+
+  /// No description provided for @khatmaSetPageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Last page you finished'**
+  String get khatmaSetPageTitle;
+
+  /// No description provided for @khatmaReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily reminder'**
+  String get khatmaReminder;
+
+  /// No description provided for @khatmaReminderOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get khatmaReminderOff;
+
+  /// No description provided for @khatmaCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'End this khatma'**
+  String get khatmaCancel;
+
+  /// No description provided for @khatmaCancelConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Your progress in this khatma will be deleted.'**
+  String get khatmaCancelConfirm;
+
+  /// No description provided for @khatmaFinishPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get khatmaFinishPart;
+
+  /// No description provided for @khatmaFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'You completed the Quran. May Allah accept it.'**
+  String get khatmaFinished;
+
+  /// No description provided for @khatmaCompletedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed khatmas: {count}'**
+  String khatmaCompletedCount(int count);
+
+  /// No description provided for @khatmaHomeEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a daily reading and complete the Quran'**
+  String get khatmaHomeEmpty;
+
+  /// No description provided for @hifzAyahsProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} ayahs memorized'**
+  String hifzAyahsProgress(int done, int total);
+
+  /// No description provided for @hifzSurahAyahs.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} ayahs'**
+  String hifzSurahAyahs(int done, int total);
+
+  /// No description provided for @hifzSelectRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark a range as memorized'**
+  String get hifzSelectRange;
+
+  /// No description provided for @hifzRemoveSurahTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this surah?'**
+  String get hifzRemoveSurahTitle;
+
+  /// No description provided for @hifzRemoveSurahBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Its memorized ayahs and review dates will be deleted.'**
+  String get hifzRemoveSurahBody;
+
+  /// No description provided for @hifzRemoveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get hifzRemoveAction;
+
+  /// No description provided for @hifzReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s review'**
+  String get hifzReviewTitle;
+
+  /// No description provided for @hifzReviewDue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 part to review} other{{count} parts to review}}'**
+  String hifzReviewDue(int count);
+
+  /// No description provided for @hifzReviewNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to review today'**
+  String get hifzReviewNone;
+
+  /// No description provided for @hifzReviewNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next review: {date}'**
+  String hifzReviewNext(String date);
+
+  /// No description provided for @hifzReviewHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Recite from memory, then show the text to check yourself.'**
+  String get hifzReviewHelp;
+
+  /// No description provided for @hifzReviewAyahs.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayahs {ranges} • page {page}'**
+  String hifzReviewAyahs(String ranges, int page);
+
+  /// No description provided for @hifzShowText.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the text'**
+  String get hifzShowText;
+
+  /// No description provided for @hifzHideText.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the text'**
+  String get hifzHideText;
+
+  /// No description provided for @hifzRemembered.
+  ///
+  /// In en, this message translates to:
+  /// **'I know it well'**
+  String get hifzRemembered;
+
+  /// No description provided for @hifzForgot.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs work'**
+  String get hifzForgot;
+
+  /// No description provided for @quranTextCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran text: Tanzil Project (tanzil.net)'**
+  String get quranTextCredit;
 
   /// No description provided for @hifzProgress.
   ///
@@ -2806,6 +3145,306 @@ abstract class AppLocalizations {
   /// **'Supplications before and during Quran recitation'**
   String get azkarCategoryQuranRecitationDescription;
 
+  /// No description provided for @namesOfAllahTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Names of Allah'**
+  String get namesOfAllahTitle;
+
+  /// No description provided for @namesOfAllahHadith.
+  ///
+  /// In en, this message translates to:
+  /// **'The Prophet, peace be upon him, said: “Allah has ninety-nine names, one hundred less one; whoever enumerates them will enter Paradise.” (Al-Bukhari and Muslim)'**
+  String get namesOfAllahHadith;
+
+  /// No description provided for @namesOfAllahSourceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The list follows the narration of at-Tirmidhi (3507). Scholars consider the listing itself, not the hadith above, to be weakly attributed to the Prophet.'**
+  String get namesOfAllahSourceNote;
+
+  /// No description provided for @namesOfAllahSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search a name or meaning'**
+  String get namesOfAllahSearchHint;
+
+  /// No description provided for @namesOfAllahNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching names'**
+  String get namesOfAllahNoResults;
+
+  /// No description provided for @zakatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Zakat calculator'**
+  String get zakatTitle;
+
+  /// No description provided for @zakatIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter what you have owned for a full lunar year. Use the same currency everywhere.'**
+  String get zakatIntro;
+
+  /// No description provided for @zakatSectionPrices.
+  ///
+  /// In en, this message translates to:
+  /// **'Today’s prices per gram'**
+  String get zakatSectionPrices;
+
+  /// No description provided for @zakatGoldPrice21.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold, 21 karat'**
+  String get zakatGoldPrice21;
+
+  /// No description provided for @zakatSilverPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Silver'**
+  String get zakatSilverPrice;
+
+  /// No description provided for @zakatSectionMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Money and trade'**
+  String get zakatSectionMoney;
+
+  /// No description provided for @zakatCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash and bank savings'**
+  String get zakatCash;
+
+  /// No description provided for @zakatTradeGoods.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods for sale, at today’s price'**
+  String get zakatTradeGoods;
+
+  /// No description provided for @zakatReceivables.
+  ///
+  /// In en, this message translates to:
+  /// **'Loans you expect back'**
+  String get zakatReceivables;
+
+  /// No description provided for @zakatSectionMetals.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold and silver, in grams'**
+  String get zakatSectionMetals;
+
+  /// No description provided for @zakatGold24.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold, 24 karat'**
+  String get zakatGold24;
+
+  /// No description provided for @zakatGold21.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold, 21 karat'**
+  String get zakatGold21;
+
+  /// No description provided for @zakatGold18.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold, 18 karat'**
+  String get zakatGold18;
+
+  /// No description provided for @zakatSilverGrams.
+  ///
+  /// In en, this message translates to:
+  /// **'Silver'**
+  String get zakatSilverGrams;
+
+  /// No description provided for @zakatJewelleryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Most scholars, and Dar al-Ifta in Egypt, hold that no zakat is due on jewellery a woman owns to wear. The Hanafi school requires it. Leave it out if you follow the first view.'**
+  String get zakatJewelleryNote;
+
+  /// No description provided for @zakatSectionDebts.
+  ///
+  /// In en, this message translates to:
+  /// **'Debts you owe'**
+  String get zakatSectionDebts;
+
+  /// No description provided for @zakatDebts.
+  ///
+  /// In en, this message translates to:
+  /// **'Debts due now'**
+  String get zakatDebts;
+
+  /// No description provided for @zakatSectionNisab.
+  ///
+  /// In en, this message translates to:
+  /// **'Nisab, the minimum amount'**
+  String get zakatSectionNisab;
+
+  /// No description provided for @zakatNisabGold21.
+  ///
+  /// In en, this message translates to:
+  /// **'85 g of 21 karat gold (Dar al-Ifta, Egypt)'**
+  String get zakatNisabGold21;
+
+  /// No description provided for @zakatNisabGold24.
+  ///
+  /// In en, this message translates to:
+  /// **'85 g of pure gold, 24 karat'**
+  String get zakatNisabGold24;
+
+  /// No description provided for @zakatNisabSilver.
+  ///
+  /// In en, this message translates to:
+  /// **'595 g of silver'**
+  String get zakatNisabSilver;
+
+  /// No description provided for @zakatDueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Zakat due'**
+  String get zakatDueLabel;
+
+  /// No description provided for @zakatNetWealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Wealth after debts'**
+  String get zakatNetWealth;
+
+  /// No description provided for @zakatNisabValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Nisab today'**
+  String get zakatNisabValue;
+
+  /// No description provided for @zakatBelowNisab.
+  ///
+  /// In en, this message translates to:
+  /// **'Below the nisab, so no zakat is due.'**
+  String get zakatBelowNisab;
+
+  /// No description provided for @zakatRateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'2.5% of the wealth after debts'**
+  String get zakatRateNote;
+
+  /// No description provided for @zakatNeedGoldPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the gold price to see the result.'**
+  String get zakatNeedGoldPrice;
+
+  /// No description provided for @zakatNeedSilverPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the silver price to see the result.'**
+  String get zakatNeedSilverPrice;
+
+  /// No description provided for @zakatDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'This is an estimate. For crops, livestock, shares or a special case, ask a scholar.'**
+  String get zakatDisclaimer;
+
+  /// No description provided for @zakatClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get zakatClear;
+
+  /// No description provided for @backupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get backupTitle;
+
+  /// No description provided for @backupSettingsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your data to a file or bring it back'**
+  String get backupSettingsDescription;
+
+  /// No description provided for @backupSaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a copy'**
+  String get backupSaveTitle;
+
+  /// No description provided for @backupSaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your favorites, bookmarks, khatma, memorization, prayer log, streak, tasbih, reading position and settings go into one file. Keep it somewhere outside this phone, such as Google Drive.'**
+  String get backupSaveBody;
+
+  /// No description provided for @backupSaveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save backup file'**
+  String get backupSaveAction;
+
+  /// No description provided for @backupRestoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore a copy'**
+  String get backupRestoreTitle;
+
+  /// No description provided for @backupRestoreBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a backup file you saved earlier. Downloaded recitations are not in it and need to be downloaded again.'**
+  String get backupRestoreBody;
+
+  /// No description provided for @backupRestoreAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a file'**
+  String get backupRestoreAction;
+
+  /// No description provided for @backupConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace your current data?'**
+  String get backupConfirmTitle;
+
+  /// No description provided for @backupConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The data in the app now will be replaced with the copy from {date}. This can’t be undone.'**
+  String backupConfirmBody(String date);
+
+  /// No description provided for @backupConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get backupConfirmAction;
+
+  /// No description provided for @backupRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is back'**
+  String get backupRestored;
+
+  /// No description provided for @backupInvalidFile.
+  ///
+  /// In en, this message translates to:
+  /// **'This isn’t a backup file from this app, or it is damaged. Nothing was changed.'**
+  String get backupInvalidFile;
+
+  /// No description provided for @backupTooNew.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup comes from a newer version of the app. Update the app, then try again.'**
+  String get backupTooNew;
+
+  /// No description provided for @backupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Your data was not changed.'**
+  String get backupFailed;
+
   /// No description provided for @reciterStyleMuallim.
   ///
   /// In en, this message translates to:
@@ -2937,6 +3576,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pick surahs to save for {reciter}'**
   String downloadSurahsForReciterHint(String reciter);
+
+  /// No description provided for @prayerTrackerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer tracker'**
+  String get prayerTrackerTitle;
+
+  /// No description provided for @prayerTrackerToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s prayers'**
+  String get prayerTrackerToday;
+
+  /// No description provided for @prayerTrackerYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday\'s prayers'**
+  String get prayerTrackerYesterday;
+
+  /// No description provided for @prayerTrackerPickDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a day'**
+  String get prayerTrackerPickDay;
+
+  /// No description provided for @prayerTrackerStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete days in a row: {days}'**
+  String prayerTrackerStreak(int days);
+
+  /// No description provided for @prayerStatusUnmarked.
+  ///
+  /// In en, this message translates to:
+  /// **'Record'**
+  String get prayerStatusUnmarked;
+
+  /// No description provided for @prayerStatusPrayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayed'**
+  String get prayerStatusPrayed;
+
+  /// No description provided for @prayerStatusJamaah.
+  ///
+  /// In en, this message translates to:
+  /// **'In congregation'**
+  String get prayerStatusJamaah;
+
+  /// No description provided for @prayerStatusMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get prayerStatusMissed;
+
+  /// No description provided for @prayerStatusMadeUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Made up'**
+  String get prayerStatusMadeUp;
+
+  /// No description provided for @prayerStatusExcused.
+  ///
+  /// In en, this message translates to:
+  /// **'Excused'**
+  String get prayerStatusExcused;
+
+  /// No description provided for @prayerStatusClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get prayerStatusClear;
+
+  /// No description provided for @qadaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayers to make up'**
+  String get qadaTitle;
+
+  /// No description provided for @qadaDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Each prayer you mark as missed is added here. You can also add older ones.'**
+  String get qadaDescription;
+
+  /// No description provided for @qadaNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No recorded prayers to make up'**
+  String get qadaNone;
+
+  /// No description provided for @qadaMadeUpOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Made one up'**
+  String get qadaMadeUpOne;
+
+  /// No description provided for @qadaAddDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Add missed days'**
+  String get qadaAddDays;
+
+  /// No description provided for @qadaAddDaysHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of days. All five prayers are added for each day.'**
+  String get qadaAddDaysHint;
+
+  /// No description provided for @qadaAddOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a missed prayer'**
+  String get qadaAddOne;
+
+  /// No description provided for @ramadanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan timetable'**
+  String get ramadanTitle;
+
+  /// No description provided for @ramadanYearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan {year}'**
+  String ramadanYearTitle(int year);
+
+  /// No description provided for @ramadanDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Starts tomorrow} other{{count} days to go}}'**
+  String ramadanDaysLeft(int count);
+
+  /// No description provided for @ramadanDayNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day} of Ramadan'**
+  String ramadanDayNumber(int day);
+
+  /// No description provided for @ramadanUntilImsak.
+  ///
+  /// In en, this message translates to:
+  /// **'Until imsak'**
+  String get ramadanUntilImsak;
+
+  /// No description provided for @ramadanUntilIftar.
+  ///
+  /// In en, this message translates to:
+  /// **'Until iftar'**
+  String get ramadanUntilIftar;
+
+  /// No description provided for @ramadanMomentAt.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} at {time}'**
+  String ramadanMomentAt(String name, String time);
+
+  /// No description provided for @ramadanIftar.
+  ///
+  /// In en, this message translates to:
+  /// **'Iftar'**
+  String get ramadanIftar;
+
+  /// No description provided for @ramadanImsak.
+  ///
+  /// In en, this message translates to:
+  /// **'Imsak'**
+  String get ramadanImsak;
+
+  /// No description provided for @ramadanFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'May Allah accept your fast. Eid Mubarak'**
+  String get ramadanFinished;
+
+  /// No description provided for @ramadanDayColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get ramadanDayColumn;
+
+  /// No description provided for @ramadanImsakSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Imsak before Fajr'**
+  String get ramadanImsakSetting;
+
+  /// No description provided for @ramadanImsakNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Imsak is a precaution. The fast itself starts at Fajr.'**
+  String get ramadanImsakNote;
+
+  /// No description provided for @ramadanImsakAtFajr.
+  ///
+  /// In en, this message translates to:
+  /// **'At Fajr'**
+  String get ramadanImsakAtFajr;
+
+  /// No description provided for @ramadanStartSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'First day of Ramadan where you live'**
+  String get ramadanStartSetting;
+
+  /// No description provided for @ramadanStartNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected from the Umm al-Qura calendar. If your country sees the moon on another day, choose it here. This shifts Hijri dates across the app.'**
+  String get ramadanStartNote;
 
   /// No description provided for @prayerNotificationsTitle.
   ///

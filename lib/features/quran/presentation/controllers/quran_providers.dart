@@ -8,6 +8,7 @@ import '../../service/player_preferences_service.dart';
 import '../../service/quran_api_service.dart';
 import '../../service/quran_audio_handler.dart';
 import '../../service/quran_audio_service.dart';
+import '../../service/quran_local_source.dart';
 import '../../service/reciter_preferences_service.dart';
 import '../../service/tajweed_preferences_service.dart';
 import '../../service/translation_preferences_service.dart';
@@ -21,6 +22,11 @@ import '../../../settings/presentation/controllers/language_providers.dart';
 final quranApiServiceProvider = Provider<QuranApiService>((ref) {
   return QuranApiService();
 });
+
+/// The bundled Quran text, for features that need more than one surah.
+final quranTextProvider = FutureProvider<QuranText>(
+  (ref) => QuranLocalSource.instance.text(),
+);
 
 // Chapters provider
 final chaptersProvider = FutureProvider<List<QuranChapter>>((ref) async {
@@ -443,9 +449,7 @@ final selectedLanguageProvider = StateProvider<String>((ref) => 'en');
 final ayahOfTheDayServiceProvider = Provider((ref) => AyahOfTheDayService());
 
 /// A random ayah picked once per calendar day, cached so it stays the same
-/// across app opens on the same day. Falls back to the last cached pick
-/// (even if stale) when a fresh fetch fails, so the home widget still shows
-/// something offline instead of an error.
+/// across app opens on the same day.
 final ayahOfTheDayProvider = FutureProvider<AyahOfTheDay>((ref) async {
   final cacheService = ref.watch(ayahOfTheDayServiceProvider);
   final apiService = ref.watch(quranApiServiceProvider);
@@ -464,11 +468,17 @@ final ayahOfTheDayProvider = FutureProvider<AyahOfTheDay>((ref) async {
     final verseNumber = 1 + random.nextInt(chapter.numberOfAyahs);
 
     final verse = await apiService.getVerse(chapter.number, verseNumber);
-    final translation = await apiService.getAyahInEdition(
-      chapter.number,
-      verseNumber,
-      editionIdentifier,
-    );
+    // The ayah itself is on the device; only its translation may need the
+    // internet, and it can be missing.
+    var translation = '';
+    try {
+      final edition = await apiService.getAyahInEdition(
+        chapter.number,
+        verseNumber,
+        editionIdentifier,
+      );
+      translation = edition.text;
+    } catch (_) {}
 
     final ayah = AyahOfTheDay(
       chapterNumber: chapter.number,
@@ -476,10 +486,11 @@ final ayahOfTheDayProvider = FutureProvider<AyahOfTheDay>((ref) async {
       chapterEnglishName: chapter.englishName,
       verseNumber: verseNumber,
       arabicText: verse.verse.text,
-      translationText: translation.text,
+      translationText: translation,
       dateKey: todayKey,
     );
-    await cacheService.save(ayah);
+    // Saved once complete, so the translation is tried again next time.
+    if (translation.isNotEmpty) await cacheService.save(ayah);
     return ayah;
   } catch (e) {
     if (cached != null) return cached;
