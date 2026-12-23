@@ -70,12 +70,12 @@ def add():
     tap('مواقيت الصلاة'); shot('pin-dialog-prayer'); tap(*ADD,tries=2,last=True); time.sleep(3)
     print('CITY',re.findall(r'name="widget_city[^<]*',sh(f'cat /data/data/{P}/shared_prefs/HomeWidgetPreferences.xml')))
     home(); widget('home')
-def nexts():
+def nexts(pre=''):
     for k in ('ayah','dua','hijri','prayer'):
         m=[b for _,b,i in wnodes() if i.endswith('eslamy_widget_next')]
         print('next button',m); 
         if m: tapb(m[0])
-        widget('after-next-'+k)
+        widget(pre+'after-next-'+k)
 def alarm():
     global D
     D=timeline(); print('days',len(D['days']),D['days'][0]['day'],D['days'][-1]['day'])
@@ -98,6 +98,12 @@ def darkall():
     sh(f'monkey -p {P} -c android.intent.category.LAUNCHER 1'); time.sleep(6); shot('dark-settings'); home()
 def light():
     sh('cmd uimode night no'); time.sleep(5); widget('light-again')
+def english():
+    sh(f'monkey -p {P} -c android.intent.category.LAUNCHER 1'); time.sleep(5); sh('input keyevent BACK'); time.sleep(2)
+    for _ in range(4): sh(f'input swipe {W//2} {int(H*.35)} {W//2} {int(H*.8)} 300'); time.sleep(1)
+    stap('الإنجليزية'); time.sleep(8); shot('en-settings')
+    print('RTL',(timeline() or {}).get('rtl'),'CITY',re.findall(r'name="widget_city[^<]*',sh(f'cat /data/data/{P}/shared_prefs/HomeWidgetPreferences.xml')))
+    home(); widget('en-light'); nexts('en-'); sh('cmd uimode night yes'); time.sleep(5); widget('en-dark')
 def resize():
     m=[b for _,b,i in wnodes() if i.endswith('eslamy_widget_root')]; b=m[0]; x,y=(b[0]+b[2])//2,(b[1]+b[3])//2
     sh(f'input swipe {x} {y} {x} {y} 1200'); time.sleep(2); shot('resize-handles')
@@ -109,5 +115,5 @@ def taps():
     m=[b for _,b,i in wnodes() if i.endswith('eslamy_widget_primary')]
     if m: tapb(m[0]); time.sleep(12); shot('opened')
 t0=time.time()
-for f in (add,darkall,resize,light,taps): step(f)
+for f in (add,darkall,light,english,resize,taps): step(f)
 print('CRASHES:', sh('logcat -d | grep -E "FATAL EXCEPTION|E flutter|Uncaught error|Widget sync failed|Couldn.t add widget|RemoteViews|ActionException|refresh failed" | cut -c1-300 | tail -30') or 'none',flush=True)
