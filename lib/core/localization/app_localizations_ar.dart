@@ -42,6 +42,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noNetworkMessage => 'يُرجى الاتصال بالإنترنت والمحاولة مرة أخرى.';
 
   @override
+  String get noNetworkContinueOffline => 'متابعة بدون إنترنت';
+
+  @override
   String get settingsTitle => 'الإعدادات';
 
   @override

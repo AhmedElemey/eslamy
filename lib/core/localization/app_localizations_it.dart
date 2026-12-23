@@ -42,6 +42,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get noNetworkMessage => 'Connettiti a Internet e riprova.';
 
   @override
+  String get noNetworkContinueOffline => 'Continua offline';
+
+  @override
   String get settingsTitle => 'Impostazioni';
 
   @override

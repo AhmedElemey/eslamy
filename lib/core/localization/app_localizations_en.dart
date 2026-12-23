@@ -43,6 +43,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Please connect to the internet and try again.';
 
   @override
+  String get noNetworkContinueOffline => 'Continue offline';
+
+  @override
   String get settingsTitle => 'Settings';
 
   @override

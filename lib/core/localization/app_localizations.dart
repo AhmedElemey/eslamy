@@ -166,6 +166,12 @@ abstract class AppLocalizations {
   /// **'Please connect to the internet and try again.'**
   String get noNetworkMessage;
 
+  /// No description provided for @noNetworkContinueOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue offline'**
+  String get noNetworkContinueOffline;
+
   /// No description provided for @settingsTitle.
   ///
   /// In en, this message translates to:

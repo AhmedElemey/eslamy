@@ -16,6 +16,7 @@
 
   "noNetworkTitle": "No Internet Connection",
   "noNetworkMessage": "Please connect to the internet and try again.",
+  "noNetworkContinueOffline": "Continue offline",
 
   "settingsTitle": "Settings",
   "sectionAppearance": "Appearance",

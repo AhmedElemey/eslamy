@@ -15,6 +15,7 @@
 
   "noNetworkTitle": "لا يوجد اتصال بالإنترنت",
   "noNetworkMessage": "يُرجى الاتصال بالإنترنت والمحاولة مرة أخرى.",
+  "noNetworkContinueOffline": "متابعة بدون إنترنت",
 
   "settingsTitle": "الإعدادات",
   "sectionAppearance": "المظهر",
