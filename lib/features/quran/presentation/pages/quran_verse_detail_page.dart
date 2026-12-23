@@ -196,10 +196,6 @@ class _QuranVerseDetailPageState extends ConsumerState<QuranVerseDetailPage> {
         ),
         centerTitle: true,
         actions: [
-          AyahBookmarkButton(
-            surah: widget.chapterNumber,
-            ayah: widget.verseNumber,
-          ),
           IconButton(
             icon: const Icon(Icons.record_voice_over),
             onPressed: _openReciterPicker,
@@ -284,6 +280,10 @@ class _QuranVerseDetailPageState extends ConsumerState<QuranVerseDetailPage> {
                                 style: Theme.of(context).textTheme.titleMedium
                                     ?.copyWith(fontWeight: FontWeight.bold),
                               ),
+                            ),
+                            AyahBookmarkButton(
+                              surah: widget.chapterNumber,
+                              ayah: widget.verseNumber,
                             ),
                           ],
                         ),

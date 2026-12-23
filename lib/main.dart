@@ -379,7 +379,9 @@ class MyApp extends ConsumerWidget {
     // connectivity drops/returns, wherever the user currently is.
     ref.listen<AsyncValue<bool>>(connectivityProvider, (previous, next) {
       final connected = next.valueOrNull;
-      if (connected == null) return;
+      // A repeat of the same state must not bring the page back after the user
+      // chose to continue offline.
+      if (connected == null || connected == previous?.valueOrNull) return;
       _handleConnectivityChange(connected);
     });
 
