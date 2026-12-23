@@ -1,7 +1,9 @@
 import subprocess, time, re, sys, base64, json, html
 import xml.etree.ElementTree as ET
 P='com.eslamy.eslamy'; tag=sys.argv[1]; loc=sys.argv[2]
-def sh(c): return subprocess.run(['adb','shell',c],capture_output=True,text=True).stdout
+def sh(c):
+    try: return subprocess.run(['adb','shell',c],capture_output=True,text=True,timeout=60).stdout
+    except subprocess.TimeoutExpired: print('TIMEOUT',c[:80],flush=True); return ''
 def shot(n):
     d=subprocess.run(['adb','exec-out','screencap','-p'],capture_output=True).stdout
     open('s.png','wb').write(d)
@@ -35,17 +37,12 @@ def widget(n):
 def clock(ms): sh(f'date @{ms//1000}'); time.sleep(4)
 def home(): sh('input keyevent HOME'); time.sleep(3)
 def step(f):
-    print('===',f.__name__,flush=True)
+    print('===',f.__name__,int(time.time()-t0),'s',flush=True)
     try: f()
     except Exception as e: print('SCRIPT ERROR',repr(e),flush=True)
 subprocess.run(['adb','root']); time.sleep(5); subprocess.run(['adb','wait-for-device'])
-sh('settings put global auto_time 0; setprop persist.sys.timezone Africa/Cairo')
-if loc!='en-US':
-    sh(f'setprop persist.sys.locale {loc}; stop; sleep 3; start'); time.sleep(15)
-    for _ in range(60):
-        if sh('getprop sys.boot_completed').strip()=='1' and 'package:' in sh('pm path android'): break
-        time.sleep(3)
-    time.sleep(20)
+sh('settings put global auto_time 0')
+print('LOCALE',sh('getprop persist.sys.locale; getprop persist.sys.timezone; date'))
 subprocess.run(['adb','emu','geo','fix','31.2357','30.0444'])
 print(subprocess.run(['adb','install','-g','apk/app-release.apk'],capture_output=True,text=True))
 sh(f'appops set {P} SCHEDULE_EXACT_ALARM allow'); sh('logcat -c')
@@ -85,8 +82,12 @@ def resize():
     m=[b for _,b,i in nodes() if i.endswith('eslamy_widget_root')]; b=m[0]; x,y=(b[0]+b[2])//2,(b[1]+b[3])//2
     sh(f'input swipe {x} {y} {x} {y} 1200'); time.sleep(2); shot('resize-handles')
     sh(f'input swipe {x} {b[3]} {x} {b[1]+(b[3]-b[1])//2-20} 1200'); time.sleep(2); home(); widget('short')
+    for k in range(3):
+        for i in range(1,10): sh(f'am broadcast -n {P}/.EslamyWidgetProvider -a com.eslamy.eslamy.widget.NEXT --ei appWidgetId {i}')
+    time.sleep(3); widget('short-prayer')
 def taps():
     m=[b for _,b,i in nodes() if i.endswith('eslamy_widget_primary')]
     if m: tapb(m[0]); time.sleep(12); shot('opened')
+t0=time.time()
 for f in (add,nexts,alarm,night,later,dark,resize,taps): step(f)
 print('CRASHES:', sh('logcat -d | grep -E "FATAL EXCEPTION|E flutter|Uncaught error|Widget sync failed|Couldn.t add widget|RemoteViews|ActionException|refresh failed" | cut -c1-300 | tail -30') or 'none',flush=True)

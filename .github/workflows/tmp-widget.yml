@@ -22,6 +22,7 @@ jobs:
         with: {name: apk, path: build/app/outputs/flutter-apk/app-release.apk}
   widget:
     needs: build
+    timeout-minutes: 20
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -45,4 +46,5 @@ jobs:
           arch: x86_64
           profile: pixel_5
           disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -timezone Africa/Cairo -change-locale ${{ matrix.locale }}
           script: python3 .github/tmp-widget.py api${{ matrix.api }} ${{ matrix.locale }}
