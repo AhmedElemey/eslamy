@@ -4,6 +4,7 @@ on:
     branches: [claude/project-thread-auygxc]
 permissions:
   contents: read
+  actions: read
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        apk: [fixed, timer]
+        apk: [tour3]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -46,4 +47,30 @@ jobs:
           arch: x86_64
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -dns-server 8.8.8.8,1.1.1.1
-          script: python3 .github/tmp-media.py ${{ matrix.apk }}
+          script: python3 .github/tmp-tour.py ${{ matrix.apk }}
+  reuse:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        apk: [tour1, tour2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: fixed, path: apk, run-id: "51268790375", github-token: "${{ github.token }}"}
+      - if: matrix.apk == 'released'
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: gh release download v1.0.0-38 -p '*.apk' -O apk/app-release.apk --clobber
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - run: sudo apt-get install -y -q imagemagick >/dev/null
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -dns-server 8.8.8.8,1.1.1.1
+          script: python3 .github/tmp-tour.py ${{ matrix.apk }}

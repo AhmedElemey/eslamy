@@ -6,7 +6,7 @@ def look(n):
     print(f'## {n}: {len(ns)} items', 'PROBLEM '+str(bad) if bad else 'ok', [t[:70] for t in ns[:16]],flush=True); shot(n)
 def back(): sh('input keyevent BACK'); time.sleep(2)
 def swipe(): sh('input swipe 160 480 160 180 300'); time.sleep(2)
-def tabs(): return any('علامة التبويب' in t or re.search(r'Tab \d of',t) for t,_,_ in nodes())
+def tabs(): return any(t.startswith(('الرئيسية','Home\nTab')) for t,_,_ in nodes())
 def front(): return P in sh('dumpsys activity activities | grep -m1 topResumedActivity')
 def root():
     for _ in range(6):
@@ -48,7 +48,7 @@ def quran():
 def surah():
     root(); tap('القرآن',last=True); time.sleep(3); tap('سورة'); time.sleep(2); stap('Al-Faatiha',10); look('surah')
     tap('تحميل للاستماع'); time.sleep(25); look('surah-downloaded')
-    sh('svc wifi disable; svc data disable'); time.sleep(6)
+    sh('svc wifi disable; svc data disable'); time.sleep(6); look('no-network'); tap('متابعة بدون إنترنت'); time.sleep(2)
     tap('تشغيل صوت السورة'); time.sleep(6); tap('ليس الآن',tries=1); media('offline playback'); time.sleep(5); media('offline +5s'); look('offline')
     sh('svc wifi enable; svc data enable'); time.sleep(15)
     more('التلاوات المحمّلة'); look('downloads')
@@ -59,6 +59,6 @@ def settings():
     stap('اختبار الآن',3); print('test notification:', [l.strip()[:90] for l in sh('dumpsys notification --noredact').split('\n') if 'NotificationRecord' in l and P in l],flush=True); look('after-test')
     root(); tap('الرئيسية'); time.sleep(2); look('home-dark')
 def english(): more('الإعدادات'); stap('الإنجليزية',3); look('settings-en'); root(); look('more-en'); tap('Home',last=True); time.sleep(2); look('home-en')
-A=[azkar,hajj,qibla,mosques,tafseer,hadith]; B=[fav,hijri,hifz,quran,surah,verse,settings,english]
-for f in (A if which=='tourA' else B): step(f.__name__,f)
+PLAN={'tour1':[mosques,tafseer,hadith],'tour2':[hijri,hifz,quran,settings],'tour3':[surah,verse,english]}
+for f in PLAN[which]: step(f.__name__,f)
 crashes()

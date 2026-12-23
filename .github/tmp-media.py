@@ -17,7 +17,7 @@ def nodes():
     finally:
         if was: sh('cmd media_session dispatch play'); time.sleep(.5)
 def _nodes():
-    for _ in range(4):
+    for _ in range(2):
         sh('rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml'); x=sh('cat /sdcard/u.xml')
         try: root=ET.fromstring(x)
         except Exception: time.sleep(1); continue
