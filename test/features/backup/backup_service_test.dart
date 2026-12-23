@@ -49,6 +49,7 @@ void main() {
     await HifzDatabase().unmarkMemorized(2);
     await HifzDatabase().markMemorized(112);
     await SettingsDatabase().setValue('theme_mode', 'dark');
+    await SettingsDatabase().setValue('prayer_location_lat', '30.04');
   });
 
   test('brings everything back through the file, and only that', () async {
@@ -64,6 +65,7 @@ void main() {
     await prefs.setInt('an_int', 1);
     await prefs.setInt('added_later', 1);
     await prefs.setDouble('prayer_location_lat', 41.9);
+    await SettingsDatabase().setValue('prayer_location_lat', '41.9');
 
     await service.restore(Backup.parse(file));
 
@@ -79,6 +81,7 @@ void main() {
     // This phone's location is neither saved nor replaced.
     expect(file, isNot(contains('prayer_location')));
     expect(prefs.getDouble('prayer_location_lat'), 41.9);
+    expect(await SettingsDatabase().getValue('prayer_location_lat'), '41.9');
   });
 
   test('skips databases, tables and columns this version lacks', () async {

@@ -22,10 +22,10 @@ final backedUpDatabases = <String, Future<Database> Function()>{
 /// Downloaded or bundled content the app can get again by itself.
 const databasesNotBackedUp = {'azkar_cache.db', 'hadith_cache.db'};
 
-/// Preferences that belong to this phone or this day. Everything else in
-/// SharedPreferences is backed up. The location is left out on purpose: the
-/// file may be shared, and a new phone finds its own.
-const preferencesNotBackedUp = {
+/// Keys that belong to this phone or this day, both in SharedPreferences and in
+/// settings.db. Every other key is backed up. The location is left out on
+/// purpose: the file may be shared, and a new phone finds its own.
+const keysNotBackedUp = {
   'prayer_location_lat',
   'prayer_location_lng',
   'mosque_locator_last_result_v1',
@@ -110,7 +110,11 @@ class BackupService {
     for (final entry in backedUpDatabases.entries) {
       final db = await entry.value();
       databases[entry.key] = {
-        for (final table in await _tables(db)) table: await db.query(table),
+        for (final table in await _tables(db))
+          table: [
+            for (final row in await db.query(table))
+              if (!_isLeftOut(table, row)) row,
+          ],
       };
     }
     final prefs = await SharedPreferences.getInstance();
@@ -151,8 +155,19 @@ class BackupService {
             ))
               info['name'] as String,
           };
-          final batch = txn.batch()..delete(table);
+          final batch = txn.batch();
+          if (table == _settingsTable) {
+            batch.delete(
+              table,
+              where:
+                  'key NOT IN (${List.filled(keysNotBackedUp.length, '?').join(', ')})',
+              whereArgs: keysNotBackedUp.toList(),
+            );
+          } else {
+            batch.delete(table);
+          }
           for (final row in rows) {
+            if (_isLeftOut(table, row)) continue;
             batch.insert(table, {
               for (final cell in row.entries)
                 if (columns.contains(cell.key)) cell.key: cell.value,
@@ -168,7 +183,7 @@ class BackupService {
       if (!backup._preferences.containsKey(key)) await prefs.remove(key);
     }
     for (final MapEntry(:key, :value) in backup._preferences.entries) {
-      if (preferencesNotBackedUp.contains(key)) continue;
+      if (keysNotBackedUp.contains(key)) continue;
       switch (value) {
         case final bool v:
           await prefs.setBool(key, v);
@@ -184,11 +199,13 @@ class BackupService {
     }
   }
 
+  static const _settingsTable = 'app_settings';
+
+  bool _isLeftOut(String table, _Row row) =>
+      table == _settingsTable && keysNotBackedUp.contains(row['key']);
+
   List<String> _backedUpKeys(SharedPreferences prefs) =>
-      prefs
-          .getKeys()
-          .where((key) => !preferencesNotBackedUp.contains(key))
-          .toList();
+      prefs.getKeys().where((key) => !keysNotBackedUp.contains(key)).toList();
 
   Future<Set<String>> _tables(Database db) async => {
     for (final row in await db.query(
