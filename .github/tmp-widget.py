@@ -104,7 +104,7 @@ def english():
     for _ in range(4): sh(f'input swipe {W//2} {int(H*.35)} {W//2} {int(H*.8)} 300'); time.sleep(1)
     stap('الإنجليزية'); time.sleep(8); shot('en-settings')
     print('RTL',(timeline() or {}).get('rtl'),'CITY',re.findall(r'name="widget_city[^<]*',sh(f'cat /data/data/{P}/shared_prefs/HomeWidgetPreferences.xml')))
-    CHEV=[.84,.09,.90,.115] if NEW else [.61,.062,.67,.088]
+    CHEV=[.84,.09,.90,.115] if NEW else [.67,.062,.72,.088]
     home(); widget('en-light'); nexts('en-'); sh('cmd uimode night yes'); time.sleep(5); widget('en-dark')
 def resize():
     m=[b for _,b,i in wnodes() if i.endswith('eslamy_widget_root')]; b=m[0]; x,y=(b[0]+b[2])//2,(b[1]+b[3])//2
@@ -117,5 +117,5 @@ def taps():
     m=[b for _,b,i in wnodes() if i.endswith('eslamy_widget_primary')]
     if m: tapb(m[0]); time.sleep(12); shot('opened')
 t0=time.time()
-for f in (add,english): step(f)
+for f in (add,darkall,light,english): step(f)
 print('CRASHES:', sh('logcat -d | grep -E "FATAL EXCEPTION|E flutter|Uncaught error|Widget sync failed|Couldn.t add widget|RemoteViews|ActionException|refresh failed" | cut -c1-300 | tail -30') or 'none',flush=True)
