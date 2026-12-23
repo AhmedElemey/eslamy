@@ -252,13 +252,28 @@ void _handleConnectivityChange(bool connected) {
   _pushNoNetworkWhenReady();
 }
 
+/// Offline launches report "no connection" more than once while the splash is
+/// still up, so only one wait runs at a time. Otherwise each would push its own
+/// page and "Continue offline" would seem to do nothing.
+bool _noNetworkPushPending = false;
+
+Future<void> _pushNoNetworkWhenReady() async {
+  if (_noNetworkPushPending) return;
+  _noNetworkPushPending = true;
+  try {
+    await _waitAndPushNoNetwork();
+  } finally {
+    _noNetworkPushPending = false;
+  }
+}
+
 /// Same "wait until off splash" retry loop as `_pushNowPlayingWhenReady` in
 /// now_playing_navigation.dart — needed because the app can start already
 /// offline, before the splash screen's own timer-driven navigation has run;
 /// pushing on top of splash then would leave it as a zombie route
 /// underneath once its timer later fires a `pushReplacementNamed` against
 /// what's now the wrong top-of-stack route.
-Future<void> _pushNoNetworkWhenReady() async {
+Future<void> _waitAndPushNoNetwork() async {
   const maxAttempts = 100;
   for (var attempt = 0; attempt < maxAttempts; attempt++) {
     final tracker = RootRouteTracker.instance;
