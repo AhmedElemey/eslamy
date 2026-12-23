@@ -102,6 +102,20 @@ class SettingsDatabase {
     await setValue('prayer_reminder_minutes', '${prefs.reminderMinutes}');
   }
 
+  /// Days added to the Umm al-Qura date where the month starts on another day.
+  Future<int> getHijriAdjustment() async =>
+      int.tryParse(await getValue('hijri_adjustment') ?? '') ?? 0;
+
+  Future<void> setHijriAdjustment(int days) =>
+      setValue('hijri_adjustment', '$days');
+
+  /// Minutes before Fajr at which the imsakiya shows imsak.
+  Future<int> getImsakMinutes() async =>
+      int.tryParse(await getValue('ramadan_imsak_minutes') ?? '') ?? 10;
+
+  Future<void> setImsakMinutes(int minutes) =>
+      setValue('ramadan_imsak_minutes', '$minutes');
+
   /// The content kinds rotating through the home-screen widget, and their
   /// order. Defaults to every kind enabled — matches the widget's behavior
   /// before this preference existed.

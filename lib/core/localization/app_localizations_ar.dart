@@ -1852,6 +1852,133 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get prayerTrackerTitle => 'متابعة الصلوات';
+
+  @override
+  String get prayerTrackerToday => 'صلوات اليوم';
+
+  @override
+  String get prayerTrackerYesterday => 'صلوات أمس';
+
+  @override
+  String get prayerTrackerPickDay => 'اختيار يوم';
+
+  @override
+  String prayerTrackerStreak(int days) {
+    return 'أيام متتالية كاملة: $days';
+  }
+
+  @override
+  String get prayerStatusUnmarked => 'تسجيل';
+
+  @override
+  String get prayerStatusPrayed => 'صلّيتها';
+
+  @override
+  String get prayerStatusJamaah => 'في جماعة';
+
+  @override
+  String get prayerStatusMissed => 'فاتتني';
+
+  @override
+  String get prayerStatusMadeUp => 'قضيتها';
+
+  @override
+  String get prayerStatusExcused => 'عذر شرعي';
+
+  @override
+  String get prayerStatusClear => 'مسح التسجيل';
+
+  @override
+  String get qadaTitle => 'صلوات عليك قضاؤها';
+
+  @override
+  String get qadaDescription =>
+      'كل صلاة تسجّلها «فاتتني» تُضاف هنا، ويمكنك إضافة صلوات أقدم.';
+
+  @override
+  String get qadaNone => 'ليس عليك صلوات مسجّلة للقضاء';
+
+  @override
+  String get qadaMadeUpOne => 'قضيت واحدة';
+
+  @override
+  String get qadaAddDays => 'إضافة أيام فائتة';
+
+  @override
+  String get qadaAddDaysHint => 'عدد الأيام. تُضاف الصلوات الخمس عن كل يوم.';
+
+  @override
+  String get qadaAddOne => 'إضافة صلاة فائتة';
+
+  @override
+  String get ramadanTitle => 'رمضان والإمساكية';
+
+  @override
+  String ramadanYearTitle(int year) {
+    return 'رمضان $year';
+  }
+
+  @override
+  String ramadanDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'باقي $count يوم',
+      many: 'باقي $count يومًا',
+      few: 'باقي $count أيام',
+      two: 'باقي يومان',
+      one: 'يبدأ غدًا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ramadanDayNumber(int day) {
+    return 'اليوم $day من رمضان';
+  }
+
+  @override
+  String get ramadanUntilImsak => 'باقي على الإمساك';
+
+  @override
+  String get ramadanUntilIftar => 'باقي على الإفطار';
+
+  @override
+  String ramadanMomentAt(String name, String time) {
+    return '$name الساعة $time';
+  }
+
+  @override
+  String get ramadanIftar => 'الإفطار';
+
+  @override
+  String get ramadanImsak => 'الإمساك';
+
+  @override
+  String get ramadanFinished => 'تقبّل الله منا ومنكم، وعيد مبارك';
+
+  @override
+  String get ramadanDayColumn => 'اليوم';
+
+  @override
+  String get ramadanImsakSetting => 'الإمساك قبل الفجر';
+
+  @override
+  String get ramadanImsakNote =>
+      'الإمساك وقت احتياطي، والصيام يبدأ من أذان الفجر.';
+
+  @override
+  String get ramadanImsakAtFajr => 'مع الفجر';
+
+  @override
+  String get ramadanStartSetting => 'أول يوم رمضان في بلدك';
+
+  @override
+  String get ramadanStartNote =>
+      'التاريخ المتوقع من تقويم أم القرى. لو اختلفت رؤية الهلال في بلدك اختر اليوم الصحيح، وسيتغيّر التاريخ الهجري في التطبيق كله.';
+
+  @override
   String get prayerNotificationsTitle => 'إشعارات الصلاة';
 
   @override

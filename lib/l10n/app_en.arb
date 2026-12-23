@@ -646,6 +646,56 @@
   "deleteAllAction": "Delete all",
   "downloadSurahsForReciterHint": "Pick surahs to save for {reciter}",
   "@downloadSurahsForReciterHint": {"placeholders": {"reciter": {"type": "String"}}},
+  "prayerTrackerTitle": "Prayer tracker",
+  "prayerTrackerToday": "Today's prayers",
+  "prayerTrackerYesterday": "Yesterday's prayers",
+  "prayerTrackerPickDay": "Choose a day",
+  "prayerTrackerStreak": "Complete days in a row: {days}",
+  "@prayerTrackerStreak": {
+    "placeholders": { "days": { "type": "int" } }
+  },
+  "prayerStatusUnmarked": "Record",
+  "prayerStatusPrayed": "Prayed",
+  "prayerStatusJamaah": "In congregation",
+  "prayerStatusMissed": "Missed",
+  "prayerStatusMadeUp": "Made up",
+  "prayerStatusExcused": "Excused",
+  "prayerStatusClear": "Clear",
+  "qadaTitle": "Prayers to make up",
+  "qadaDescription": "Each prayer you mark as missed is added here. You can also add older ones.",
+  "qadaNone": "No recorded prayers to make up",
+  "qadaMadeUpOne": "Made one up",
+  "qadaAddDays": "Add missed days",
+  "qadaAddDaysHint": "Number of days. All five prayers are added for each day.",
+  "qadaAddOne": "Add a missed prayer",
+  "ramadanTitle": "Ramadan timetable",
+  "ramadanYearTitle": "Ramadan {year}",
+  "@ramadanYearTitle": {
+    "placeholders": { "year": { "type": "int" } }
+  },
+  "ramadanDaysLeft": "{count, plural, =1{Starts tomorrow} other{{count} days to go}}",
+  "@ramadanDaysLeft": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "ramadanDayNumber": "Day {day} of Ramadan",
+  "@ramadanDayNumber": {
+    "placeholders": { "day": { "type": "int" } }
+  },
+  "ramadanUntilImsak": "Until imsak",
+  "ramadanUntilIftar": "Until iftar",
+  "ramadanMomentAt": "{name} at {time}",
+  "@ramadanMomentAt": {
+    "placeholders": { "name": { "type": "String" }, "time": { "type": "String" } }
+  },
+  "ramadanIftar": "Iftar",
+  "ramadanImsak": "Imsak",
+  "ramadanFinished": "May Allah accept your fast. Eid Mubarak",
+  "ramadanDayColumn": "Day",
+  "ramadanImsakSetting": "Imsak before Fajr",
+  "ramadanImsakNote": "Imsak is a precaution. The fast itself starts at Fajr.",
+  "ramadanImsakAtFajr": "At Fajr",
+  "ramadanStartSetting": "First day of Ramadan where you live",
+  "ramadanStartNote": "Expected from the Umm al-Qura calendar. If your country sees the moon on another day, choose it here. This shifts Hijri dates across the app.",
   "prayerNotificationsTitle": "Prayer notifications",
   "prayerNotificationsDescription": "Adhan, reminders and an alert choice for each prayer.",
   "prayerReminderTitle": "Remind me before prayer",

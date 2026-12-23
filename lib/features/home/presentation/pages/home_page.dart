@@ -14,6 +14,8 @@ import '../../../hijri_calendar/presentation/pages/hijri_calendar_page.dart';
 import '../../../prayer_times/presentation/controllers/prayer_times_providers.dart';
 import '../../../prayer_times/presentation/pages/qibla_page.dart';
 import '../../../prayer_times/presentation/widgets/prayer_times_card.dart';
+import '../../../prayer_tracker/presentation/widgets/prayer_tracker_card.dart';
+import '../../../ramadan/presentation/widgets/ramadan_countdown_card.dart';
 import '../../../settings/presentation/controllers/language_providers.dart';
 import '../../../streaks/presentation/controllers/streak_providers.dart';
 import '../../../streaks/presentation/pages/streak_detail_page.dart';
@@ -105,6 +107,11 @@ class HomePage extends ConsumerWidget {
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16),
                 child: PrayerTimesCard(),
+              ),
+              const RamadanHomeCard(),
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+                child: PrayerTrackerCard(),
               ),
               const ContinueListeningCard(),
 

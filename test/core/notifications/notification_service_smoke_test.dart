@@ -1,14 +1,20 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' show DateUtils;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:eslamy/core/notifications/notification_service.dart';
 import 'package:eslamy/core/notifications/prayer_alert_preferences.dart';
+
+import '../../support/upcoming_alert_days.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   final calls = <MethodCall>[];
   var exactAlarmsAllowed = true;
+  var pendingIds = <int>[];
+  var activeIds = <int>[];
+  final today = DateUtils.dateOnly(DateTime.now());
 
   const pluginChannel = MethodChannel(
     'dexterous.com/flutter/local_notifications',
@@ -17,6 +23,8 @@ void main() {
 
   setUp(() {
     calls.clear();
+    pendingIds = [];
+    activeIds = [];
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(pluginChannel, (call) async {
           calls.add(call);
@@ -34,9 +42,13 @@ void main() {
             case 'zonedSchedule':
               return null;
             case 'pendingNotificationRequests':
-              return <Map<String, Object?>>[];
+              return [
+                for (final id in pendingIds) <String, Object?>{'id': id},
+              ];
             case 'getActiveNotifications':
-              return <Map<String, Object?>>[];
+              return [
+                for (final id in activeIds) <String, Object?>{'id': id},
+              ];
             case 'canScheduleExactNotifications':
               return exactAlarmsAllowed;
             default:
@@ -173,8 +185,9 @@ void main() {
     final later = thisMinute.add(const Duration(hours: 3));
 
     await NotificationService().scheduleAdhan(
-      today: {'Fajr': thisMinute, 'Isha': later},
-      tomorrow: const {},
+      days: {
+        today: {'Fajr': thisMinute, 'Isha': later},
+      },
     );
 
     final showCalls = calls.where((c) => c.method == 'show').toList();
@@ -204,13 +217,15 @@ void main() {
     );
 
     await NotificationService().scheduleAdhan(
-      today: {'Dhuhr': thisMinute},
-      tomorrow: const {},
+      days: {
+        today: {'Dhuhr': thisMinute},
+      },
     );
     final showsAfterSchedule = calls.where((c) => c.method == 'show').length;
 
     await NotificationService().notifyIfPrayerTimeNow(
-      today: {'Dhuhr': thisMinute},
+      date: today,
+      times: {'Dhuhr': thisMinute},
     );
     expect(calls.where((c) => c.method == 'show').length, showsAfterSchedule);
   });
@@ -236,8 +251,9 @@ void main() {
       await NotificationService().init();
       calls.clear();
       await NotificationService().scheduleAdhan(
-        today: {'Asr': at ?? prayer},
-        tomorrow: const {},
+        days: {
+          today: {'Asr': at ?? prayer},
+        },
         preferences: preferences,
       );
       debugDefaultTargetPlatformOverride = null;
@@ -282,17 +298,57 @@ void main() {
       expect(scheduledCalls(), isEmpty);
     });
 
-    test('a reminder that is already counting down is not cancelled', () async {
+    test('a reminder that is already counting down is not cancelled, but '
+        'leftover alerts are', () async {
+      await schedule(const PrayerAlertPreferences(reminderMinutes: 30));
+      final ids = {
+        for (final call in scheduledCalls()) channelOf(call): call['id'] as int,
+      };
+      final openReminder = ids['prayer_reminder_v1']!;
+      final leftover = ids['adhan_calls_v3']! + 1;
+
+      activeIds = [openReminder];
+      pendingIds = [ids['adhan_calls_v3']!, leftover, 1001];
       await schedule(
         const PrayerAlertPreferences(reminderMinutes: 30),
         at: DateTime.now().add(const Duration(minutes: 10)),
       );
-      final cancelledReminders = calls.where(
-        (c) =>
-            c.method == 'cancel' && ((c.arguments as Map)['id'] as int) >= 3100,
+      expect(
+        calls
+            .where((c) => c.method == 'cancel')
+            .map((c) => (c.arguments as Map)['id']),
+        [leftover],
       );
-      expect(cancelledReminders, hasLength(9)); // All ids but the open one.
       expect(scheduledCalls().map(channelOf), ['adhan_calls_v3']);
+    });
+
+    test('an adhan that is already sounding is neither cancelled nor '
+        'restarted', () async {
+      await schedule(const PrayerAlertPreferences());
+      final adhan =
+          scheduledCalls().singleWhere(
+                (a) => channelOf(a) == 'adhan_calls_v3',
+              )['id']
+              as int;
+      await NotificationService().cancelAdhan();
+      activeIds = [adhan];
+      await schedule(const PrayerAlertPreferences(), at: DateTime.now());
+      expect(
+        calls.where((c) => c.method == 'cancel' || c.method == 'show'),
+        isEmpty,
+      );
+    });
+
+    test('ten days get an adhan and a reminder each, all with their own '
+        'id', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      await NotificationService().init();
+      calls.clear();
+      await NotificationService().scheduleAdhan(days: upcomingAlertDays());
+      debugDefaultTargetPlatformOverride = null;
+      expect(scheduledCalls(), hasLength(100));
+      expect(scheduledCalls().map((a) => a['id']).toSet(), hasLength(100));
     });
 
     test('no reminder without exact-alarm access, as it could come after the '
