@@ -21,7 +21,7 @@ def tab(i):
     front()
     for _ in range(5):
         m=[b for t,b,_ in nodes() if f'علامة التبويب {i} من 4' in t]
-        if m: tapb(m[0]); return
+        if m: tapb(m[-1]); return
         back(); front()
     print('NO TAB BAR',i)
 def exact(label):
@@ -33,13 +33,13 @@ def mushaf():
     tab(2); look('index'); tap('Al-Baqara'); time.sleep(5); look('baqara'); back(); look('back-to-index')
     exact('صفحة') or tap('صفحة'); time.sleep(2); look('page-grid'); exact('2') or exact('٢'); time.sleep(4); look('page')
 def search():
-    tab(2); tap('البحث في الآيات'); time.sleep(2); sh('input text "2:255"'); time.sleep(5); look('search'); tap('255'); time.sleep(5); look('kursi')
+    tab(2); tap('البحث في الآيات'); time.sleep(2); sh('input text "2:255"'); time.sleep(5); look('search'); tap('آية 255'); time.sleep(5); look('kursi')
 def khatma():
     tab(1); tap('الختمة'); time.sleep(2); look('khatma-start'); swipeup(); tap('ابدأ الختمة'); time.sleep(3); look('khatma'); tap('اقرأ ورد اليوم'); time.sleep(5); look('reader1')
     nextpage(); nextpage(); look('reader3'); back(); look('khatma-after'); tab(1); look('home-khatma')
 def hifz():
     tab(1); tap('المحفوظ'); time.sleep(3); look('hifz'); tap('ٱلْفَاتِحَةِ'); time.sleep(3); look('hifz-surah')
     m=[b for _,b,c in nodes() if 'CheckBox' in c]; print(len(m),'checkboxes'); [tapb(b) for b in m[:2]]; look('hifz-marked'); back(); look('hifz-after')
-for f in (mushaf,search,khatma,hifz): step(f.__name__,f)
+for f in (search,khatma,hifz): step(f.__name__,f)
 sh(f'am force-stop {P}'); launch(20); tap('متابعة بدون إنترنت',tries=2); time.sleep(2); look('home-relaunch')
 print('CRASHES:', sh('logcat -d | grep -E "FATAL EXCEPTION|E flutter|Uncaught error|overflowed|ANR in com.eslamy" | cut -c1-300 | tail -30') or 'none',flush=True)
