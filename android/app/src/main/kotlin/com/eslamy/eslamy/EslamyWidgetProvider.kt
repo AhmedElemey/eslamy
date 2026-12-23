@@ -12,6 +12,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import es.antonborri.home_widget.HomeWidgetLaunchIntent
@@ -135,7 +136,14 @@ class EslamyWidgetProvider : HomeWidgetProvider() {
                 setTextViewText(R.id.eslamy_widget_kicker, text.getString(0))
                 setTextViewText(R.id.eslamy_widget_primary, timeline.digits(text.getString(1)))
                 setTextViewText(R.id.eslamy_widget_secondary, timeline.digits(text.getString(2)))
-                show(R.id.eslamy_widget_secondary, text.getString(2).isNotEmpty() && height >= 80)
+                val secondary = text.getString(2).isNotEmpty() && height >= 80
+                show(R.id.eslamy_widget_secondary, secondary)
+                // The text shrinks to fit, and past its smallest size it has to
+                // end with "…" rather than be cut through the middle of a line.
+                val room = height - 36 - (if (height >= HEADER_FROM) 28 else 0)
+                val line = 22 * context.resources.configuration.fontScale
+                val lines = (room - if (secondary) line else 0f) / line
+                setInt(R.id.eslamy_widget_primary, "setMaxLines", lines.toInt().coerceAtLeast(1))
             }
         }
         return views.apply {
@@ -148,7 +156,7 @@ class EslamyWidgetProvider : HomeWidgetProvider() {
                 R.id.eslamy_widget_date,
                 timeline.digits(timeline.today?.getString("date") ?: ""),
             )
-            show(R.id.eslamy_widget_header, height >= if (kind == Kind.PRAYER) 130 else 100)
+            show(R.id.eslamy_widget_header, height >= HEADER_FROM)
             show(R.id.eslamy_widget_next, kinds.size > 1)
             setOnClickPendingIntent(R.id.eslamy_widget_next, nextIntent(context, id))
             setOnClickPendingIntent(R.id.eslamy_widget_root, launchIntent(context, kind))
@@ -168,6 +176,17 @@ class EslamyWidgetProvider : HomeWidgetProvider() {
             R.id.eslamy_widget_primary,
             "${timeline.names.getString(next.index)} ${timeline.clock(next.time, period = true)}",
         )
+
+        val roomy = height >= 170 && width >= 220
+        if (roomy) {
+            setTextViewTextSize(R.id.eslamy_widget_primary, TypedValue.COMPLEX_UNIT_SP, 24f)
+            setTextViewTextSize(R.id.eslamy_widget_countdown, TypedValue.COMPLEX_UNIT_SP, 15f)
+            setTextViewText(
+                R.id.eslamy_widget_secondary,
+                timeline.digits(timeline.today!!.getJSONArray("hijri").getString(1)),
+            )
+        }
+        show(R.id.eslamy_widget_secondary, roomy)
 
         show(R.id.eslamy_widget_countdown, width >= 220)
         setChronometerCountDown(R.id.eslamy_widget_countdown, true)
@@ -345,6 +364,9 @@ class EslamyWidgetProvider : HomeWidgetProvider() {
     private companion object {
         const val ACTION_REFRESH = "com.eslamy.eslamy.widget.REFRESH"
         const val ACTION_NEXT = "com.eslamy.eslamy.widget.NEXT"
+
+        /** Height in dp from which there is room for the title row. */
+        const val HEADER_FROM = 130
 
         /** Just under the system's 30-minute update period, which can drift. */
         const val ROTATE_AFTER_MS = 25 * 60 * 1000L

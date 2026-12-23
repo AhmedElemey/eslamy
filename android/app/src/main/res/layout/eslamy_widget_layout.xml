@@ -17,6 +17,13 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
+        <ImageView
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:layout_marginEnd="6dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/eslamy_widget_crescent" />
+
         <TextView
             android:id="@+id/eslamy_widget_kicker"
             android:layout_width="0dp"
