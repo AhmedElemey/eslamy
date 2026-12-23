@@ -23,6 +23,7 @@ class MushafView extends StatefulWidget {
     this.showSurahBanner = true,
     this.bodyFontSize = 24,
     this.highlightedAyahs = const {},
+    this.bookmarkedAyahs = const {},
   });
 
   final String surahArabicName;
@@ -34,6 +35,9 @@ class MushafView extends StatefulWidget {
   /// Verse numbers (numberInSurah) to shade with a highlight background —
   /// e.g. the ayah range currently selected for playback.
   final Set<int> highlightedAyahs;
+
+  /// Verse numbers whose end marker is colored as bookmarked.
+  final Set<int> bookmarkedAyahs;
 
   /// Whether to render the decorative surah-name banner — off for pages
   /// (in [MushafPager]) that don't start the surah.
@@ -150,7 +154,13 @@ class _MushafViewState extends State<MushafView> {
     spans.add(
       TextSpan(
         text: '۝${toArabicIndicDigits(verse.numberInSurah)}',
-        style: baseStyle.copyWith(color: gold, fontWeight: FontWeight.w700),
+        style: baseStyle.copyWith(
+          color:
+              widget.bookmarkedAyahs.contains(verse.numberInSurah)
+                  ? Theme.of(context).colorScheme.error
+                  : gold,
+          fontWeight: FontWeight.w700,
+        ),
         recognizer: markerRecognizer,
       ),
     );

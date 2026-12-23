@@ -5,6 +5,9 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../favorites/service/favorites_database.dart';
 import '../../hifz/service/hifz_database.dart';
+import '../../khatma/service/khatma_database.dart';
+import '../../prayer_tracker/service/prayer_log_database.dart';
+import '../../quran/service/ayah_bookmarks_database.dart';
 import '../../settings/service/settings_database.dart';
 import '../../streaks/service/streak_database.dart';
 
@@ -13,8 +16,11 @@ import '../../streaks/service/streak_database.dart';
 /// then included. test/features/backup fails for a database that is neither
 /// here nor in [databasesNotBackedUp].
 final backedUpDatabases = <String, Future<Database> Function()>{
+  'ayah_bookmarks.db': () => AyahBookmarksDatabase().database,
   'favorites.db': () => FavoritesDatabase().database,
   'hifz.db': () => HifzDatabase().database,
+  'khatma.db': () => KhatmaDatabase().database,
+  'prayer_log.db': () => PrayerLogDatabase().database,
   'settings.db': () => SettingsDatabase().database,
   'streaks.db': () => StreakDatabase().database,
 };

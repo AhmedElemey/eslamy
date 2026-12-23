@@ -11,6 +11,7 @@ import '../../../duas/presentation/pages/azkar_categories_page.dart';
 import '../../../hifz/presentation/pages/hifz_page.dart';
 import '../../../hifz/presentation/controllers/hifz_providers.dart';
 import '../../../hijri_calendar/presentation/pages/hijri_calendar_page.dart';
+import '../../../khatma/presentation/widgets/khatma_home_card.dart';
 import '../../../prayer_times/presentation/controllers/prayer_times_providers.dart';
 import '../../../prayer_times/presentation/pages/qibla_page.dart';
 import '../../../prayer_times/presentation/widgets/prayer_times_card.dart';
@@ -118,6 +119,11 @@ class HomePage extends ConsumerWidget {
               const SizedBox(height: 16),
               const _QuickAccessRow(),
               const SizedBox(height: 12),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: KhatmaHomeCard(),
+              ),
+              const SizedBox(height: 10),
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16),
                 child: Row(
@@ -395,15 +401,17 @@ class _HifzStatTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final memorized = ref.watch(hifzProvider).length;
+    final l10n = context.l10n;
+    final hifz = ref.watch(hifzProvider);
+    final due = hifz.dueReviews(DateTime.now()).length;
     return _StatTile(
       icon: Icon(
         Icons.school_outlined,
         color: AppColors.primaryOnBg(context),
         size: 22,
       ),
-      value: context.l10n.memorizedOutOfTotal(memorized, 114),
-      label: context.l10n.memorizedStatLabel,
+      value: l10n.memorizedOutOfTotal(hifz.ayahCount, 6236),
+      label: due > 0 ? l10n.hifzReviewDue(due) : l10n.memorizedStatLabel,
       onTap: () {
         Navigator.of(
           context,

@@ -2,12 +2,16 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import '../models/quran_models.dart';
 import 'quran_audio_service.dart';
+import 'quran_local_source.dart';
+import 'quran_text_cache.dart';
 
 class QuranApiService {
   static const String baseUrl = 'https://api.alquran.cloud/v1';
   late final Dio _dio;
 
-  QuranApiService() {
+  QuranApiService({QuranLocalSource? local, QuranTextCache? cache})
+    : _local = local ?? QuranLocalSource.instance,
+      _cache = cache ?? const QuranTextCache() {
     _dio = Dio(
       BaseOptions(
         baseUrl: baseUrl,
@@ -21,31 +25,17 @@ class QuranApiService {
     );
   }
 
+  final QuranLocalSource _local;
+  final QuranTextCache _cache;
+
   /// Get list of all Quran chapters
-  Future<List<QuranChapter>> getChapters() async {
-    try {
-      final response = await _dio.get('/surah');
-      final Map<String, dynamic> data = response.data;
-      final List<dynamic> chaptersJson = data['data'];
-      return chaptersJson.map((json) => QuranChapter.fromJson(json)).toList();
-    } on DioException catch (e) {
-      debugPrint(e.toString());
-      throw _handleError(e);
-    }
-  }
+  Future<List<QuranChapter>> getChapters() async =>
+      (await _local.text()).surahs;
 
   /// Get a specific chapter with all its verses
   Future<QuranChapterResponse> getChapter(int chapterNumber) async {
-    try {
-      final response = await _dio.get('/surah/$chapterNumber');
-      return _parseChapterResponse(
-        response.data,
-        context: 'getChapter($chapterNumber)',
-      );
-    } on DioException catch (e) {
-      debugPrint('DioException in getChapter($chapterNumber): ${e.toString()}');
-      throw _handleError(e);
-    }
+    final text = await _local.text();
+    return _chapterWith(text.surah(chapterNumber), text.ayahsOf(chapterNumber));
   }
 
   /// Get a specific verse
@@ -53,41 +43,57 @@ class QuranApiService {
     int chapterNumber,
     int verseNumber,
   ) async {
-    try {
-      // Al Quran Cloud: /ayah/{surah}:{ayah} — `/chapters/.../verses/` is a
-      // different API and 404s here.
-      final response = await _dio.get('/ayah/$chapterNumber:$verseNumber');
-      return _verseResponseFromAyahPayload(
-        response.data,
-        chapterNumber: chapterNumber,
-        verseNumber: verseNumber,
-      );
-    } on DioException catch (e) {
-      debugPrint(
-        'DioException in getVerse($chapterNumber:$verseNumber): ${e.toString()}',
-      );
-      throw _handleError(e);
-    } catch (e, st) {
-      debugPrint('Failed parsing verse $chapterNumber:$verseNumber: $e\n$st');
-      rethrow;
-    }
+    final text = await _local.text();
+    return QuranVerseResponse(
+      chapter: text.surah(chapterNumber),
+      verse: text.ayah(chapterNumber, verseNumber),
+    );
   }
 
   /// Get a chapter with Tajweed-tagged text (bracket format — see
   /// tajweed_text_parser.dart) instead of plain Uthmani text.
   Future<QuranChapterResponse> getChapterTajweed(int chapterNumber) async {
-    try {
-      final response = await _dio.get('/surah/$chapterNumber/quran-tajweed');
-      return _parseChapterResponse(
-        response.data,
-        context: 'getChapterTajweed($chapterNumber)',
-      );
-    } on DioException catch (e) {
-      debugPrint(
-        'DioException in getChapterTajweed($chapterNumber): ${e.toString()}',
-      );
-      throw _handleError(e);
-    }
+    final text = await _local.text();
+    final tajweed = await _local.tajweed();
+    return _chapterWith(text.surah(chapterNumber), [
+      for (final verse in text.ayahsOf(chapterNumber))
+        QuranVerse(
+          number: verse.number,
+          text: tajweed[verse.number - 1],
+          numberInSurah: verse.numberInSurah,
+          juz: verse.juz,
+          manzil: verse.manzil,
+          page: verse.page,
+          ruku: verse.ruku,
+          hizbQuarter: verse.hizbQuarter,
+          sajda: verse.sajda,
+        ),
+    ]);
+  }
+
+  static QuranChapterResponse _chapterWith(
+    QuranChapter chapter,
+    List<QuranVerse> ayahs,
+  ) => QuranChapterResponse(
+    data: QuranChapter(
+      number: chapter.number,
+      name: chapter.name,
+      englishName: chapter.englishName,
+      englishNameTranslation: chapter.englishNameTranslation,
+      numberOfAyahs: chapter.numberOfAyahs,
+      revelationType: chapter.revelationType,
+      ayahs: ayahs,
+    ),
+  );
+
+  /// Reads [path] from the cache, or downloads and keeps it.
+  Future<Map<String, dynamic>> _getCached(String path) async {
+    final cached = await _cache.read(path);
+    if (cached is Map<String, dynamic>) return cached;
+    final response = await _dio.get(path);
+    final data = response.data as Map<String, dynamic>;
+    await _cache.write(path, data);
+    return data;
   }
 
   /// Get the tafsir (exegesis) for one specific ayah — ar.jalalayn (Tafsir
@@ -108,10 +114,11 @@ class QuranApiService {
     String editionIdentifier,
   ) async {
     try {
-      final response = await _dio.get(
-        '/ayah/$chapterNumber:$verseNumber/$editionIdentifier',
+      return AyahTafsir.fromJson(
+        await _getCached(
+          '/ayah/$chapterNumber:$verseNumber/$editionIdentifier',
+        ),
       );
-      return AyahTafsir.fromJson(response.data as Map<String, dynamic>);
     } on DioException catch (e) {
       debugPrint(
         'DioException in getAyahInEdition($chapterNumber:$verseNumber/$editionIdentifier): ${e.toString()}',
@@ -161,8 +168,8 @@ class QuranApiService {
   /// Get the list of selectable translation editions (100+ languages).
   Future<List<TranslationEdition>> getTranslationEditions() async {
     try {
-      final response = await _dio.get('/edition?format=text&type=translation');
-      final List<dynamic> editions = response.data['data'];
+      final data = await _getCached('/edition?format=text&type=translation');
+      final List<dynamic> editions = data['data'];
       return editions
           .map((e) => TranslationEdition.fromJson(e as Map<String, dynamic>))
           .toList();
@@ -179,11 +186,9 @@ class QuranApiService {
     String editionIdentifier = 'en.sahih',
   }) async {
     try {
-      final response = await _dio.get(
-        '/surah/$chapterNumber/$editionIdentifier',
-      );
+      final data = await _getCached('/surah/$chapterNumber/$editionIdentifier');
       return _parseChapterResponse(
-        response.data,
+        data,
         context: 'getChapterTranslation($chapterNumber, $editionIdentifier)',
       );
     } on DioException catch (e) {
@@ -193,51 +198,17 @@ class QuranApiService {
   }
 
   /// Get all ayahs in a Juz (Para), 1-30 — spans surah boundaries.
-  Future<List<AyahWithSurah>> getJuz(int juzNumber) async {
-    try {
-      final response = await _dio.get('/juz/$juzNumber/quran-uthmani');
-      return _parseAyahWithSurahList(
-        response.data,
-        context: 'getJuz($juzNumber)',
-      );
-    } on DioException catch (e) {
-      debugPrint('DioException in getJuz($juzNumber): ${e.toString()}');
-      throw _handleError(e);
-    }
-  }
+  Future<List<AyahWithSurah>> getJuz(int juzNumber) async =>
+      (await _local.text()).where((verse) => verse.juz == juzNumber);
 
   /// Get all ayahs on a mushaf page, 1-604 — spans surah boundaries.
-  Future<List<AyahWithSurah>> getPage(int pageNumber) async {
-    try {
-      final response = await _dio.get('/page/$pageNumber/quran-uthmani');
-      return _parseAyahWithSurahList(
-        response.data,
-        context: 'getPage($pageNumber)',
-      );
-    } on DioException catch (e) {
-      debugPrint('DioException in getPage($pageNumber): ${e.toString()}');
-      throw _handleError(e);
-    }
-  }
+  Future<List<AyahWithSurah>> getPage(int pageNumber) async =>
+      (await _local.text()).where((verse) => verse.page == pageNumber);
 
-  /// Get all ayahs in a Hizb quarter, 1-240 (the API numbers quarters
-  /// directly rather than Hizb-then-quarter).
-  Future<List<AyahWithSurah>> getHizbQuarter(int quarterNumber) async {
-    try {
-      final response = await _dio.get(
-        '/hizbQuarter/$quarterNumber/quran-uthmani',
-      );
-      return _parseAyahWithSurahList(
-        response.data,
-        context: 'getHizbQuarter($quarterNumber)',
-      );
-    } on DioException catch (e) {
-      debugPrint(
-        'DioException in getHizbQuarter($quarterNumber): ${e.toString()}',
-      );
-      throw _handleError(e);
-    }
-  }
+  /// Get all ayahs in a Hizb quarter, 1-240 (quarters are numbered directly
+  /// rather than Hizb-then-quarter).
+  Future<List<AyahWithSurah>> getHizbQuarter(int quarterNumber) async =>
+      (await _local.text()).where((v) => v.hizbQuarter == quarterNumber);
 
   QuranChapterResponse _parseChapterResponse(
     dynamic payload, {
@@ -276,53 +247,6 @@ class QuranApiService {
         );
       }
     }
-  }
-
-  QuranVerseResponse _verseResponseFromAyahPayload(
-    dynamic payload, {
-    required int chapterNumber,
-    required int verseNumber,
-  }) {
-    if (payload is! Map<String, dynamic>) {
-      throw FormatException(
-        'Unexpected ayah payload for $chapterNumber:$verseNumber',
-      );
-    }
-    final data = payload['data'];
-    if (data is! Map<String, dynamic>) {
-      throw FormatException('Ayah $chapterNumber:$verseNumber missing data');
-    }
-    final surah = data['surah'];
-    if (surah is! Map<String, dynamic>) {
-      throw FormatException('Ayah $chapterNumber:$verseNumber missing surah');
-    }
-    return QuranVerseResponse(
-      chapter: QuranChapter.fromJson(surah),
-      verse: QuranVerse.fromJson(data),
-    );
-  }
-
-  List<AyahWithSurah> _parseAyahWithSurahList(
-    dynamic payload, {
-    required String context,
-  }) {
-    final data = (payload is Map) ? payload['data'] : null;
-    final ayahs = (data is Map) ? data['ayahs'] : null;
-    if (ayahs is! List) {
-      debugPrint('$context: missing data.ayahs in ${payload.runtimeType}');
-      throw FormatException('$context: missing ayahs');
-    }
-    final parsed = <AyahWithSurah>[];
-    for (var i = 0; i < ayahs.length; i++) {
-      final raw = ayahs[i];
-      try {
-        parsed.add(AyahWithSurah.fromJson(raw as Map<String, dynamic>));
-      } catch (e, st) {
-        debugPrint('$context: ayah[$i] failed: $e\n$st');
-        rethrow;
-      }
-    }
-    return parsed;
   }
 
   Exception _handleError(DioException e) {

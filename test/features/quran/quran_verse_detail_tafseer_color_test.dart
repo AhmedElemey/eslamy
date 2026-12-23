@@ -11,8 +11,12 @@ import 'package:eslamy/features/quran/presentation/controllers/quran_providers.d
 import 'package:eslamy/features/quran/presentation/pages/quran_verse_detail_page.dart';
 import 'package:eslamy/features/quran/service/quran_audio_handler.dart';
 
+import '../../support/sqflite_ffi_setup.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(initSqfliteFfiForTests);
 
   setUp(() {
     SharedPreferences.setMockInitialValues({'tajweed_coloring_enabled': false});

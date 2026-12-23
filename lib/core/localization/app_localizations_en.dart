@@ -409,11 +409,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadingEllipsis => 'Loading…';
 
   @override
-  String surahsMemorizedProgress(int memorized, int total) {
-    return '$memorized of $total surahs memorized';
-  }
-
-  @override
   String versesCount(num count) {
     final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
       locale: localeName,
@@ -999,6 +994,243 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranTafseerTitle => 'Quran Tafseer';
+
+  @override
+  String get ayahSearchTitle => 'Search the ayahs';
+
+  @override
+  String get ayahSearchHint => 'Words from an ayah, or 2:255';
+
+  @override
+  String get ayahSearchIntro =>
+      'Type a few words in Arabic, with or without diacritics.';
+
+  @override
+  String ayahSearchFor(String query) {
+    return 'Search for \"$query\" in the ayahs';
+  }
+
+  @override
+  String ayahSearchResults(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ayahs',
+      one: '1 ayah',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ayahSearchNoResults(String query) {
+    return 'No ayah matches \"$query\"';
+  }
+
+  @override
+  String ayahReference(String surah, int ayah) {
+    return '$surah, ayah $ayah';
+  }
+
+  @override
+  String get ayahBookmarksTitle => 'Saved ayahs';
+
+  @override
+  String get ayahBookmarksEmpty =>
+      'Open an ayah and tap the bookmark to save it here.';
+
+  @override
+  String get addAyahBookmarkTooltip => 'Save this ayah';
+
+  @override
+  String get removeAyahBookmarkTooltip => 'Remove the bookmark';
+
+  @override
+  String get ayahBookmarkAdded => 'Ayah saved';
+
+  @override
+  String get ayahBookmarkRemoved => 'Bookmark removed';
+
+  @override
+  String get khatmaTitle => 'Khatma';
+
+  @override
+  String get khatmaIntro =>
+      'Read the whole Quran in the time you choose. Each day you get your share, and if you miss a day the rest is spread again.';
+
+  @override
+  String get khatmaDurationLabel => 'Finish in';
+
+  @override
+  String khatmaDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String khatmaPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String khatmaPagesPerDay(String pages) {
+    return 'About $pages a day';
+  }
+
+  @override
+  String get khatmaCustomDays => 'Other';
+
+  @override
+  String get khatmaCustomDaysTitle => 'Number of days';
+
+  @override
+  String get khatmaStart => 'Start the khatma';
+
+  @override
+  String get khatmaTodayTitle => 'Today\'s reading';
+
+  @override
+  String khatmaPageRange(int from, int to) {
+    return 'Pages $from to $to';
+  }
+
+  @override
+  String get khatmaRead => 'Read today\'s part';
+
+  @override
+  String get khatmaContinue => 'Continue reading';
+
+  @override
+  String get khatmaReadMore => 'Read ahead';
+
+  @override
+  String get khatmaTodayDone => 'You finished today\'s reading';
+
+  @override
+  String khatmaProgress(int done, int total) {
+    return '$done of $total pages';
+  }
+
+  @override
+  String khatmaDaysLeft(int count) {
+    return 'Days left: $count';
+  }
+
+  @override
+  String get khatmaOverdue =>
+      'The time you chose has passed. Carry on at the same pace.';
+
+  @override
+  String get khatmaSetPage => 'I reached another page';
+
+  @override
+  String get khatmaSetPageTitle => 'Last page you finished';
+
+  @override
+  String get khatmaReminder => 'Daily reminder';
+
+  @override
+  String get khatmaReminderOff => 'Not set';
+
+  @override
+  String get khatmaCancel => 'End this khatma';
+
+  @override
+  String get khatmaCancelConfirm =>
+      'Your progress in this khatma will be deleted.';
+
+  @override
+  String get khatmaFinishPart => 'Done';
+
+  @override
+  String get khatmaFinished => 'You completed the Quran. May Allah accept it.';
+
+  @override
+  String khatmaCompletedCount(int count) {
+    return 'Completed khatmas: $count';
+  }
+
+  @override
+  String get khatmaHomeEmpty => 'Set a daily reading and complete the Quran';
+
+  @override
+  String hifzAyahsProgress(int done, int total) {
+    return '$done of $total ayahs memorized';
+  }
+
+  @override
+  String hifzSurahAyahs(int done, int total) {
+    return '$done of $total ayahs';
+  }
+
+  @override
+  String get hifzSelectRange => 'Mark a range as memorized';
+
+  @override
+  String get hifzRemoveSurahTitle => 'Remove this surah?';
+
+  @override
+  String get hifzRemoveSurahBody =>
+      'Its memorized ayahs and review dates will be deleted.';
+
+  @override
+  String get hifzRemoveAction => 'Remove';
+
+  @override
+  String get hifzReviewTitle => 'Today\'s review';
+
+  @override
+  String hifzReviewDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parts to review',
+      one: '1 part to review',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hifzReviewNone => 'Nothing to review today';
+
+  @override
+  String hifzReviewNext(String date) {
+    return 'Next review: $date';
+  }
+
+  @override
+  String get hifzReviewHelp =>
+      'Recite from memory, then show the text to check yourself.';
+
+  @override
+  String hifzReviewAyahs(String ranges, int page) {
+    return 'Ayahs $ranges • page $page';
+  }
+
+  @override
+  String get hifzShowText => 'Show the text';
+
+  @override
+  String get hifzHideText => 'Hide the text';
+
+  @override
+  String get hifzRemembered => 'I know it well';
+
+  @override
+  String get hifzForgot => 'Needs work';
+
+  @override
+  String get quranTextCredit => 'Quran text: Tanzil Project (tanzil.net)';
 
   @override
   String get hifzProgress => 'Hifz Progress';
@@ -1729,7 +1961,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupSaveBody =>
-      'Your favorites, memorization, streak, tasbih, reading position and settings go into one file. Keep it somewhere outside this phone, such as Google Drive.';
+      'Your favorites, bookmarks, khatma, memorization, prayer log, streak, tasbih, reading position and settings go into one file. Keep it somewhere outside this phone, such as Google Drive.';
 
   @override
   String get backupSaveAction => 'Save backup file';
