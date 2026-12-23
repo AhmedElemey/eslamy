@@ -76,7 +76,7 @@ def crashes(): print('CRASHES:', sh('logcat -d | grep -E "FATAL EXCEPTION|E flut
 
 subprocess.run(['adb','root']); time.sleep(5); subprocess.run(['adb','wait-for-device'])
 subprocess.run(['adb','install','-g','apk/app-release.apk'])
-subprocess.run(['adb','emu','geo','fix','31.2357','30.0444']); sh('logcat -c'); launch(45)
+sh(f'appops set {P} SCHEDULE_EXACT_ALARM allow'); subprocess.run(['adb','emu','geo','fix','31.2357','30.0444']); sh('logcat -c'); launch(45)
 def values(): return {t.split('|')[-1] for t,_,_ in nodes()}
 def azkar():
     more('الأدعية والأذكار'); look('azkar-list'); stap('أذكار الصباح',4); look('morning'); back(); stap('أذكار المساء',4); swipe(); swipe(); look('evening')
