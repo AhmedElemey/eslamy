@@ -1,41 +1,64 @@
 exec(open('.github/tmp-media.py').read().split('# MAIN')[0])
-BAD=re.compile(r'خطأ|فشل|تعذ|Exception|RenderFlex|لا يوجد اتصال')
+BAD=re.compile(r'خطأ|فشل|تعذ|Exception|RenderFlex|لا يوجد اتصال|حاول مرة')
 def look(n):
     ns=[t.replace('\n','/').strip('|') for t,_,_ in nodes() if len(t)>1]
     bad=[t for t in ns if BAD.search(t)]
-    print(f'## {n}: {len(ns)} items', 'PROBLEM '+str(bad) if bad else 'ok', ns[:14],flush=True); shot(n)
+    print(f'## {n}: {len(ns)} items', 'PROBLEM '+str(bad) if bad else 'ok', [t[:70] for t in ns[:16]],flush=True); shot(n)
 def back(): sh('input keyevent BACK'); time.sleep(2)
 def swipe(): sh('input swipe 160 480 160 180 300'); time.sleep(2)
-def more(label):
-    tap('المزيد'); 
-    if not any(label in t for t,_,_ in nodes()): swipe()
-    ok=tap(label,last=True); time.sleep(7); return ok
+def tabs(): return any('علامة التبويب' in t or re.search(r'Tab \d of',t) for t,_,_ in nodes())
+def front(): return P in sh('dumpsys activity activities | grep -m1 topResumedActivity')
+def root():
+    for _ in range(6):
+        if not front(): print('-- relaunch'); launch(12); continue
+        if tabs(): return True
+        back()
+    print('!! NO TAB BAR'); return False
+def stap(label,wait=5,n=6,last=False):
+    for i in range(n):
+        if any(label in t for t,_,_ in nodes()): r=tap(label,last=last); time.sleep(wait); return r
+        swipe()
+    print('NOT FOUND after scroll',label,[t[:40] for t,_,_ in nodes() if len(t)>1][:20],flush=True); return False
+def more(label): root(); tap('المزيد',last=True); sh('input swipe 160 200 160 500 200'); time.sleep(1); return stap(label,7,3,last=True)
+def step(n,f):
+    print('=== '+n,flush=True)
+    try: f()
+    except Exception as e: print('SCRIPT ERROR',n,repr(e),flush=True)
+def crashes(): print('CRASHES:', sh('logcat -d | grep -E "FATAL EXCEPTION|E flutter|Uncaught error|overflowed|ANR in com.eslamy" | cut -c1-300 | tail -30') or 'none',flush=True)
 subprocess.run(['adb','install','-g','apk/app-release.apk'])
 sh(f'appops set {P} SCHEDULE_EXACT_ALARM allow'); sh('settings put secure location_mode 3')
 subprocess.run(['adb','emu','geo','fix','31.2357','30.0444']); sh('logcat -c'); launch(45)
-look('home'); swipe(); look('home2')
-tap('الصلاة/' ) if False else tap('الصلاة\n',last=True); time.sleep(6); look('prayer')
-tap('إشعارات الصلاة') and (time.sleep(3),look('prayer-notif'),back())
-more('عداد التسبيح'); [sh('input tap 160 330') for _ in range(5)]; time.sleep(1); look('tasbih'); back()
-more('الأدعية والأذكار'); look('azkar'); tap('أذكار الصباح'); time.sleep(3); look('azkar-morning'); back(); back()
-more('دليل الحج'); look('hajj'); swipe(); look('hajj2'); back()
-more('اتجاه القبلة'); look('qibla'); back()
-more('أقرب المساجد'); time.sleep(12); look('mosques'); back()
-more('تفسير القرآن'); look('tafseer'); tap('Al-Faatiha'); time.sleep(8); look('tafseer-surah'); back(); back()
-more('الحديث'); look('hadith'); swipe(); look('hadith-end'); tap('الأربعون النووية',tries=1) or (swipe(),tap('الأربعون النووية',tries=1)); time.sleep(12); look('hadith-book'); back(); back()
-more('المفضلة'); look('favorites'); back()
-more('التقويم الهجري'); look('hijri'); back()
-more('تقدّم الحفظ'); look('hifz'); back()
-more('التلاوات المحمّلة'); look('downloads'); tap('تحميل للاستماع'); time.sleep(25); look('downloads-after'); back()
-tap('القرآن'); tap('جزء'); time.sleep(3); look('juz'); tap('صفحة'); time.sleep(2); look('pages'); tap('حزب'); time.sleep(2); look('hizb'); tap('سورة\n'); time.sleep(2)
-tap('Al-Faatiha'); time.sleep(8); look('surah'); 
-# offline playback of the surah downloaded above
-sh('svc wifi disable; svc data disable'); time.sleep(6); look('offline'); back() if False else None
-sh('svc wifi enable; svc data enable'); time.sleep(12); look('online-again')
-sh('input tap 200 330'); time.sleep(8); look('verse'); back(); back()
-more('الإعدادات'); look('settings'); tap('داكن'); time.sleep(2); look('settings-dark'); 
-for i in range(3): swipe(); 
-look('settings-end'); tap('اختبار الآن'); time.sleep(3); print('test notification:', 'إشعار تجريبي' in sh('dumpsys notification --noredact')); back()
-tap('الرئيسية'); time.sleep(2); look('home-dark')
-more('الإعدادات'); tap('الإنجليزية'); time.sleep(3); look('settings-en'); back(); time.sleep(2); look('more-en')
-print('CRASHES:', sh('logcat -d | grep -E "FATAL EXCEPTION|E flutter|Uncaught error|overflowed" | cut -c1-300 | tail -30') or 'none')
+def azkar():
+    more('الأدعية والأذكار'); swipe(); swipe(); look('azkar-end'); stap('أذكار الصباح',4); look('azkar-morning'); swipe(); look('azkar-morning2')
+def hajj(): more('دليل الحج'); look('hajj'); swipe(); look('hajj2')
+def qibla(): more('اتجاه القبلة'); look('qibla')
+def mosques(): more('أقرب المساجد'); time.sleep(15); look('mosques')
+def tafseer(): more('تفسير القرآن'); look('tafseer'); stap('Al-Faatiha',10); look('tafseer-surah')
+def hadith():
+    more('الحديث'); look('hadith'); seen=set()
+    for _ in range(7): seen|={t.replace('\n','/').strip('|')[:60] for t,_,_ in nodes() if len(t)>3}; swipe()
+    look('hadith-end'); print('BOOKS',sorted(seen)); print('SHAH WALIULLAH:', 'STILL THERE' if any('ولي الله' in s for s in seen) else 'gone',flush=True)
+    more('الحديث'); stap('النووية',14); look('hadith-book'); swipe(); look('hadith-book2')
+def fav(): more('المفضلة'); look('favorites')
+def hijri(): more('التقويم الهجري'); look('hijri')
+def hifz(): more('تقدّم الحفظ'); look('hifz')
+def quran():
+    root(); tap('القرآن',last=True); time.sleep(5); look('quran')
+    for a,b in(('جزء','juz'),('صفحة','pages'),('حزب','hizb')): tap(a); time.sleep(3); look(b)
+def surah():
+    root(); tap('القرآن',last=True); time.sleep(3); tap('سورة'); time.sleep(2); stap('Al-Faatiha',10); look('surah')
+    tap('تحميل للاستماع'); time.sleep(25); look('surah-downloaded')
+    sh('svc wifi disable; svc data disable'); time.sleep(6)
+    tap('تشغيل صوت السورة'); time.sleep(6); tap('ليس الآن',tries=1); media('offline playback'); time.sleep(5); media('offline +5s'); look('offline')
+    sh('svc wifi enable; svc data enable'); time.sleep(15)
+    more('التلاوات المحمّلة'); look('downloads')
+def verse():
+    root(); tap('القرآن',last=True); time.sleep(3); tap('سورة'); time.sleep(2); stap('Al-Faatiha',10); sh('input tap 200 330'); time.sleep(8); look('verse')
+def settings():
+    more('الإعدادات'); look('settings'); stap('داكن',2); look('settings-dark'); swipe(); swipe(); look('settings-end')
+    stap('اختبار الآن',3); print('test notification:', [l.strip()[:90] for l in sh('dumpsys notification --noredact').split('\n') if 'NotificationRecord' in l and P in l],flush=True); look('after-test')
+    root(); tap('الرئيسية'); time.sleep(2); look('home-dark')
+def english(): more('الإعدادات'); stap('الإنجليزية',3); look('settings-en'); root(); look('more-en'); tap('Home',last=True); time.sleep(2); look('home-en')
+A=[azkar,hajj,qibla,mosques,tafseer,hadith]; B=[fav,hijri,hifz,quran,surah,verse,settings,english]
+for f in (A if which=='tourA' else B): step(f.__name__,f)
+crashes()
