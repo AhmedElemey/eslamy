@@ -42,6 +42,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noNetworkMessage => 'يُرجى الاتصال بالإنترنت والمحاولة مرة أخرى.';
 
   @override
+  String get noNetworkContinueOffline => 'متابعة بدون إنترنت';
+
+  @override
   String get settingsTitle => 'الإعدادات';
 
   @override
@@ -1426,9 +1429,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hadithBookQudsi => 'الأربعون القدسية';
 
   @override
-  String get hadithBookDehlawi => 'أربعون شاه ولي الله';
-
-  @override
   String get reciterStyleMujawwadMelodic => 'مجوّد (مرنّم)';
 
   @override
@@ -1762,4 +1762,64 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get allowButton => 'السماح';
+
+  @override
+  String get changeReciterLabel => 'تغيير القارئ';
+
+  @override
+  String get recentRecitersLabel => 'المستخدمون مؤخرًا';
+
+  @override
+  String get allRecitersLabel => 'كل القراء';
+
+  @override
+  String get rewindTenSecondsTooltip => 'رجوع ١٠ ثوانٍ';
+
+  @override
+  String get forwardTenSecondsTooltip => 'تقديم ١٠ ثوانٍ';
+
+  @override
+  String get continueListeningTitle => 'كمّل الاستماع';
+
+  @override
+  String continueListeningAyah(int ayah) {
+    return 'الآية $ayah';
+  }
+
+  @override
+  String get sleepTimerTitle => 'مؤقت النوم';
+
+  @override
+  String sleepTimerMinutes(int minutes) {
+    return 'بعد $minutes دقيقة';
+  }
+
+  @override
+  String sleepTimerMinutesShort(int minutes) {
+    return '$minutes د';
+  }
+
+  @override
+  String get sleepTimerEndOfSurah => 'مع نهاية السورة';
+
+  @override
+  String get sleepTimerEndOfRange => 'مع نهاية الآيات المحددة';
+
+  @override
+  String get sleepTimerEndShort => 'مع النهاية';
+
+  @override
+  String get sleepTimerOff => 'إلغاء المؤقت';
+
+  @override
+  String get playbackSpeedTitle => 'سرعة التلاوة';
+
+  @override
+  String get playbackSpeedNormal => 'عادية';
+
+  @override
+  String get addFavoriteReciterTooltip => 'إضافة إلى القراء المفضلين';
+
+  @override
+  String get removeFavoriteReciterTooltip => 'إزالة من القراء المفضلين';
 }

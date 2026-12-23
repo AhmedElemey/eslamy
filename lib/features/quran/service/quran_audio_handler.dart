@@ -5,7 +5,9 @@ import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../data/surah_names.dart';
+import '../models/listening_progress.dart';
 import '../models/quran_models.dart';
+import 'player_preferences_service.dart';
 import 'quran_audio_service.dart';
 import 'reciter_avatar_art.dart';
 
@@ -19,6 +21,17 @@ const int kLastSurahNumber = 114;
 // permanently block every future play/skip request, not just the current
 // one. Capping it here guarantees the lock is always eventually released.
 const Duration _kAudioLoadTimeout = Duration(seconds: 15);
+
+const List<double> kPlaybackSpeeds = [0.75, 1, 1.25, 1.5];
+
+/// When playback should pause by itself.
+class SleepTimer {
+  const SleepTimer.at(DateTime this.endsAt);
+  const SleepTimer.endOfTrack() : endsAt = null;
+
+  /// Null means at the end of the current surah or ayah range.
+  final DateTime? endsAt;
+}
 
 enum _PlayIntent { none, surah, range }
 
@@ -49,6 +62,17 @@ LoopMode rangeLoopModeFor({
     return LoopMode.off;
   }
   return ayahCount == 1 ? LoopMode.one : LoopMode.all;
+}
+
+/// The share of a surah (0..1) to resume from after switching reciters. Zero
+/// near the start, where starting over is what the listener expects.
+double resumeFractionFor({
+  required Duration position,
+  required Duration? duration,
+}) {
+  if (duration == null || duration <= Duration.zero) return 0;
+  if (position < const Duration(seconds: 5)) return 0;
+  return (position.inMilliseconds / duration.inMilliseconds).clamp(0.0, 0.98);
 }
 
 /// Whether an auto-advance from [previousIndex] to [index] wrapped from the
@@ -137,13 +161,19 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
       },
     );
     _player.durationStream.listen(
-      _rememberRangeClipDuration,
+      _onDurationChanged,
       onError: (Object error, StackTrace _) {
         debugPrint('Quran duration stream error: $error');
       },
     );
     _player.positionStream.listen(
       _trackRangePosition,
+      onError: (Object error, StackTrace _) {
+        debugPrint('Quran position stream error: $error');
+      },
+    );
+    _player.positionStream.listen(
+      (_) => _reportProgressPeriodically(),
       onError: (Object error, StackTrace _) {
         debugPrint('Quran position stream error: $error');
       },
@@ -170,7 +200,14 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
           unawaited(_handleRangeFinished());
           return;
         }
+        final sleepNow = sleepTimer.value != null && _sleepsAtEnd;
+        if (sleepNow) cancelSleepTimer();
         if (_intent == _PlayIntent.surah && _currentSurah < kLastSurahNumber) {
+          if (sleepNow) {
+            _reportStartOf(_currentSurah + 1);
+            unawaited(_pauseAndRewind());
+            return;
+          }
           // Whole-surah playback finished — automatically continue with the
           // next surah rather than stopping.
           unawaited(_skipSafely(() => playSurah(_currentSurah + 1)));
@@ -178,6 +215,7 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
         }
         // The last surah (114) finished: reset to the start and pause
         // rather than wrapping around.
+        _progressController.add(null);
         unawaited(_pauseAndRewind());
       },
       onError: (Object error, StackTrace _) {
@@ -211,6 +249,26 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
 
   int _currentSurah = kFirstSurahNumber;
   Reciter? _currentReciter;
+
+  /// The latest requested surah/range is loaded in the player. False from the
+  /// moment a new one is requested, while the previous source may still be
+  /// audible and still report its own position.
+  bool _sourceReady = false;
+
+  /// The latest requested surah/range could not be loaded, so [play] has to
+  /// load it again.
+  bool _loadFailed = false;
+
+  /// What the user last asked for while a source loads: pausing during the
+  /// load must not be undone when it finishes.
+  bool _playWhenReady = false;
+
+  /// The reciter changed while paused: the loaded audio is still the old
+  /// reciter's, so the next [play] loads the new one.
+  bool _reloadOnPlay = false;
+
+  /// How far into the surah (0..1) the load in progress should start.
+  double _startFraction = 0;
   bool _arabicTitles = true;
   _PlayIntent _intent = _PlayIntent.none;
   Uri? _currentArtUri;
@@ -254,6 +312,27 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
   /// MediaSession via `MediaControllerCompat.sendCustomAction('openNowPlaying')`.
   Stream<void> get openNowPlayingRequests => _openNowPlayingController.stream;
 
+  final StreamController<ListeningProgress?> _progressController =
+      StreamController<ListeningProgress?>.broadcast();
+
+  /// Where listening has got to: every few seconds while playing, and on pause
+  /// and stop. Null once there is nothing left to continue.
+  Stream<ListeningProgress?> get progressUpdates => _progressController.stream;
+
+  static const Duration _progressInterval = Duration(seconds: 10);
+  DateTime _lastProgressReport = DateTime.fromMillisecondsSinceEpoch(0);
+
+  /// The running sleep timer, or null.
+  final ValueNotifier<SleepTimer?> sleepTimer = ValueNotifier(null);
+  Timer? _sleepCountdown;
+
+  final StreamController<void> _playbackFailureController =
+      StreamController<void>.broadcast();
+
+  /// Fires when a load that no page is waiting on fails (skip, auto-advance,
+  /// reciter change, or play from the notification), so the app can say so.
+  Stream<void> get playbackFailures => _playbackFailureController.stream;
+
   /// Exposed for UI convenience (seek bar position stream) — the handler
   /// remains the only thing that calls play/pause/seek on it directly.
   AudioPlayer get player => _player;
@@ -278,6 +357,7 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
   /// still loading — those need a fresh [playSurah]/[playAyahRange].
   bool get canResume {
     if (_intent == _PlayIntent.none) return false;
+    if (_reloadOnPlay) return true;
     switch (_player.processingState) {
       case ProcessingState.ready:
       case ProcessingState.buffering:
@@ -381,13 +461,48 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
     }
   }
 
+  /// Elapsed time of what is playing: the surah, or the whole ayah range.
+  Duration get timelinePosition =>
+      isRangeMode
+          ? rangeElapsedBeforeCurrent + _player.position
+          : _player.position;
+
+  /// Total time of what is playing. A range's total is a running estimate, so
+  /// it never reads less than what has already elapsed.
+  Duration get timelineDuration {
+    final total =
+        isRangeMode ? rangeTotalDuration : (_player.duration ?? Duration.zero);
+    final position = timelinePosition;
+    return total < position ? position : total;
+  }
+
+  /// Seeks on the timeline of [timelinePosition]/[timelineDuration].
+  Future<void> seekTimeline(Duration target) {
+    final max = timelineDuration;
+    final clamped =
+        target < Duration.zero ? Duration.zero : (target > max ? max : target);
+    return isRangeMode ? seekInRange(clamped) : seek(clamped);
+  }
+
   /// Arabic vs English names on the OS notification / lock-screen.
   void setArabicTitles(bool arabic) {
     if (_arabicTitles == arabic) return;
     _arabicTitles = arabic;
     final current = mediaItem.value;
     if (current == null) return;
-    mediaItem.add(current.copyWith(title: _titleFor(_currentSurah)));
+    mediaItem.add(
+      current.copyWith(
+        title: _titleFor(_currentSurah),
+        artist: _reciterLabel(_currentReciter),
+      ),
+    );
+  }
+
+  String? _reciterLabel(Reciter? reciter) {
+    if (reciter == null) return null;
+    return _arabicTitles && reciter.arabicName.isNotEmpty
+        ? reciter.arabicName
+        : reciter.name;
   }
 
   String _titleFor(int number) =>
@@ -406,11 +521,17 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
 
   /// Plays [chapterNumber] (clamped 1..114) with [reciter] (falls back to the
   /// last-used reciter). Notification title is always the real surah name.
-  Future<void> playSurah(int chapterNumber, {Reciter? reciter}) async {
+  /// [startFraction] (0..1) starts partway through (reciter changes).
+  Future<void> playSurah(
+    int chapterNumber, {
+    Reciter? reciter,
+    double startFraction = 0,
+  }) async {
     final clamped = chapterNumber.clamp(kFirstSurahNumber, kLastSurahNumber);
     final token = ++_playToken;
     _rangeSeekSerial++;
     _intent = _PlayIntent.surah;
+    _beginLoad(startFraction: startFraction);
     _currentSurah = clamped;
     _rangeAyahs = null;
     _rangeIndex = 0;
@@ -434,7 +555,7 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
       MediaItem(
         id: previousItem?.id ?? '',
         title: _titleFor(clamped),
-        artist: currentReciter?.name,
+        artist: _reciterLabel(currentReciter),
         artUri: previousItem?.artUri,
         extras: {'chapterNumber': clamped},
       ),
@@ -453,7 +574,7 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
       MediaItem(
         id: url,
         title: _titleFor(clamped),
-        artist: currentReciter?.name,
+        artist: _reciterLabel(currentReciter),
         artUri: artUri,
         extras: {'chapterNumber': clamped},
       ),
@@ -511,7 +632,7 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
             MediaItem(
               id: loopUrl,
               title: _titleFor(loopClamped),
-              artist: loopReciter?.name,
+              artist: _reciterLabel(loopReciter),
               artUri: loopArtUri,
               extras: {'chapterNumber': loopClamped},
             ),
@@ -521,8 +642,16 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
           // A range practice loop may have left the player looping; a
           // surah must complete so playback can continue to the next one.
           await _player.setLoopMode(LoopMode.off);
-          await _player.setUrl(loopUrl).timeout(_kAudioLoadTimeout);
+          final duration = await _player
+              .setUrl(loopUrl)
+              .timeout(_kAudioLoadTimeout);
           if (loopToken != _playToken) continue; // resync to the latest tap
+          if (duration != null && _startFraction > 0) {
+            await _player.seek(duration * _startFraction);
+            if (loopToken != _playToken) continue;
+          }
+          _sourceReady = true;
+          _publishSurahDuration(duration);
           // `play()`'s Future does not complete until playback pauses or
           // ends (documented just_audio behavior) — awaiting it here would
           // hold this critical section for the rest of the track's runtime,
@@ -530,7 +659,7 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
           // playback to *start*, so fire-and-forget it. Errors are swallowed
           // inside `_startPlayback`: an interrupted play used to escape as
           // an uncaught async error and crash the app.
-          _startPlayback();
+          if (_playWhenReady) _startPlayback();
           if (loopToken == _playToken) return; // stable — done
         } catch (e) {
           // Skipping to the next surah while this file is still loading
@@ -546,6 +675,7 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
             }
             if (interruptedRetries >= 2) {
               debugPrint('Quran load interrupted: $e');
+              _markLoadFailed();
               return;
             }
             interruptedRetries++;
@@ -557,6 +687,7 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
           // retry — only a request superseded by a newer one is silently
           // retried against the newer target instead.
           if (loopToken == _playToken && _intent == _PlayIntent.surah) {
+            _markLoadFailed();
             rethrow;
           }
         }
@@ -594,6 +725,7 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
     final token = ++_playToken;
     _rangeSeekSerial++;
     _intent = _PlayIntent.range;
+    _beginLoad();
     _repeatTarget = repeatTarget;
     _completedPlays = 0;
     _rangeEndArmed = true;
@@ -675,7 +807,9 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
           if (duration != null && startIndex < _rangeDurations.length) {
             _rangeDurations[startIndex] = duration;
           }
-          _startPlayback();
+          _sourceReady = true;
+          _publishRangeMediaItem();
+          if (_playWhenReady) _startPlayback();
           if (loopToken == _playToken) return;
         } catch (e) {
           if (isRecoverablePlaybackError(e)) {
@@ -687,6 +821,7 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
             }
             if (interruptedRetries >= 2) {
               debugPrint('Quran load interrupted: $e');
+              _markLoadFailed();
               return;
             }
             interruptedRetries++;
@@ -694,11 +829,36 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
           }
           interruptedRetries = 0;
           if (loopToken == _playToken && _intent == _PlayIntent.range) {
+            _markLoadFailed();
             rethrow;
           }
         }
       }
     });
+  }
+
+  void _beginLoad({double startFraction = 0}) {
+    _sourceReady = false;
+    _loadFailed = false;
+    _reloadOnPlay = false;
+    _playWhenReady = true;
+    _startFraction = startFraction.clamp(0.0, 1.0);
+  }
+
+  void _markLoadFailed() {
+    _loadFailed = true;
+    // `playing` stays true across a failed load, which would leave a pause
+    // button on screen with nothing playing.
+    unawaited(_player.pause().catchError((Object _) {}));
+  }
+
+  /// Gives the notification / lock screen the length it needs to draw its
+  /// progress bar.
+  void _publishSurahDuration(Duration? duration) {
+    final item = mediaItem.value;
+    if (item == null || duration == null || duration <= Duration.zero) return;
+    if (item.duration == duration) return;
+    mediaItem.add(item.copyWith(duration: duration));
   }
 
   void _publishRangeMediaItem({Uri? artUri}) {
@@ -709,11 +869,14 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
         index < _rangeUrls.length
             ? _rangeUrls[index]
             : (mediaItem.value?.id ?? '');
+    final duration =
+        index < _rangeDurations.length ? _rangeDurations[index] : Duration.zero;
     mediaItem.add(
       MediaItem(
         id: url,
         title: _titleFor(_currentSurah),
-        artist: _currentReciter?.name,
+        duration: duration > Duration.zero ? duration : null,
+        artist: _reciterLabel(_currentReciter),
         artUri: artUri ?? _currentArtUri,
         extras: {
           'chapterNumber': _currentSurah,
@@ -745,7 +908,11 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
     _publishRangeMediaItem();
   }
 
-  void _rememberRangeClipDuration(Duration? duration) {
+  void _onDurationChanged(Duration? duration) {
+    if (_intent == _PlayIntent.surah && _sourceReady) {
+      _publishSurahDuration(duration);
+      return;
+    }
     if (_intent != _PlayIntent.range ||
         duration == null ||
         duration <= Duration.zero) {
@@ -754,6 +921,9 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
     final index = _player.currentIndex;
     if (index == null || index < 0 || index >= _rangeDurations.length) return;
     _rangeDurations[index] = duration;
+    if (index == _rangeIndex && mediaItem.value?.duration != duration) {
+      _publishRangeMediaItem();
+    }
   }
 
   /// Counts a finished pass each time the looping player wraps from the last
@@ -848,6 +1018,8 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
         return;
       }
       _completedPlays = 0;
+      if (_sleepsAtEnd) cancelSleepTimer();
+      if (_rangeAyahs!.length > 1) _progressController.add(null);
       await _player.pause();
       if (token != _playToken || _intent != _PlayIntent.range) return;
       await _player.seek(Duration.zero, index: 0);
@@ -883,33 +1055,195 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
     );
   }
 
-  /// Restarts the currently-playing surah (or ayah range) under a
-  /// newly-selected reciter. No-op if nothing is playing — the new reciter
-  /// simply applies next time playback starts.
+  /// Switches the current surah (or ayah range) to [reciter].
+  ///
+  /// While playing, it reloads at about the same place instead of starting
+  /// the surah over. While paused, it stays paused and the next [play] uses
+  /// the new reciter. No-op if nothing is loaded or [reciter] is already the
+  /// current one (more than one listener reports the same change).
   Future<void> setReciterAndRestartIfPlaying(Reciter reciter) async {
+    if (reciter.id == _currentReciter?.id) return;
     _currentReciter = reciter;
+    if (_intent == _PlayIntent.none) return;
+    final wantsPlayback = _sourceReady ? _player.playing : _playWhenReady;
+    if (wantsPlayback) {
+      await _skipSafely(_reloadCurrent);
+      return;
+    }
+    _reloadOnPlay = true;
+    final artUri = await _artUriFor(reciter);
+    final item = mediaItem.value;
+    if (item == null || _currentReciter?.id != reciter.id) return;
+    _currentArtUri = artUri;
+    mediaItem.add(
+      item.copyWith(artist: _reciterLabel(reciter), artUri: artUri),
+    );
+  }
+
+  void _reportProgressPeriodically() {
     if (!_player.playing) return;
-    try {
-      final ayahs = _rangeAyahs;
-      if (_intent == _PlayIntent.range && ayahs != null && ayahs.isNotEmpty) {
-        await playAyahRange(
-          _currentSurah,
-          fromAyah: ayahs.first,
-          toAyah: ayahs.last,
+    if (DateTime.now().difference(_lastProgressReport) < _progressInterval) {
+      return;
+    }
+    _reportProgress();
+  }
+
+  void _reportProgress() {
+    final reciter = _currentReciter;
+    if (reciter == null || !_sourceReady) return;
+    final ayahs = _rangeAyahs;
+    if (_intent == _PlayIntent.range && ayahs != null) {
+      // A single ayah on repeat is practice, not something to come back to.
+      if (ayahs.length < 2) return;
+      _lastProgressReport = DateTime.now();
+      _progressController.add(
+        ListeningProgress(
+          chapterNumber: _currentSurah,
           reciter: reciter,
-          initialIndex: _rangeIndex,
-          repeatTarget: _repeatTarget,
-        );
-      } else {
-        await playSurah(_currentSurah, reciter: reciter);
-      }
+          rangeStart: ayahs.first,
+          rangeEnd: ayahs.last,
+          rangeAyah: ayahs[_rangeIndex],
+        ),
+      );
+      return;
+    }
+    if (_intent != _PlayIntent.surah) return;
+    final fraction = _resumeFraction;
+    if (fraction <= 0) return;
+    _lastProgressReport = DateTime.now();
+    _progressController.add(
+      ListeningProgress(
+        chapterNumber: _currentSurah,
+        reciter: reciter,
+        fraction: fraction,
+        position: _player.position,
+      ),
+    );
+  }
+
+  void _reportStartOf(int surah) {
+    final reciter = _currentReciter;
+    if (reciter == null) return;
+    _progressController.add(
+      ListeningProgress(chapterNumber: surah, reciter: reciter),
+    );
+  }
+
+  /// Plays on from [progress]. Failures are reported on [playbackFailures].
+  Future<void> resumeListening(ListeningProgress progress) => _skipSafely(() {
+    if (progress.isRange) {
+      return playAyahRange(
+        progress.chapterNumber,
+        fromAyah: progress.rangeStart!,
+        toAyah: progress.rangeEnd!,
+        initialIndex: progress.rangeAyah! - progress.rangeStart!,
+        reciter: progress.reciter,
+      );
+    }
+    return playSurah(
+      progress.chapterNumber,
+      reciter: progress.reciter,
+      startFraction: progress.fraction,
+    );
+  });
+
+  bool get _sleepsAtEnd => sleepTimer.value?.endsAt == null;
+
+  /// Pauses playback after [delay].
+  void startSleepTimer(Duration delay) {
+    _sleepCountdown?.cancel();
+    final endsAt = DateTime.now().add(delay);
+    sleepTimer.value = SleepTimer.at(endsAt);
+    _sleepCountdown = Timer(delay, () {
+      sleepTimer.value = null;
+      // The phone can suspend a paused app and run this much later; it must
+      // not cut off something played after the timer was forgotten.
+      final late = DateTime.now().difference(endsAt);
+      if (late < const Duration(minutes: 1)) unawaited(pause());
+    });
+  }
+
+  /// Pauses when the current surah, or the current pass of the range, ends.
+  void sleepAtEndOfTrack() {
+    _sleepCountdown?.cancel();
+    sleepTimer.value = const SleepTimer.endOfTrack();
+    if (isRangeMode) setRepeatTarget(_completedPlays + 1);
+  }
+
+  void cancelSleepTimer() {
+    _sleepCountdown?.cancel();
+    _sleepCountdown = null;
+    sleepTimer.value = null;
+  }
+
+  /// Applies the speed chosen in an earlier session.
+  Future<void> restoreSpeed() async {
+    try {
+      await _applySpeed(await PlayerPreferencesService.loadSpeed());
     } catch (e) {
-      debugPrint('Quran reciter restart failed: $e');
+      debugPrint('Quran speed restore failed: $e');
     }
   }
 
   @override
+  Future<void> setSpeed(double speed) async {
+    try {
+      await _applySpeed(speed);
+      await PlayerPreferencesService.saveSpeed(speed);
+    } catch (e) {
+      debugPrint('Quran speed change failed: $e');
+    }
+  }
+
+  Future<void> _applySpeed(double speed) async {
+    await _player.setSpeed(speed);
+    // The notification's own progress bar advances at the published speed.
+    _broadcastState(_player.playbackEvent);
+  }
+
+  /// Loads and plays the current surah/range again with [_currentReciter].
+  Future<void> _reloadCurrent() {
+    final ayahs = _rangeAyahs;
+    if (_intent == _PlayIntent.range && ayahs != null && ayahs.isNotEmpty) {
+      final perAyah = QuranAudioService.hasPerAyahAudio(
+        _currentReciter?.relativePath,
+      );
+      // Without per-ayah files every step of the range would be the whole
+      // surah again, so play the surah once instead.
+      if (!perAyah && ayahs.length > 1) return playSurah(_currentSurah);
+      return playAyahRange(
+        _currentSurah,
+        fromAyah: ayahs.first,
+        toAyah: ayahs.last,
+        initialIndex: _rangeIndex,
+        repeatTarget: _repeatTarget,
+      );
+    }
+    return playSurah(_currentSurah, startFraction: _resumeFraction);
+  }
+
+  /// Reciters read at different speeds, so the same share of the surah is the
+  /// closest match to "the same place" without per-ayah timings.
+  double get _resumeFraction {
+    if (!_sourceReady) return _startFraction;
+    return resumeFractionFor(
+      position: _player.position,
+      duration: _player.duration,
+    );
+  }
+
+  @override
   Future<void> play() async {
+    final sourceLost =
+        _sourceReady && _player.processingState == ProcessingState.idle;
+    if (_intent != _PlayIntent.none &&
+        (_reloadOnPlay || _loadFailed || sourceLost)) {
+      unawaited(_skipSafely(_reloadCurrent));
+      return;
+    }
+    _playWhenReady = true;
+    // Still loading: the loader starts playback once the new source is in.
+    if (_intent != _PlayIntent.none && !_sourceReady) return;
     // See the comment in playSurah: `_player.play()`'s Future doesn't
     // complete until playback pauses or ends, so returning it directly here
     // would leave any awaiting caller (including audio_service's own OS
@@ -919,6 +1253,8 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
 
   @override
   Future<void> pause() async {
+    _playWhenReady = false;
+    _reportProgress();
     try {
       await _player.pause();
     } catch (e) {
@@ -937,9 +1273,16 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
 
   @override
   Future<void> stop() async {
+    _reportProgress();
+    cancelSleepTimer();
     _playToken++;
     _rangeSeekSerial++;
     _intent = _PlayIntent.none;
+    _sourceReady = false;
+    _loadFailed = false;
+    _reloadOnPlay = false;
+    _playWhenReady = false;
+    _startFraction = 0;
     _repeatTarget = 1;
     _completedPlays = 0;
     _rangeAyahs = null;
@@ -967,7 +1310,8 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
   /// and OS media controls call `skipToNext`/`skipToPrevious` without
   /// awaiting or catching, so unlike a page's own "play this chapter"
   /// action — which does await `playSurah` directly and shows its own error
-  /// snackbar — there's no local error UI for a skip failure to reach.
+  /// snackbar — there's no local error UI for a skip failure to reach; it is
+  /// reported on [playbackFailures] instead.
   /// Letting it propagate instead trips the app's global error handler and
   /// replaces the whole screen for what's usually just a transient hiccup
   /// the next tap (or the loop's own self-healing) would recover from.
@@ -975,7 +1319,8 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
     try {
       await action();
     } catch (e) {
-      debugPrint('Quran skip failed: $e');
+      debugPrint('Quran playback request failed: $e');
+      _playbackFailureController.add(null);
     }
   }
 
@@ -1030,7 +1375,8 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
           MediaControl.skipToNext,
         ],
         systemActions: const {MediaAction.seek},
-        androidCompactActionIndices: const [0, 1, 2],
+        // Previous, play/pause, next (stop only fits the expanded view).
+        androidCompactActionIndices: const [0, 1, 3],
         processingState:
             const {
               ProcessingState.idle: AudioProcessingState.idle,

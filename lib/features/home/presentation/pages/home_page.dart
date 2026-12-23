@@ -18,6 +18,7 @@ import '../../../settings/presentation/controllers/language_providers.dart';
 import '../../../streaks/presentation/controllers/streak_providers.dart';
 import '../../../streaks/presentation/pages/streak_detail_page.dart';
 import '../../../tasbih/presentation/pages/tasbih_page.dart';
+import '../widgets/continue_listening_card.dart';
 import '../widgets/home_highlights_card.dart';
 
 class HomePage extends ConsumerWidget {
@@ -105,6 +106,7 @@ class HomePage extends ConsumerWidget {
                 padding: EdgeInsets.symmetric(horizontal: 16),
                 child: PrayerTimesCard(),
               ),
+              const ContinueListeningCard(),
 
               const SizedBox(height: 16),
               const _QuickAccessRow(),

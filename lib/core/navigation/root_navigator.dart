@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 
 /// Shared with `MyApp`'s `MaterialApp(navigatorKey: ...)`. Anything that
 /// needs to push a route from OUTSIDE the Navigator's own subtree — the
@@ -7,3 +7,8 @@ import 'package:flutter/widgets.dart';
 /// — must go through this key rather than `Navigator.of(context)`, which
 /// throws once nothing above `context` is a Navigator.
 final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
+
+/// For messages raised outside any page, such as a failed skip or reciter
+/// change started from the mini player or the notification.
+final GlobalKey<ScaffoldMessengerState> rootScaffoldMessengerKey =
+    GlobalKey<ScaffoldMessengerState>();

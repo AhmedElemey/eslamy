@@ -64,6 +64,16 @@ class MainActivity : AudioServiceActivity() {
         handleOpenNowPlayingIntent(intent)
     }
 
+    override fun onStart() {
+        super.onStart()
+        BubbleOverlayService.appVisible = true
+    }
+
+    override fun onStop() {
+        BubbleOverlayService.appVisible = false
+        super.onStop()
+    }
+
     override fun onResume() {
         super.onResume()
         handleOpenNowPlayingIntent(intent)

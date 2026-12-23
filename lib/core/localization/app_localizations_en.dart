@@ -43,6 +43,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Please connect to the internet and try again.';
 
   @override
+  String get noNetworkContinueOffline => 'Continue offline';
+
+  @override
   String get settingsTitle => 'Settings';
 
   @override
@@ -1412,9 +1415,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hadithBookQudsi => '40 Hadith Qudsi';
 
   @override
-  String get hadithBookDehlawi => 'Shah Waliullah\'s 40 Hadith';
-
-  @override
   String get reciterStyleMujawwadMelodic => 'Mujawwad (Melodic)';
 
   @override
@@ -1759,4 +1759,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get allowButton => 'Allow';
+
+  @override
+  String get changeReciterLabel => 'Change reciter';
+
+  @override
+  String get recentRecitersLabel => 'Recently used';
+
+  @override
+  String get allRecitersLabel => 'All reciters';
+
+  @override
+  String get rewindTenSecondsTooltip => 'Back 10 seconds';
+
+  @override
+  String get forwardTenSecondsTooltip => 'Forward 10 seconds';
+
+  @override
+  String get continueListeningTitle => 'Continue listening';
+
+  @override
+  String continueListeningAyah(int ayah) {
+    return 'Ayah $ayah';
+  }
+
+  @override
+  String get sleepTimerTitle => 'Sleep timer';
+
+  @override
+  String sleepTimerMinutes(int minutes) {
+    return '$minutes minutes';
+  }
+
+  @override
+  String sleepTimerMinutesShort(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get sleepTimerEndOfSurah => 'At the end of the surah';
+
+  @override
+  String get sleepTimerEndOfRange => 'At the end of the selected ayahs';
+
+  @override
+  String get sleepTimerEndShort => 'At the end';
+
+  @override
+  String get sleepTimerOff => 'Turn off timer';
+
+  @override
+  String get playbackSpeedTitle => 'Recitation speed';
+
+  @override
+  String get playbackSpeedNormal => 'Normal';
+
+  @override
+  String get addFavoriteReciterTooltip => 'Add to favorite reciters';
+
+  @override
+  String get removeFavoriteReciterTooltip => 'Remove from favorite reciters';
 }

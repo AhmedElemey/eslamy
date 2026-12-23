@@ -75,8 +75,9 @@ String? reciterPhotoAsset(int reciterId) => _reciterPhotoAssets[reciterId];
 // the Future means every concurrent caller awaits the exact same operation.
 final Map<int, Future<Uri>> _reciterArtCache = {};
 
-/// Renders the same avatar shown in the reciter picker (real photo if
-/// [reciterPhotoAsset] has one, otherwise the color+initials avatar) to a
+/// Renders the reciter's avatar (real photo if [reciterPhotoAsset] has one,
+/// otherwise color+initials) as a full square, since the OS media controls
+/// crop and round artwork themselves, to a
 /// PNG file and returns its `file://` URI, for use as [MediaItem.artUri] —
 /// the OS media notification needs an actual image resource, not a widget.
 /// Cached per reciter both in-memory and on disk (persists across launches).
@@ -91,19 +92,21 @@ Future<Uri> reciterAvatarArtUri(int reciterId, String name) {
   // sees and can handle the original error.)
   future.then(
     (_) {},
-    onError: (Object _) => _reciterArtCache.remove(reciterId),
+    onError: (Object _) {
+      _reciterArtCache.remove(reciterId);
+    },
   );
   return future;
 }
 
 Future<Uri> _generateReciterAvatarArt(int reciterId, String name) async {
   final dir = await getTemporaryDirectory();
-  final file = File('${dir.path}/reciter_avatar_$reciterId.png');
+  final file = File('${dir.path}/reciter_artwork_$reciterId.png');
   if (await file.exists()) {
     return file.uri;
   }
 
-  const double size = 256;
+  const double size = 512;
   final recorder = ui.PictureRecorder();
   final canvas = Canvas(recorder);
 
@@ -114,7 +117,7 @@ Future<Uri> _generateReciterAvatarArt(int reciterId, String name) async {
     final photo = (await codec.getNextFrame()).image;
 
     // Cover-fit crop: the largest centered square from the source photo,
-    // scaled to fill the circular canvas.
+    // scaled to fill the canvas.
     final srcSize =
         photo.width < photo.height
             ? photo.width.toDouble()
@@ -124,19 +127,15 @@ Future<Uri> _generateReciterAvatarArt(int reciterId, String name) async {
       width: srcSize,
       height: srcSize,
     );
-    canvas.save();
-    canvas.clipPath(Path()..addOval(const Rect.fromLTWH(0, 0, size, size)));
     canvas.drawImageRect(
       photo,
       srcRect,
       const Rect.fromLTWH(0, 0, size, size),
-      Paint(),
+      Paint()..filterQuality = FilterQuality.medium,
     );
-    canvas.restore();
   } else {
-    canvas.drawCircle(
-      const Offset(size / 2, size / 2),
-      size / 2,
+    canvas.drawRect(
+      const Rect.fromLTWH(0, 0, size, size),
       Paint()..color = reciterAvatarColor(reciterId),
     );
 

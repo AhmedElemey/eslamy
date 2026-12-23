@@ -116,6 +116,12 @@ class _NoNetworkPageState extends ConsumerState<NoNetworkPage> {
                           label: Text(l10n.retry),
                         ),
                       ),
+                      const SizedBox(height: 8),
+                      // Downloaded recitations and saved pages still work.
+                      TextButton(
+                        onPressed: () => Navigator.of(context).maybePop(),
+                        child: Text(l10n.noNetworkContinueOffline),
+                      ),
                     ],
                   ),
                 ),

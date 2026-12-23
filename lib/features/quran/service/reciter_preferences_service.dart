@@ -91,6 +91,18 @@ class ReciterPreferencesService {
     MemoryPreferencesService.clearSelectedReciter();
   }
 
+  static const String _recentRecitersKey = 'recent_reciters';
+
+  static Future<List<String>> loadRecentReciters() async {
+    if (!await _initializePrefs()) return const [];
+    return _prefs!.getStringList(_recentRecitersKey) ?? const [];
+  }
+
+  static Future<void> saveRecentReciters(List<String> keys) async {
+    if (!await _initializePrefs()) return;
+    await _prefs!.setStringList(_recentRecitersKey, keys);
+  }
+
   /// Get the default reciter (first one in the list)
   static Reciter getDefaultReciter() {
     // Return the first reciter as default

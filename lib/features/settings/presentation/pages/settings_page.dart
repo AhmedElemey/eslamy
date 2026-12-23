@@ -142,6 +142,8 @@ class SettingsPage extends ConsumerWidget {
                     languageAsync.when(
                       data:
                           (language) => SegmentedButton<AppLanguage>(
+                            // The check mark squeezed the names onto two lines.
+                            showSelectedIcon: false,
                             segments: [
                               ButtonSegment(
                                 value: AppLanguage.english,

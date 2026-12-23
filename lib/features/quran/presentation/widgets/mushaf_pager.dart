@@ -61,7 +61,16 @@ class _MushafPagerState extends State<MushafPager> {
   void initState() {
     super.initState();
     _pages = _groupByPage(widget.ayahs);
-    _controller = PageController();
+    // didUpdateWidget only sees later requests, so open on the requested ayah
+    // ("continue reading") from the start.
+    final request = widget.scrollToAyah;
+    if (request != null) {
+      final index = _pages.indexWhere(
+        (entry) => entry.value.any((v) => v.numberInSurah == request.ayah),
+      );
+      if (index != -1) _currentIndex = index;
+    }
+    _controller = PageController(initialPage: _currentIndex);
     // Deferred to after this frame: reporting synchronously here would mean
     // notifying lastReadPositionProvider's listeners while this widget's
     // own ancestor is still mid-build, which Riverpod/Flutter disallow.
@@ -89,7 +98,7 @@ class _MushafPagerState extends State<MushafPager> {
       final index = _pages.indexWhere(
         (entry) => entry.value.any((v) => v.numberInSurah == request.ayah),
       );
-      if (index != -1) {
+      if (index != -1 && index != _currentIndex) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) _goToIndex(index);
         });

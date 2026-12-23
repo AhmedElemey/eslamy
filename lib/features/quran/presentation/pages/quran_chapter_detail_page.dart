@@ -73,7 +73,10 @@ class _QuranChapterDetailPageState
         );
   }
 
-  Set<int> get _highlightedAyahs {
+  /// The ayah being recited while a range of this surah plays, otherwise the
+  /// selected range.
+  Set<int> _highlightedAyahs(int? recitedAyah) {
+    if (recitedAyah != null) return {recitedAyah};
     final range = _ayahRange;
     if (_audioMode != _ChapterAudioMode.range || range == null) {
       return const <int>{};
@@ -323,6 +326,20 @@ class _QuranChapterDetailPageState
     final isPlaying =
         isThisChapterActive &&
         (ref.watch(playbackStateProvider).valueOrNull?.playing ?? false);
+    final recitedAyah =
+        isThisChapterActive
+            ? (activeMediaItem?.extras?['ayahNumber'] as int?)
+            : null;
+    // Turn the page along with the recitation.
+    ref.listen(currentMediaItemProvider, (previous, next) {
+      final extras = next.valueOrNull?.extras;
+      final ayah = extras?['ayahNumber'] as int?;
+      if (ayah == null || extras?['chapterNumber'] != widget.chapterNumber) {
+        return;
+      }
+      if (ayah == previous?.valueOrNull?.extras?['ayahNumber']) return;
+      setState(() => _scrollToAyah = (ayah: ayah, nonce: _scrollNonce++));
+    });
     final tajweedEnabled = ref.watch(tajweedColoringEnabledProvider);
     final tajweedAsync =
         tajweedEnabled
@@ -462,7 +479,7 @@ class _QuranChapterDetailPageState
                         ayahs: ayahs,
                         showBasmala: showBasmala,
                         tajweedByVerse: tajweedByVerse,
-                        highlightedAyahs: _highlightedAyahs,
+                        highlightedAyahs: _highlightedAyahs(recitedAyah),
                         scrollToAyah: _scrollToAyah,
                         onPositionChanged:
                             (pageNumber, ayahNumber) => _saveLastReadPosition(

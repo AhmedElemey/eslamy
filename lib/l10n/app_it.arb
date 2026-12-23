@@ -15,6 +15,7 @@
 
   "noNetworkTitle": "Nessuna connessione Internet",
   "noNetworkMessage": "Connettiti a Internet e riprova.",
+  "noNetworkContinueOffline": "Continua offline",
 
   "settingsTitle": "Impostazioni",
   "sectionAppearance": "Aspetto",
@@ -435,7 +436,6 @@
   "hadithBookMalik": "Muwatta Malik",
   "hadithBookNawawi": "I 40 Hadith di an-Nawawi",
   "hadithBookQudsi": "40 Hadith Qudsi",
-  "hadithBookDehlawi": "I 40 Hadith di Shah Waliullah",
 
   "reciterStyleMujawwadMelodic": "Mujawwad (melodico)",
   "reciterStyleMurattalSlow": "Murattal (lento)",
@@ -537,5 +537,23 @@
   "prayerReminderNotificationTitle": "Si avvicina la preghiera di {name}",
   "prayerReminderNotificationBody": "Adhan alle {time}",
   "exactAlarmsDisabledMessage": "Gli avvisi possono arrivare in ritardo e i promemoria sono disattivati, perché l'app non può impostare sveglie esatte.",
-  "allowButton": "Consenti"
+  "allowButton": "Consenti",
+  "changeReciterLabel": "Cambia recitatore",
+  "recentRecitersLabel": "Usati di recente",
+  "allRecitersLabel": "Tutti i recitatori",
+  "rewindTenSecondsTooltip": "Indietro di 10 secondi",
+  "forwardTenSecondsTooltip": "Avanti di 10 secondi",
+  "continueListeningTitle": "Continua ad ascoltare",
+  "continueListeningAyah": "Versetto {ayah}",
+  "sleepTimerTitle": "Timer di spegnimento",
+  "sleepTimerMinutes": "{minutes} minuti",
+  "sleepTimerMinutesShort": "{minutes} min",
+  "sleepTimerEndOfSurah": "Alla fine della sura",
+  "sleepTimerEndOfRange": "Alla fine dei versetti selezionati",
+  "sleepTimerEndShort": "Alla fine",
+  "sleepTimerOff": "Disattiva timer",
+  "playbackSpeedTitle": "Velocità di recitazione",
+  "playbackSpeedNormal": "Normale",
+  "addFavoriteReciterTooltip": "Aggiungi ai recitatori preferiti",
+  "removeFavoriteReciterTooltip": "Rimuovi dai recitatori preferiti"
 }

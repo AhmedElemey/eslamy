@@ -42,6 +42,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get noNetworkMessage => 'Connettiti a Internet e riprova.';
 
   @override
+  String get noNetworkContinueOffline => 'Continua offline';
+
+  @override
   String get settingsTitle => 'Impostazioni';
 
   @override
@@ -1428,9 +1431,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get hadithBookQudsi => '40 Hadith Qudsi';
 
   @override
-  String get hadithBookDehlawi => 'I 40 Hadith di Shah Waliullah';
-
-  @override
   String get reciterStyleMujawwadMelodic => 'Mujawwad (melodico)';
 
   @override
@@ -1773,4 +1773,64 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get allowButton => 'Consenti';
+
+  @override
+  String get changeReciterLabel => 'Cambia recitatore';
+
+  @override
+  String get recentRecitersLabel => 'Usati di recente';
+
+  @override
+  String get allRecitersLabel => 'Tutti i recitatori';
+
+  @override
+  String get rewindTenSecondsTooltip => 'Indietro di 10 secondi';
+
+  @override
+  String get forwardTenSecondsTooltip => 'Avanti di 10 secondi';
+
+  @override
+  String get continueListeningTitle => 'Continua ad ascoltare';
+
+  @override
+  String continueListeningAyah(int ayah) {
+    return 'Versetto $ayah';
+  }
+
+  @override
+  String get sleepTimerTitle => 'Timer di spegnimento';
+
+  @override
+  String sleepTimerMinutes(int minutes) {
+    return '$minutes minuti';
+  }
+
+  @override
+  String sleepTimerMinutesShort(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get sleepTimerEndOfSurah => 'Alla fine della sura';
+
+  @override
+  String get sleepTimerEndOfRange => 'Alla fine dei versetti selezionati';
+
+  @override
+  String get sleepTimerEndShort => 'Alla fine';
+
+  @override
+  String get sleepTimerOff => 'Disattiva timer';
+
+  @override
+  String get playbackSpeedTitle => 'Velocità di recitazione';
+
+  @override
+  String get playbackSpeedNormal => 'Normale';
+
+  @override
+  String get addFavoriteReciterTooltip => 'Aggiungi ai recitatori preferiti';
+
+  @override
+  String get removeFavoriteReciterTooltip => 'Rimuovi dai recitatori preferiti';
 }
