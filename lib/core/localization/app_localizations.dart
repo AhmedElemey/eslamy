@@ -79,8 +79,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -88,9 +87,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -2805,6 +2802,306 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Supplications before and during Quran recitation'**
   String get azkarCategoryQuranRecitationDescription;
+
+  /// No description provided for @namesOfAllahTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Names of Allah'**
+  String get namesOfAllahTitle;
+
+  /// No description provided for @namesOfAllahHadith.
+  ///
+  /// In en, this message translates to:
+  /// **'The Prophet, peace be upon him, said: “Allah has ninety-nine names, one hundred less one; whoever enumerates them will enter Paradise.” (Al-Bukhari and Muslim)'**
+  String get namesOfAllahHadith;
+
+  /// No description provided for @namesOfAllahSourceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The list follows the narration of at-Tirmidhi (3507). Scholars consider the listing itself, not the hadith above, to be weakly attributed to the Prophet.'**
+  String get namesOfAllahSourceNote;
+
+  /// No description provided for @namesOfAllahSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search a name or meaning'**
+  String get namesOfAllahSearchHint;
+
+  /// No description provided for @namesOfAllahNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching names'**
+  String get namesOfAllahNoResults;
+
+  /// No description provided for @zakatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Zakat calculator'**
+  String get zakatTitle;
+
+  /// No description provided for @zakatIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter what you have owned for a full lunar year. Use the same currency everywhere.'**
+  String get zakatIntro;
+
+  /// No description provided for @zakatSectionPrices.
+  ///
+  /// In en, this message translates to:
+  /// **'Today’s prices per gram'**
+  String get zakatSectionPrices;
+
+  /// No description provided for @zakatGoldPrice21.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold, 21 karat'**
+  String get zakatGoldPrice21;
+
+  /// No description provided for @zakatSilverPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Silver'**
+  String get zakatSilverPrice;
+
+  /// No description provided for @zakatSectionMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Money and trade'**
+  String get zakatSectionMoney;
+
+  /// No description provided for @zakatCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash and bank savings'**
+  String get zakatCash;
+
+  /// No description provided for @zakatTradeGoods.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods for sale, at today’s price'**
+  String get zakatTradeGoods;
+
+  /// No description provided for @zakatReceivables.
+  ///
+  /// In en, this message translates to:
+  /// **'Loans you expect back'**
+  String get zakatReceivables;
+
+  /// No description provided for @zakatSectionMetals.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold and silver, in grams'**
+  String get zakatSectionMetals;
+
+  /// No description provided for @zakatGold24.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold, 24 karat'**
+  String get zakatGold24;
+
+  /// No description provided for @zakatGold21.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold, 21 karat'**
+  String get zakatGold21;
+
+  /// No description provided for @zakatGold18.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold, 18 karat'**
+  String get zakatGold18;
+
+  /// No description provided for @zakatSilverGrams.
+  ///
+  /// In en, this message translates to:
+  /// **'Silver'**
+  String get zakatSilverGrams;
+
+  /// No description provided for @zakatJewelleryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Most scholars, and Dar al-Ifta in Egypt, hold that no zakat is due on jewellery a woman owns to wear. The Hanafi school requires it. Leave it out if you follow the first view.'**
+  String get zakatJewelleryNote;
+
+  /// No description provided for @zakatSectionDebts.
+  ///
+  /// In en, this message translates to:
+  /// **'Debts you owe'**
+  String get zakatSectionDebts;
+
+  /// No description provided for @zakatDebts.
+  ///
+  /// In en, this message translates to:
+  /// **'Debts due now'**
+  String get zakatDebts;
+
+  /// No description provided for @zakatSectionNisab.
+  ///
+  /// In en, this message translates to:
+  /// **'Nisab, the minimum amount'**
+  String get zakatSectionNisab;
+
+  /// No description provided for @zakatNisabGold21.
+  ///
+  /// In en, this message translates to:
+  /// **'85 g of 21 karat gold (Dar al-Ifta, Egypt)'**
+  String get zakatNisabGold21;
+
+  /// No description provided for @zakatNisabGold24.
+  ///
+  /// In en, this message translates to:
+  /// **'85 g of pure gold, 24 karat'**
+  String get zakatNisabGold24;
+
+  /// No description provided for @zakatNisabSilver.
+  ///
+  /// In en, this message translates to:
+  /// **'595 g of silver'**
+  String get zakatNisabSilver;
+
+  /// No description provided for @zakatDueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Zakat due'**
+  String get zakatDueLabel;
+
+  /// No description provided for @zakatNetWealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Wealth after debts'**
+  String get zakatNetWealth;
+
+  /// No description provided for @zakatNisabValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Nisab today'**
+  String get zakatNisabValue;
+
+  /// No description provided for @zakatBelowNisab.
+  ///
+  /// In en, this message translates to:
+  /// **'Below the nisab, so no zakat is due.'**
+  String get zakatBelowNisab;
+
+  /// No description provided for @zakatRateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'2.5% of the wealth after debts'**
+  String get zakatRateNote;
+
+  /// No description provided for @zakatNeedGoldPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the gold price to see the result.'**
+  String get zakatNeedGoldPrice;
+
+  /// No description provided for @zakatNeedSilverPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the silver price to see the result.'**
+  String get zakatNeedSilverPrice;
+
+  /// No description provided for @zakatDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'This is an estimate. For crops, livestock, shares or a special case, ask a scholar.'**
+  String get zakatDisclaimer;
+
+  /// No description provided for @zakatClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get zakatClear;
+
+  /// No description provided for @backupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get backupTitle;
+
+  /// No description provided for @backupSettingsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your data to a file or bring it back'**
+  String get backupSettingsDescription;
+
+  /// No description provided for @backupSaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a copy'**
+  String get backupSaveTitle;
+
+  /// No description provided for @backupSaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your favorites, memorization, streak, tasbih, reading position and settings go into one file. Keep it somewhere outside this phone, such as Google Drive.'**
+  String get backupSaveBody;
+
+  /// No description provided for @backupSaveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save backup file'**
+  String get backupSaveAction;
+
+  /// No description provided for @backupRestoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore a copy'**
+  String get backupRestoreTitle;
+
+  /// No description provided for @backupRestoreBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a backup file you saved earlier. Downloaded recitations are not in it and need to be downloaded again.'**
+  String get backupRestoreBody;
+
+  /// No description provided for @backupRestoreAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a file'**
+  String get backupRestoreAction;
+
+  /// No description provided for @backupConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace your current data?'**
+  String get backupConfirmTitle;
+
+  /// No description provided for @backupConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The data in the app now will be replaced with the copy from {date}. This can’t be undone.'**
+  String backupConfirmBody(String date);
+
+  /// No description provided for @backupConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get backupConfirmAction;
+
+  /// No description provided for @backupRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is back'**
+  String get backupRestored;
+
+  /// No description provided for @backupInvalidFile.
+  ///
+  /// In en, this message translates to:
+  /// **'This isn’t a backup file from this app, or it is damaged. Nothing was changed.'**
+  String get backupInvalidFile;
+
+  /// No description provided for @backupTooNew.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup comes from a newer version of the app. Update the app, then try again.'**
+  String get backupTooNew;
+
+  /// No description provided for @backupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Your data was not changed.'**
+  String get backupFailed;
 
   /// No description provided for @reciterStyleMuallim.
   ///

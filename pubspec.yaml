@@ -71,6 +71,7 @@ dependencies:
   workmanager_android: ^0.9.3
   workmanager_platform_interface: ^0.9.4
   home_widget: ^0.9.2+1
+  file_selector: ^1.1.0
 
 dev_dependencies:
   flutter_test:

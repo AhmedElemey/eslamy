@@ -1620,6 +1620,171 @@ class AppLocalizationsIt extends AppLocalizations {
       'Suppliche prima e durante la recitazione del Corano';
 
   @override
+  String get namesOfAllahTitle => 'I nomi di Allah';
+
+  @override
+  String get namesOfAllahHadith =>
+      'Il Profeta, pace su di lui, disse: “Allah ha novantanove nomi, cento meno uno; chi li enumera entrerà in Paradiso.” (Al-Bukhari e Muslim)';
+
+  @override
+  String get namesOfAllahSourceNote =>
+      'L’elenco segue la narrazione di at-Tirmidhi (3507). Gli studiosi considerano debole l’attribuzione dell’elenco, non dell’hadith qui sopra.';
+
+  @override
+  String get namesOfAllahSearchHint => 'Cerca un nome o un significato';
+
+  @override
+  String get namesOfAllahNoResults => 'Nessun nome corrispondente';
+
+  @override
+  String get zakatTitle => 'Calcolatore della zakat';
+
+  @override
+  String get zakatIntro =>
+      'Inserisci ciò che possiedi da un anno lunare intero, usando sempre la stessa valuta.';
+
+  @override
+  String get zakatSectionPrices => 'Prezzi di oggi al grammo';
+
+  @override
+  String get zakatGoldPrice21 => 'Oro, 21 carati';
+
+  @override
+  String get zakatSilverPrice => 'Argento';
+
+  @override
+  String get zakatSectionMoney => 'Denaro e commercio';
+
+  @override
+  String get zakatCash => 'Contanti e risparmi in banca';
+
+  @override
+  String get zakatTradeGoods => 'Merci in vendita, al prezzo di oggi';
+
+  @override
+  String get zakatReceivables => 'Crediti che prevedi di riavere';
+
+  @override
+  String get zakatSectionMetals => 'Oro e argento, in grammi';
+
+  @override
+  String get zakatGold24 => 'Oro, 24 carati';
+
+  @override
+  String get zakatGold21 => 'Oro, 21 carati';
+
+  @override
+  String get zakatGold18 => 'Oro, 18 carati';
+
+  @override
+  String get zakatSilverGrams => 'Argento';
+
+  @override
+  String get zakatJewelleryNote =>
+      'Per la maggioranza degli studiosi, e per Dar al-Ifta in Egitto, non è dovuta zakat sui gioielli che una donna possiede per indossarli. La scuola hanafita la richiede. Non inserirli se segui la prima opinione.';
+
+  @override
+  String get zakatSectionDebts => 'Debiti';
+
+  @override
+  String get zakatDebts => 'Debiti da pagare ora';
+
+  @override
+  String get zakatSectionNisab => 'Nisab, la soglia minima';
+
+  @override
+  String get zakatNisabGold21 => '85 g di oro 21 carati (Dar al-Ifta, Egitto)';
+
+  @override
+  String get zakatNisabGold24 => '85 g di oro puro, 24 carati';
+
+  @override
+  String get zakatNisabSilver => '595 g di argento';
+
+  @override
+  String get zakatDueLabel => 'Zakat dovuta';
+
+  @override
+  String get zakatNetWealth => 'Patrimonio al netto dei debiti';
+
+  @override
+  String get zakatNisabValue => 'Nisab di oggi';
+
+  @override
+  String get zakatBelowNisab => 'Sotto il nisab: nessuna zakat dovuta.';
+
+  @override
+  String get zakatRateNote => '2,5% del patrimonio al netto dei debiti';
+
+  @override
+  String get zakatNeedGoldPrice =>
+      'Inserisci il prezzo dell’oro per vedere il risultato.';
+
+  @override
+  String get zakatNeedSilverPrice =>
+      'Inserisci il prezzo dell’argento per vedere il risultato.';
+
+  @override
+  String get zakatDisclaimer =>
+      'È una stima. Per raccolti, bestiame, azioni o casi particolari, chiedi a uno studioso.';
+
+  @override
+  String get zakatClear => 'Cancella tutto';
+
+  @override
+  String get backupTitle => 'Backup';
+
+  @override
+  String get backupSettingsDescription =>
+      'Salva i tuoi dati in un file o ripristinali';
+
+  @override
+  String get backupSaveTitle => 'Salva una copia';
+
+  @override
+  String get backupSaveBody =>
+      'Preferiti, memorizzazione, costanza, tasbih, punto di lettura e impostazioni in un unico file. Conservalo fuori da questo telefono, ad esempio su Google Drive.';
+
+  @override
+  String get backupSaveAction => 'Salva il file di backup';
+
+  @override
+  String get backupRestoreTitle => 'Ripristina una copia';
+
+  @override
+  String get backupRestoreBody =>
+      'Scegli un file di backup salvato in precedenza. Le recitazioni scaricate non sono incluse e vanno scaricate di nuovo.';
+
+  @override
+  String get backupRestoreAction => 'Scegli un file';
+
+  @override
+  String get backupConfirmTitle => 'Sostituire i dati attuali?';
+
+  @override
+  String backupConfirmBody(String date) {
+    return 'I dati attuali dell’app saranno sostituiti con la copia del $date. L’operazione non può essere annullata.';
+  }
+
+  @override
+  String get backupConfirmAction => 'Sostituisci';
+
+  @override
+  String get backupRestored => 'I tuoi dati sono stati ripristinati';
+
+  @override
+  String get backupInvalidFile =>
+      'Questo non è un file di backup di questa app, oppure è danneggiato. Nulla è stato modificato.';
+
+  @override
+  String get backupTooNew =>
+      'Questo backup proviene da una versione più recente dell’app. Aggiorna l’app e riprova.';
+
+  @override
+  String get backupFailed =>
+      'Qualcosa è andato storto. I tuoi dati non sono stati modificati.';
+
+  @override
   String get reciterStyleMuallim => 'Mu\'allim (didattico)';
 
   @override

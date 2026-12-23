@@ -20,7 +20,17 @@ class AzkarCacheDatabase {
   Future<Database> _initDatabase() async {
     final databasesPath = await getDatabasesPath();
     final path = join(databasesPath, 'azkar_cache.db');
-    return await openDatabase(path, version: 1, onCreate: _createTables);
+    return await openDatabase(
+      path,
+      version: 2,
+      onCreate: _createTables,
+      // The cache only holds bundled or downloaded data, so emptying it is
+      // enough to have it seeded again. v2: full morning and evening adhkar.
+      onUpgrade: (db, _, __) async {
+        await db.delete('azkar_categories');
+        await db.delete('azkar_items');
+      },
+    );
   }
 
   Future<void> _createTables(Database db, int version) async {

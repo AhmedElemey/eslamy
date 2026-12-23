@@ -2,12 +2,22 @@ import 'dart:convert';
 import 'package:flutter/services.dart' show rootBundle;
 import 'models/azkar_models.dart';
 
-/// Loads the bundled Hisnul-Muslim-style seed snapshot (a saved response
-/// from UmmahAPI's /api/duas, see assets/data/azkar.json) for first-run
-/// seeding and offline fallback.
+/// Loads the bundled snapshots: a saved response from UmmahAPI's /api/duas
+/// (assets/data/azkar.json), and the full morning and evening adhkar.
 class AzkarLocalDataSource {
-  Future<AzkarDataset> load() async {
-    final raw = await rootBundle.loadString('assets/data/azkar.json');
-    return AzkarDataset.fromJson(jsonDecode(raw) as Map<String, dynamic>);
-  }
+  /// The dataset for first-run seeding and offline fallback.
+  Future<AzkarDataset> load() async =>
+      withDailyAdhkar(await _read('assets/data/azkar.json'));
+
+  /// [dataset] with its morning and evening sections replaced by the bundled
+  /// ones, which follow chapter 27 of Hisn al-Muslim. UmmahAPI only carries a
+  /// handful of them, some cut short, so a live refresh must not win here.
+  Future<AzkarDataset> withDailyAdhkar(AzkarDataset dataset) async =>
+      dataset.withCategoriesFrom(
+        await _read('assets/data/morning_evening_azkar.json'),
+      );
+
+  Future<AzkarDataset> _read(String asset) async => AzkarDataset.fromJson(
+    jsonDecode(await rootBundle.loadString(asset)) as Map<String, dynamic>,
+  );
 }

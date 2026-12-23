@@ -1608,6 +1608,167 @@ class AppLocalizationsAr extends AppLocalizations {
       'أدعية قبل التلاوة وأثناءها';
 
   @override
+  String get namesOfAllahTitle => 'أسماء الله الحسنى';
+
+  @override
+  String get namesOfAllahHadith =>
+      'قال ﷺ: «إن لله تسعة وتسعين اسمًا، مائة إلا واحدًا، من أحصاها دخل الجنة» متفق عليه';
+
+  @override
+  String get namesOfAllahSourceNote =>
+      'الأسماء مرتبة كما في رواية الترمذي (3507). وقد ضعّف أهل العلم سرد الأسماء في هذه الرواية، أما الحديث أعلاه فصحيح.';
+
+  @override
+  String get namesOfAllahSearchHint => 'ابحث عن اسم أو معنى';
+
+  @override
+  String get namesOfAllahNoResults => 'لا توجد أسماء مطابقة';
+
+  @override
+  String get zakatTitle => 'حاسبة الزكاة';
+
+  @override
+  String get zakatIntro =>
+      'اكتب ما حال عليه الحول (سنة هجرية كاملة) من مالك، وبعملة واحدة في كل الخانات.';
+
+  @override
+  String get zakatSectionPrices => 'أسعار الجرام اليوم';
+
+  @override
+  String get zakatGoldPrice21 => 'الذهب عيار 21';
+
+  @override
+  String get zakatSilverPrice => 'الفضة';
+
+  @override
+  String get zakatSectionMoney => 'النقود والتجارة';
+
+  @override
+  String get zakatCash => 'النقود والمدخرات في البنك';
+
+  @override
+  String get zakatTradeGoods => 'بضاعة للبيع بسعر اليوم';
+
+  @override
+  String get zakatReceivables => 'ديون لك ترجو سدادها';
+
+  @override
+  String get zakatSectionMetals => 'الذهب والفضة بالجرام';
+
+  @override
+  String get zakatGold24 => 'ذهب عيار 24';
+
+  @override
+  String get zakatGold21 => 'ذهب عيار 21';
+
+  @override
+  String get zakatGold18 => 'ذهب عيار 18';
+
+  @override
+  String get zakatSilverGrams => 'فضة';
+
+  @override
+  String get zakatJewelleryNote =>
+      'ذهب المرأة المتخذ للزينة لا زكاة فيه عند جمهور العلماء ودار الإفتاء المصرية، وتجب فيه عند الحنفية. فلا تكتبه إن أخذت بقول الجمهور.';
+
+  @override
+  String get zakatSectionDebts => 'ديون عليك';
+
+  @override
+  String get zakatDebts => 'ديون مستحقة السداد الآن';
+
+  @override
+  String get zakatSectionNisab => 'النصاب';
+
+  @override
+  String get zakatNisabGold21 => '85 جرام ذهب عيار 21 (دار الإفتاء المصرية)';
+
+  @override
+  String get zakatNisabGold24 => '85 جرام ذهب خالص عيار 24';
+
+  @override
+  String get zakatNisabSilver => '595 جرام فضة';
+
+  @override
+  String get zakatDueLabel => 'الزكاة الواجبة';
+
+  @override
+  String get zakatNetWealth => 'المال بعد خصم الديون';
+
+  @override
+  String get zakatNisabValue => 'قيمة النصاب اليوم';
+
+  @override
+  String get zakatBelowNisab => 'أقل من النصاب، فلا زكاة فيه.';
+
+  @override
+  String get zakatRateNote => '2.5% من المال بعد خصم الديون';
+
+  @override
+  String get zakatNeedGoldPrice => 'اكتب سعر جرام الذهب لتظهر النتيجة.';
+
+  @override
+  String get zakatNeedSilverPrice => 'اكتب سعر جرام الفضة لتظهر النتيجة.';
+
+  @override
+  String get zakatDisclaimer =>
+      'هذه نتيجة تقديرية. اسأل أهل العلم في زكاة الزروع والأنعام والأسهم والحالات الخاصة.';
+
+  @override
+  String get zakatClear => 'مسح الكل';
+
+  @override
+  String get backupTitle => 'النسخة الاحتياطية';
+
+  @override
+  String get backupSettingsDescription => 'احفظ بياناتك في ملف أو استرجعها';
+
+  @override
+  String get backupSaveTitle => 'حفظ نسخة';
+
+  @override
+  String get backupSaveBody =>
+      'المفضلة والحفظ والمداومة والتسبيح وموضع القراءة والإعدادات في ملف واحد. احتفظ به خارج الموبايل، مثل Google Drive.';
+
+  @override
+  String get backupSaveAction => 'حفظ ملف النسخة';
+
+  @override
+  String get backupRestoreTitle => 'استرجاع نسخة';
+
+  @override
+  String get backupRestoreBody =>
+      'اختر ملف نسخة حفظته من قبل. التلاوات المحمّلة ليست في الملف، وتحتاج إلى تحميلها من جديد.';
+
+  @override
+  String get backupRestoreAction => 'اختيار ملف';
+
+  @override
+  String get backupConfirmTitle => 'استبدال بياناتك الحالية؟';
+
+  @override
+  String backupConfirmBody(String date) {
+    return 'بياناتك الموجودة في التطبيق الآن ستُستبدل بنسخة $date. لا يمكن التراجع عن ذلك.';
+  }
+
+  @override
+  String get backupConfirmAction => 'استبدال';
+
+  @override
+  String get backupRestored => 'رجعت بياناتك';
+
+  @override
+  String get backupInvalidFile =>
+      'هذا ليس ملف نسخة من التطبيق، أو أنه تالف. لم يتغير شيء.';
+
+  @override
+  String get backupTooNew =>
+      'هذه النسخة من إصدار أحدث من التطبيق. حدّث التطبيق ثم حاول مرة أخرى.';
+
+  @override
+  String get backupFailed => 'حدث خطأ. لم تتغير بياناتك.';
+
+  @override
   String get reciterStyleMuallim => 'المصحف المعلّم';
 
   @override

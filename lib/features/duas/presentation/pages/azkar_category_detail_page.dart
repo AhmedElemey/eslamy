@@ -12,6 +12,7 @@ import '../../../../shared/widgets/glass_card.dart';
 import '../../../../shared/widgets/list_error_view.dart';
 import '../../../quran/presentation/controllers/quran_providers.dart';
 import '../../data/models/azkar_models.dart';
+import '../../l10n/azkar_strings.dart';
 import '../controllers/azkar_providers.dart';
 
 class AzkarCategoryDetailPage extends ConsumerWidget {
@@ -81,6 +82,7 @@ class _AzkarItemCardState extends State<_AzkarItemCard> {
   @override
   Widget build(BuildContext context) {
     final item = widget.item;
+    final title = localizedAzkarTitle(context.l10n, item);
     final target = item.repeat;
     final complete = _done >= target;
 
@@ -89,15 +91,15 @@ class _AzkarItemCardState extends State<_AzkarItemCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (item.title.isNotEmpty)
+          if (title.isNotEmpty)
             Text(
-              item.title,
+              title,
               style: const TextStyle(
                 fontWeight: FontWeight.w700,
                 color: AppColors.primary,
               ),
             ),
-          if (item.title.isNotEmpty) const SizedBox(height: 8),
+          if (title.isNotEmpty) const SizedBox(height: 8),
           Text(
             item.arabic,
             textDirection: TextDirection.rtl,
@@ -112,6 +114,7 @@ class _AzkarItemCardState extends State<_AzkarItemCard> {
             const SizedBox(height: 10),
             Text(
               item.translation,
+              textDirection: TextDirection.ltr,
               style: TextStyle(
                 color: AppColors.mutedText(context),
                 fontSize: 15,
@@ -122,7 +125,7 @@ class _AzkarItemCardState extends State<_AzkarItemCard> {
           if (item.source.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(
-              item.source,
+              localizedAzkarSource(context.l10n, item),
               style: TextStyle(
                 fontSize: 12,
                 color: AppColors.mutedText(context),
@@ -146,7 +149,10 @@ class _AzkarItemCardState extends State<_AzkarItemCard> {
                       backgroundColor:
                           complete ? AppColors.success : AppColors.primary,
                     ),
-                    child: Text('$_done / $target'),
+                    child: Text(
+                      '$_done / $target',
+                      textDirection: TextDirection.ltr,
+                    ),
                   ),
                 )
               else
