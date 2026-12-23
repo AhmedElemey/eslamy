@@ -1,0 +1,36 @@
+name: TEMP released APK check
+on:
+  push:
+    branches: [claude/project-thread-j392jr]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reuse:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        apk: [final]
+    steps:
+      - uses: actions/checkout@v4
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          mkdir old
+          gh release download v1.0.0-39 -p '*.apk' -D old && mv old/*.apk old/app.apk
+          gh release view --json tagName,assets -q '.tagName, .assets[].name'
+          gh release download -p '*.apk' -D apk && mv apk/*.apk apk/app-release.apk
+          sha256sum old/* apk/*
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - run: sudo apt-get install -y -q imagemagick >/dev/null
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -dns-server 8.8.8.8,1.1.1.1
+          script: python3 .github/tmp-release.py all
