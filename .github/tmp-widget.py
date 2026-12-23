@@ -49,7 +49,12 @@ subprocess.run(['adb','root']); time.sleep(5); subprocess.run(['adb','wait-for-d
 sh('settings put global auto_time 0')
 print('LOCALE',sh('getprop persist.sys.locale; getprop persist.sys.timezone; date'))
 subprocess.run(['adb','emu','geo','fix','31.2357','30.0444'])
-print(subprocess.run(['adb','install','-g','apk/app-release.apk'],capture_output=True,text=True))
+for _ in range(12):  # changing the locale restarts the system once after boot
+    r=subprocess.run(['adb','install','-g','apk/app-release.apk'],capture_output=True,text=True); print(r,flush=True)
+    if 'Success' in r.stdout: break
+    time.sleep(10)
+else: sys.exit('install failed')
+time.sleep(10); print('LOCALE',sh('getprop persist.sys.locale'))
 sh(f'appops set {P} SCHEDULE_EXACT_ALARM allow'); sh('logcat -c')
 def timeline():
     x=html.unescape(sh(f'cat /data/data/{P}/shared_prefs/HomeWidgetPreferences.xml')); m=re.search(r'name="widget_timeline">(.*?)</string>',x,re.S)
