@@ -1607,6 +1607,169 @@ class AppLocalizationsEn extends AppLocalizations {
       'Supplications before and during Quran recitation';
 
   @override
+  String get namesOfAllahTitle => 'Names of Allah';
+
+  @override
+  String get namesOfAllahHadith =>
+      'The Prophet, peace be upon him, said: “Allah has ninety-nine names, one hundred less one; whoever enumerates them will enter Paradise.” (Al-Bukhari and Muslim)';
+
+  @override
+  String get namesOfAllahSourceNote =>
+      'The list follows the narration of at-Tirmidhi (3507). Scholars consider the listing itself, not the hadith above, to be weakly attributed to the Prophet.';
+
+  @override
+  String get namesOfAllahSearchHint => 'Search a name or meaning';
+
+  @override
+  String get namesOfAllahNoResults => 'No matching names';
+
+  @override
+  String get zakatTitle => 'Zakat calculator';
+
+  @override
+  String get zakatIntro =>
+      'Enter what you have owned for a full lunar year. Use the same currency everywhere.';
+
+  @override
+  String get zakatSectionPrices => 'Today’s prices per gram';
+
+  @override
+  String get zakatGoldPrice21 => 'Gold, 21 karat';
+
+  @override
+  String get zakatSilverPrice => 'Silver';
+
+  @override
+  String get zakatSectionMoney => 'Money and trade';
+
+  @override
+  String get zakatCash => 'Cash and bank savings';
+
+  @override
+  String get zakatTradeGoods => 'Goods for sale, at today’s price';
+
+  @override
+  String get zakatReceivables => 'Loans you expect back';
+
+  @override
+  String get zakatSectionMetals => 'Gold and silver, in grams';
+
+  @override
+  String get zakatGold24 => 'Gold, 24 karat';
+
+  @override
+  String get zakatGold21 => 'Gold, 21 karat';
+
+  @override
+  String get zakatGold18 => 'Gold, 18 karat';
+
+  @override
+  String get zakatSilverGrams => 'Silver';
+
+  @override
+  String get zakatJewelleryNote =>
+      'Most scholars, and Dar al-Ifta in Egypt, hold that no zakat is due on jewellery a woman owns to wear. The Hanafi school requires it. Leave it out if you follow the first view.';
+
+  @override
+  String get zakatSectionDebts => 'Debts you owe';
+
+  @override
+  String get zakatDebts => 'Debts due now';
+
+  @override
+  String get zakatSectionNisab => 'Nisab, the minimum amount';
+
+  @override
+  String get zakatNisabGold21 => '85 g of 21 karat gold (Dar al-Ifta, Egypt)';
+
+  @override
+  String get zakatNisabGold24 => '85 g of pure gold, 24 karat';
+
+  @override
+  String get zakatNisabSilver => '595 g of silver';
+
+  @override
+  String get zakatDueLabel => 'Zakat due';
+
+  @override
+  String get zakatNetWealth => 'Wealth after debts';
+
+  @override
+  String get zakatNisabValue => 'Nisab today';
+
+  @override
+  String get zakatBelowNisab => 'Below the nisab, so no zakat is due.';
+
+  @override
+  String get zakatRateNote => '2.5% of the wealth after debts';
+
+  @override
+  String get zakatNeedGoldPrice => 'Enter the gold price to see the result.';
+
+  @override
+  String get zakatNeedSilverPrice =>
+      'Enter the silver price to see the result.';
+
+  @override
+  String get zakatDisclaimer =>
+      'This is an estimate. For crops, livestock, shares or a special case, ask a scholar.';
+
+  @override
+  String get zakatClear => 'Clear all';
+
+  @override
+  String get backupTitle => 'Backup';
+
+  @override
+  String get backupSettingsDescription =>
+      'Save your data to a file or bring it back';
+
+  @override
+  String get backupSaveTitle => 'Save a copy';
+
+  @override
+  String get backupSaveBody =>
+      'Your favorites, memorization, streak, tasbih, reading position and settings go into one file. Keep it somewhere outside this phone, such as Google Drive.';
+
+  @override
+  String get backupSaveAction => 'Save backup file';
+
+  @override
+  String get backupRestoreTitle => 'Restore a copy';
+
+  @override
+  String get backupRestoreBody =>
+      'Choose a backup file you saved earlier. Downloaded recitations are not in it and need to be downloaded again.';
+
+  @override
+  String get backupRestoreAction => 'Choose a file';
+
+  @override
+  String get backupConfirmTitle => 'Replace your current data?';
+
+  @override
+  String backupConfirmBody(String date) {
+    return 'The data in the app now will be replaced with the copy from $date. This can’t be undone.';
+  }
+
+  @override
+  String get backupConfirmAction => 'Replace';
+
+  @override
+  String get backupRestored => 'Your data is back';
+
+  @override
+  String get backupInvalidFile =>
+      'This isn’t a backup file from this app, or it is damaged. Nothing was changed.';
+
+  @override
+  String get backupTooNew =>
+      'This backup comes from a newer version of the app. Update the app, then try again.';
+
+  @override
+  String get backupFailed => 'Something went wrong. Your data was not changed.';
+
+  @override
   String get reciterStyleMuallim => 'Mu\'allim (Teaching)';
 
   @override

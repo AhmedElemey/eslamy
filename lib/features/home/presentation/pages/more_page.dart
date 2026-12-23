@@ -11,12 +11,14 @@ import '../../../hajj_umrah/presentation/pages/hajj_umrah_home_page.dart';
 import '../../../hifz/presentation/pages/hifz_page.dart';
 import '../../../hijri_calendar/presentation/pages/hijri_calendar_page.dart';
 import '../../../mosque_locator/presentation/pages/mosque_locator_page.dart';
+import '../../../names_of_allah/presentation/pages/names_of_allah_page.dart';
 import '../../../prayer_times/presentation/pages/qibla_page.dart';
 import '../../../quran/presentation/pages/quran_downloads_page.dart';
 import '../../../quran/presentation/widgets/reciter_selection_widget.dart';
 import '../../../tafseer/presentation/pages/tafseer_index_page.dart';
 import '../../../settings/presentation/pages/settings_page.dart';
 import '../../../tasbih/presentation/pages/tasbih_page.dart';
+import '../../../zakat/presentation/pages/zakat_page.dart';
 import '../../../../shared/widgets/shell_app_bar.dart';
 
 class MorePage extends StatelessWidget {
@@ -36,6 +38,12 @@ class MorePage extends StatelessWidget {
         l10n.duasAzkarTitle,
         const AzkarCategoriesPage(),
       ),
+      _MoreItem(
+        Icons.brightness_7_outlined,
+        l10n.namesOfAllahTitle,
+        const NamesOfAllahPage(),
+      ),
+      _MoreItem(Icons.calculate_outlined, l10n.zakatTitle, const ZakatPage()),
       _MoreItem(
         Icons.mosque_outlined,
         l10n.hajjUmrahGuideTitle,
