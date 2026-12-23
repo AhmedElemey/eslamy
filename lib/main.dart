@@ -82,6 +82,7 @@ Future<void> main() async {
         openNowPlayingPage();
       });
       BubbleOverlayChannel.setOpenNowPlayingHandler(openNowPlayingPage);
+      unawaited(_audioHandler.restoreSpeed());
       _audioHandler.playbackFailures.listen((_) => _showPlaybackFailure());
 
       await Firebase.initializeApp(
@@ -355,6 +356,9 @@ class MyApp extends ConsumerWidget {
         ref.read(quranAudioHandlerProvider).setReciterAndRestartIfPlaying(next);
       }
     });
+
+    // Keeps saving the listening position on every screen, not just home.
+    ref.listen(listeningProgressProvider, (_, _) {});
 
     // App-wide "no network" redirect — pushes/pops '/no-network' as
     // connectivity drops/returns, wherever the user currently is.

@@ -1774,4 +1774,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get forwardTenSecondsTooltip => 'Forward 10 seconds';
+
+  @override
+  String get continueListeningTitle => 'Continue listening';
+
+  @override
+  String continueListeningAyah(int ayah) {
+    return 'Ayah $ayah';
+  }
+
+  @override
+  String get sleepTimerTitle => 'Sleep timer';
+
+  @override
+  String sleepTimerMinutes(int minutes) {
+    return '$minutes minutes';
+  }
+
+  @override
+  String sleepTimerMinutesShort(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get sleepTimerEndOfSurah => 'At the end of the surah';
+
+  @override
+  String get sleepTimerEndOfRange => 'At the end of the selected ayahs';
+
+  @override
+  String get sleepTimerEndShort => 'At the end';
+
+  @override
+  String get sleepTimerOff => 'Turn off timer';
+
+  @override
+  String get playbackSpeedTitle => 'Recitation speed';
+
+  @override
+  String get playbackSpeedNormal => 'Normal';
+
+  @override
+  String get addFavoriteReciterTooltip => 'Add to favorite reciters';
+
+  @override
+  String get removeFavoriteReciterTooltip => 'Remove from favorite reciters';
 }

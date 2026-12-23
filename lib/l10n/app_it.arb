@@ -542,5 +542,18 @@
   "recentRecitersLabel": "Usati di recente",
   "allRecitersLabel": "Tutti i recitatori",
   "rewindTenSecondsTooltip": "Indietro di 10 secondi",
-  "forwardTenSecondsTooltip": "Avanti di 10 secondi"
+  "forwardTenSecondsTooltip": "Avanti di 10 secondi",
+  "continueListeningTitle": "Continua ad ascoltare",
+  "continueListeningAyah": "Versetto {ayah}",
+  "sleepTimerTitle": "Timer di spegnimento",
+  "sleepTimerMinutes": "{minutes} minuti",
+  "sleepTimerMinutesShort": "{minutes} min",
+  "sleepTimerEndOfSurah": "Alla fine della sura",
+  "sleepTimerEndOfRange": "Alla fine dei versetti selezionati",
+  "sleepTimerEndShort": "Alla fine",
+  "sleepTimerOff": "Disattiva timer",
+  "playbackSpeedTitle": "Velocità di recitazione",
+  "playbackSpeedNormal": "Normale",
+  "addFavoriteReciterTooltip": "Aggiungi ai recitatori preferiti",
+  "removeFavoriteReciterTooltip": "Rimuovi dai recitatori preferiti"
 }

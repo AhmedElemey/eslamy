@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:math';
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../service/ayah_of_the_day_service.dart';
 import '../../service/last_read_position_service.dart';
+import '../../service/player_preferences_service.dart';
 import '../../service/quran_api_service.dart';
 import '../../service/quran_audio_handler.dart';
 import '../../service/quran_audio_service.dart';
@@ -11,6 +13,7 @@ import '../../service/tajweed_preferences_service.dart';
 import '../../service/translation_preferences_service.dart';
 import '../../models/ayah_of_the_day.dart';
 import '../../models/last_read_position.dart';
+import '../../models/listening_progress.dart';
 import '../../models/quran_models.dart';
 import '../../../settings/presentation/controllers/language_providers.dart';
 
@@ -318,6 +321,68 @@ class RecentRecitersNotifier extends StateNotifier<List<String>> {
     };
     state = keys.take(_maxRecent).toList();
     await ReciterPreferencesService.saveRecentReciters(state);
+  }
+}
+
+/// Keys of the reciters starred in the picker, which lists them first.
+final favoriteRecitersProvider =
+    StateNotifierProvider<FavoriteRecitersNotifier, List<String>>(
+      (ref) => FavoriteRecitersNotifier(),
+    );
+
+class FavoriteRecitersNotifier extends StateNotifier<List<String>> {
+  FavoriteRecitersNotifier() : super(const []) {
+    _restored = _restore();
+  }
+
+  late final Future<void> _restored;
+
+  Future<void> _restore() async {
+    final saved = await PlayerPreferencesService.loadFavoriteReciters();
+    if (mounted) state = saved;
+  }
+
+  Future<void> toggle(String key) async {
+    await _restored;
+    state =
+        state.contains(key)
+            ? state.where((k) => k != key).toList()
+            : [...state, key];
+    await PlayerPreferencesService.saveFavoriteReciters(state);
+  }
+}
+
+/// Where listening last stopped, for the home screen's "continue listening"
+/// card. Must be alive while audio plays (see main.dart), as it also saves it.
+final listeningProgressProvider =
+    StateNotifierProvider<ListeningProgressNotifier, ListeningProgress?>(
+      (ref) => ListeningProgressNotifier(
+        ref.watch(quranAudioHandlerProvider).progressUpdates,
+      ),
+    );
+
+class ListeningProgressNotifier extends StateNotifier<ListeningProgress?> {
+  ListeningProgressNotifier(Stream<ListeningProgress?> updates) : super(null) {
+    _subscription = updates.listen((progress) {
+      _updated = true;
+      state = progress;
+      PlayerPreferencesService.saveProgress(progress);
+    });
+    _restore();
+  }
+
+  late final StreamSubscription<ListeningProgress?> _subscription;
+  bool _updated = false;
+
+  Future<void> _restore() async {
+    final saved = await PlayerPreferencesService.loadProgress();
+    if (mounted && !_updated) state = saved;
+  }
+
+  @override
+  void dispose() {
+    _subscription.cancel();
+    super.dispose();
   }
 }
 

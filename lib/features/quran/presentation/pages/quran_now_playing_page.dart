@@ -13,6 +13,7 @@ import '../../models/quran_models.dart';
 import '../../service/quran_audio_handler.dart';
 import '../controllers/quran_providers.dart';
 import '../widgets/playback_controls.dart';
+import '../widgets/playback_options.dart';
 import '../widgets/reciter_avatar.dart';
 import '../widgets/reciter_selection_widget.dart';
 
@@ -281,16 +282,31 @@ class _QuranNowPlayingPageState extends ConsumerState<QuranNowPlayingPage> {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    TextButton.icon(
-                      onPressed: () async {
-                        await handler.stop();
-                        if (context.mounted) Navigator.of(context).maybePop();
-                      },
-                      style: TextButton.styleFrom(
-                        foregroundColor: _onPlayerMuted,
-                      ),
-                      icon: const Icon(Icons.stop_rounded, size: 20),
-                      label: Text(l10n.nowPlayingStopTooltip),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        PlaybackSpeedButton(
+                          handler: handler,
+                          color: _onPlayerMuted,
+                        ),
+                        SleepTimerButton(
+                          handler: handler,
+                          color: _onPlayerMuted,
+                        ),
+                        TextButton.icon(
+                          onPressed: () async {
+                            await handler.stop();
+                            if (context.mounted) {
+                              Navigator.of(context).maybePop();
+                            }
+                          },
+                          style: TextButton.styleFrom(
+                            foregroundColor: _onPlayerMuted,
+                          ),
+                          icon: const Icon(Icons.stop_rounded, size: 20),
+                          label: Text(l10n.nowPlayingStopTooltip),
+                        ),
+                      ],
                     ),
                   ],
                 ),

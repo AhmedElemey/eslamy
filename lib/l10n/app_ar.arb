@@ -545,5 +545,18 @@
   "recentRecitersLabel": "المستخدمون مؤخرًا",
   "allRecitersLabel": "كل القراء",
   "rewindTenSecondsTooltip": "رجوع ١٠ ثوانٍ",
-  "forwardTenSecondsTooltip": "تقديم ١٠ ثوانٍ"
+  "forwardTenSecondsTooltip": "تقديم ١٠ ثوانٍ",
+  "continueListeningTitle": "كمّل الاستماع",
+  "continueListeningAyah": "الآية {ayah}",
+  "sleepTimerTitle": "مؤقت النوم",
+  "sleepTimerMinutes": "بعد {minutes} دقيقة",
+  "sleepTimerMinutesShort": "{minutes} د",
+  "sleepTimerEndOfSurah": "مع نهاية السورة",
+  "sleepTimerEndOfRange": "مع نهاية الآيات المحددة",
+  "sleepTimerEndShort": "مع النهاية",
+  "sleepTimerOff": "إلغاء المؤقت",
+  "playbackSpeedTitle": "سرعة التلاوة",
+  "playbackSpeedNormal": "عادية",
+  "addFavoriteReciterTooltip": "إضافة إلى القراء المفضلين",
+  "removeFavoriteReciterTooltip": "إزالة من القراء المفضلين"
 }

@@ -113,6 +113,20 @@ class _ReciterSelectionDialogState
     relativePath: reciter['key']!,
   );
 
+  /// The current reciter, then favorites, then everyone else.
+  List<Map<String, String>> _ordered(
+    List<Map<String, String>> all,
+    String? selectedKey,
+    List<String> favorites,
+  ) {
+    int rank(Map<String, String> r) {
+      if (r['key'] == selectedKey) return 0;
+      return favorites.contains(r['key']) ? 1 : 2;
+    }
+
+    return [for (var i = 0; i < 3; i++) ...all.where((r) => rank(r) == i)];
+  }
+
   void _select(Reciter reciter) {
     final previous = ref.read(selectedReciterProvider);
     if (previous?.id != reciter.id) {
@@ -126,18 +140,11 @@ class _ReciterSelectionDialogState
   Widget build(BuildContext context) {
     final selectedReciter = ref.watch(selectedReciterProvider);
     final allReciters = QuranAudioService.getAllReciters();
+    final favorites = ref.watch(favoriteRecitersProvider);
     final query = foldForSearch(_query);
     final filteredReciters =
         query.isEmpty
-            // The current reciter first, so it isn't buried in a long list.
-            ? [
-              ...allReciters.where(
-                (r) => r['key'] == selectedReciter?.relativePath,
-              ),
-              ...allReciters.where(
-                (r) => r['key'] != selectedReciter?.relativePath,
-              ),
-            ]
+            ? _ordered(allReciters, selectedReciter?.relativePath, favorites)
             : allReciters
                 .where(
                   (reciter) =>
@@ -257,6 +264,11 @@ class _ReciterSelectionDialogState
                         return _ReciterTile(
                           reciter: reciter,
                           selected: isSelected,
+                          favorite: favorites.contains(reciter['key']),
+                          onToggleFavorite:
+                              () => ref
+                                  .read(favoriteRecitersProvider.notifier)
+                                  .toggle(reciter['key']!),
                           onTap: () => _select(reciterModel),
                         );
                       },
@@ -272,11 +284,15 @@ class _ReciterTile extends StatelessWidget {
   const _ReciterTile({
     required this.reciter,
     required this.selected,
+    required this.favorite,
+    required this.onToggleFavorite,
     required this.onTap,
   });
 
   final Map<String, String> reciter;
   final bool selected;
+  final bool favorite;
+  final VoidCallback onToggleFavorite;
   final VoidCallback onTap;
 
   @override
@@ -342,6 +358,20 @@ class _ReciterTile extends StatelessWidget {
                 ),
                 if (selected)
                   Icon(Icons.check_circle_rounded, color: accent, size: 24),
+                IconButton(
+                  onPressed: onToggleFavorite,
+                  tooltip:
+                      favorite
+                          ? context.l10n.removeFavoriteReciterTooltip
+                          : context.l10n.addFavoriteReciterTooltip,
+                  icon: Icon(
+                    favorite ? Icons.star_rounded : Icons.star_border_rounded,
+                  ),
+                  color:
+                      favorite
+                          ? AppColors.goldAccent(context)
+                          : AppColors.mutedText(context),
+                ),
               ],
             ),
           ),

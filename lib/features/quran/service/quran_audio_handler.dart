@@ -5,7 +5,9 @@ import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../data/surah_names.dart';
+import '../models/listening_progress.dart';
 import '../models/quran_models.dart';
+import 'player_preferences_service.dart';
 import 'quran_audio_service.dart';
 import 'reciter_avatar_art.dart';
 
@@ -19,6 +21,17 @@ const int kLastSurahNumber = 114;
 // permanently block every future play/skip request, not just the current
 // one. Capping it here guarantees the lock is always eventually released.
 const Duration _kAudioLoadTimeout = Duration(seconds: 15);
+
+const List<double> kPlaybackSpeeds = [0.75, 1, 1.25, 1.5];
+
+/// When playback should pause by itself.
+class SleepTimer {
+  const SleepTimer.at(DateTime this.endsAt);
+  const SleepTimer.endOfTrack() : endsAt = null;
+
+  /// Null means at the end of the current surah or ayah range.
+  final DateTime? endsAt;
+}
 
 enum _PlayIntent { none, surah, range }
 
@@ -159,6 +172,12 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
         debugPrint('Quran position stream error: $error');
       },
     );
+    _player.positionStream.listen(
+      (_) => _reportProgressPeriodically(),
+      onError: (Object error, StackTrace _) {
+        debugPrint('Quran position stream error: $error');
+      },
+    );
     _player.positionDiscontinuityStream.listen(
       _onPositionDiscontinuity,
       onError: (Object error, StackTrace _) {
@@ -181,7 +200,14 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
           unawaited(_handleRangeFinished());
           return;
         }
+        final sleepNow = sleepTimer.value != null && _sleepsAtEnd;
+        if (sleepNow) cancelSleepTimer();
         if (_intent == _PlayIntent.surah && _currentSurah < kLastSurahNumber) {
+          if (sleepNow) {
+            _reportStartOf(_currentSurah + 1);
+            unawaited(_pauseAndRewind());
+            return;
+          }
           // Whole-surah playback finished — automatically continue with the
           // next surah rather than stopping.
           unawaited(_skipSafely(() => playSurah(_currentSurah + 1)));
@@ -189,6 +215,7 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
         }
         // The last surah (114) finished: reset to the start and pause
         // rather than wrapping around.
+        _progressController.add(null);
         unawaited(_pauseAndRewind());
       },
       onError: (Object error, StackTrace _) {
@@ -284,6 +311,20 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
   /// BubbleOverlayService.kt, which reaches this through the app's existing
   /// MediaSession via `MediaControllerCompat.sendCustomAction('openNowPlaying')`.
   Stream<void> get openNowPlayingRequests => _openNowPlayingController.stream;
+
+  final StreamController<ListeningProgress?> _progressController =
+      StreamController<ListeningProgress?>.broadcast();
+
+  /// Where listening has got to: every few seconds while playing, and on pause
+  /// and stop. Null once there is nothing left to continue.
+  Stream<ListeningProgress?> get progressUpdates => _progressController.stream;
+
+  static const Duration _progressInterval = Duration(seconds: 10);
+  DateTime _lastProgressReport = DateTime.fromMillisecondsSinceEpoch(0);
+
+  /// The running sleep timer, or null.
+  final ValueNotifier<SleepTimer?> sleepTimer = ValueNotifier(null);
+  Timer? _sleepCountdown;
 
   final StreamController<void> _playbackFailureController =
       StreamController<void>.broadcast();
@@ -977,6 +1018,8 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
         return;
       }
       _completedPlays = 0;
+      if (_sleepsAtEnd) cancelSleepTimer();
+      if (_rangeAyahs!.length > 1) _progressController.add(null);
       await _player.pause();
       if (token != _playToken || _intent != _PlayIntent.range) return;
       await _player.seek(Duration.zero, index: 0);
@@ -1037,6 +1080,127 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
     );
   }
 
+  void _reportProgressPeriodically() {
+    if (!_player.playing) return;
+    if (DateTime.now().difference(_lastProgressReport) < _progressInterval) {
+      return;
+    }
+    _reportProgress();
+  }
+
+  void _reportProgress() {
+    final reciter = _currentReciter;
+    if (reciter == null || !_sourceReady) return;
+    final ayahs = _rangeAyahs;
+    if (_intent == _PlayIntent.range && ayahs != null) {
+      // A single ayah on repeat is practice, not something to come back to.
+      if (ayahs.length < 2) return;
+      _lastProgressReport = DateTime.now();
+      _progressController.add(
+        ListeningProgress(
+          chapterNumber: _currentSurah,
+          reciter: reciter,
+          rangeStart: ayahs.first,
+          rangeEnd: ayahs.last,
+          rangeAyah: ayahs[_rangeIndex],
+        ),
+      );
+      return;
+    }
+    if (_intent != _PlayIntent.surah) return;
+    final fraction = _resumeFraction;
+    if (fraction <= 0) return;
+    _lastProgressReport = DateTime.now();
+    _progressController.add(
+      ListeningProgress(
+        chapterNumber: _currentSurah,
+        reciter: reciter,
+        fraction: fraction,
+        position: _player.position,
+      ),
+    );
+  }
+
+  void _reportStartOf(int surah) {
+    final reciter = _currentReciter;
+    if (reciter == null) return;
+    _progressController.add(
+      ListeningProgress(chapterNumber: surah, reciter: reciter),
+    );
+  }
+
+  /// Plays on from [progress]. Failures are reported on [playbackFailures].
+  Future<void> resumeListening(ListeningProgress progress) => _skipSafely(() {
+    if (progress.isRange) {
+      return playAyahRange(
+        progress.chapterNumber,
+        fromAyah: progress.rangeStart!,
+        toAyah: progress.rangeEnd!,
+        initialIndex: progress.rangeAyah! - progress.rangeStart!,
+        reciter: progress.reciter,
+      );
+    }
+    return playSurah(
+      progress.chapterNumber,
+      reciter: progress.reciter,
+      startFraction: progress.fraction,
+    );
+  });
+
+  bool get _sleepsAtEnd => sleepTimer.value?.endsAt == null;
+
+  /// Pauses playback after [delay].
+  void startSleepTimer(Duration delay) {
+    _sleepCountdown?.cancel();
+    final endsAt = DateTime.now().add(delay);
+    sleepTimer.value = SleepTimer.at(endsAt);
+    _sleepCountdown = Timer(delay, () {
+      sleepTimer.value = null;
+      // The phone can suspend a paused app and run this much later; it must
+      // not cut off something played after the timer was forgotten.
+      final late = DateTime.now().difference(endsAt);
+      if (late < const Duration(minutes: 1)) unawaited(pause());
+    });
+  }
+
+  /// Pauses when the current surah, or the current pass of the range, ends.
+  void sleepAtEndOfTrack() {
+    _sleepCountdown?.cancel();
+    sleepTimer.value = const SleepTimer.endOfTrack();
+    if (isRangeMode) setRepeatTarget(_completedPlays + 1);
+  }
+
+  void cancelSleepTimer() {
+    _sleepCountdown?.cancel();
+    _sleepCountdown = null;
+    sleepTimer.value = null;
+  }
+
+  /// Applies the speed chosen in an earlier session.
+  Future<void> restoreSpeed() async {
+    try {
+      await _applySpeed(await PlayerPreferencesService.loadSpeed());
+    } catch (e) {
+      debugPrint('Quran speed restore failed: $e');
+    }
+  }
+
+  @override
+  Future<void> setSpeed(double speed) async {
+    try {
+      await _applySpeed(speed);
+      await PlayerPreferencesService.saveSpeed(speed);
+    } catch (e) {
+      debugPrint('Quran speed change failed: $e');
+    }
+  }
+
+  Future<void> _applySpeed(double speed) async {
+    await _player.setSpeed(speed);
+    // The notification's own progress bar advances at the published speed.
+    _broadcastState(_player.playbackEvent);
+  }
+
   /// Loads and plays the current surah/range again with [_currentReciter].
   Future<void> _reloadCurrent() {
     final ayahs = _rangeAyahs;
@@ -1090,6 +1254,7 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
   @override
   Future<void> pause() async {
     _playWhenReady = false;
+    _reportProgress();
     try {
       await _player.pause();
     } catch (e) {
@@ -1108,6 +1273,8 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
 
   @override
   Future<void> stop() async {
+    _reportProgress();
+    cancelSleepTimer();
     _playToken++;
     _rangeSeekSerial++;
     _intent = _PlayIntent.none;
