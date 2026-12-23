@@ -1,73 +1,78 @@
 import subprocess, time, re, sys, base64
 import xml.etree.ElementTree as ET
 P='com.eslamy.eslamy'; which=sys.argv[1]
-def sh(c):
-    return subprocess.run(['adb','shell',c],capture_output=True,text=True).stdout
+def sh(c): return subprocess.run(['adb','shell',c],capture_output=True,text=True).stdout
 def shot(n):
     d=subprocess.run(['adb','exec-out','screencap','-p'],capture_output=True).stdout
     open('s.png','wb').write(d)
-    j=subprocess.run('convert s.png -resize 480x -quality 60 jpg:-',shell=True,capture_output=True).stdout
+    j=subprocess.run('convert s.png -resize 640x -quality 70 jpg:-',shell=True,capture_output=True).stdout
     print(f'SHOT-{which}-{n} '+base64.b64encode(j).decode(),flush=True)
 def nodes():
     for _ in range(4):
         sh('uiautomator dump /sdcard/u.xml'); x=sh('cat /sdcard/u.xml')
         try: root=ET.fromstring(x)
-        except Exception: time.sleep(2); continue
-        out=[]
-        for n in root.iter('node'):
-            t=(n.get('content-desc') or '')+'|'+(n.get('text') or '')
-            b=list(map(int,re.findall(r'\d+',n.get('bounds'))))
-            out.append((t,b))
-        return out
+        except Exception: time.sleep(1); continue
+        return [((n.get('content-desc') or '')+'|'+(n.get('text') or ''),list(map(int,re.findall(r'\d+',n.get('bounds')))),n.get('class') or '') for n in root.iter('node')]
     return []
-def tap(label,exact=False,tries=5):
+def tapb(b): sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); time.sleep(3)
+def tap(label,tries=3,last=False):
+    ns=[]
     for _ in range(tries):
-        ns=nodes()
-        for t,b in ns:
-            parts=[q.strip() for q in re.split(r'[|\n]',t)]
-            if (label in parts) if exact else (label in t):
-                sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); print('tapped',label,b,flush=True); time.sleep(3); return True
+        ns=nodes(); m=[b for t,b,c in ns if label in t]
+        if m: tapb(m[-1] if last else m[0]); print('tapped',label,flush=True); return True
         time.sleep(3)
-    print('NOT FOUND',label,[t.replace('\n','/') for t,_ in ns if len(t)>1][:60],flush=True); return False
-def media(tag):
+    print('NOT FOUND',label,[t.replace('\n','/') for t,_,_ in ns if len(t)>1][:40],flush=True); return False
+def seek(frac):
+    m=[b for _,b,c in nodes() if 'SeekBar' in c]
+    if not m: print('NO SLIDER'); return
+    b=m[-1]; pad=24 
+    x=int(b[0]+pad+(b[2]-b[0]-2*pad)*frac); sh(f'input tap {x} {(b[1]+b[3])//2}'); time.sleep(3)
+def state():
     d=sh('dumpsys media_session'); i=d.find('package='+P)
-    print(f'--- {tag}: session',[l.strip()[:220] for l in d[i:i+3000].split('\n') if re.search(r'state=Playback|metadata|active=',l)][:4] if i>=0 else 'NONE')
+    seg=d[i:i+3500]; st=re.search(r'state=(\w+\(\d\)|\d), position=(-?\d+).*?speed=([\d.]+)',seg); md=re.search(r'metadata:.*',seg)
+    return (st.groups() if st else None, md[0][:160] if md else None)
+def media(tag):
     n=sh('dumpsys notification --noredact')
-    rec=[l.strip()[:200] for l in n.split('\n') if 'NotificationRecord' in l and P in l]
-    print('notifications:',rec); print('MEDIA NOTIFICATION:', 'YES' if any('com.eslamy.eslamy.audio' in l for l in n.split('\n') if 'NotificationRecord' in l or 'channel=' in l) else 'no',flush=True)
-    s=sh('dumpsys activity services '+P); print('AudioService foreground:',re.findall(r'isForeground=\S+',s[s.find('AudioService'):])[:1],flush=True)
+    yes=any('com.eslamy.eslamy.audio' in l and 'NotificationRecord' in l or 'channel=com.eslamy.eslamy.audio' in l for l in n.split('\n'))
+    s=sh('dumpsys activity services '+P); s=s[s.find('audioservice.AudioService'):]
+    print(f'--- {tag}:',state(),'| NOTIF','YES' if yes else 'no','|',re.findall(r'isForeground=\w+',s)[:1],flush=True)
+def launch(w): sh(f'monkey -p {P} -c android.intent.category.LAUNCHER 1'); time.sleep(w)
+def key(k): sh('cmd media_session dispatch '+k); time.sleep(3)
 subprocess.run(['adb','install','-g','apk/app-release.apk'])
-sh(f'appops set {P} SCHEDULE_EXACT_ALARM allow')
-sh('settings put global heads_up_notifications_enabled 0'); sh('locksettings set-disabled false')
-sh('logcat -c'); sh(f'monkey -p {P} -c android.intent.category.LAUNCHER 1'); time.sleep(40)
-shot('home')
-print('NET',sh('ping -c1 -W3 8.8.8.8 | tail -2; ping -c1 -W3 api.alquran.cloud | tail -2; getprop net.dns1'))
-print('HOME',[t.replace('\n','/') for t,_ in nodes() if len(t)>1][:50])
-tap('القرآن') ; shot('quran')
-tap('البقرة',tries=1) or [tap('إعادة المحاولة',tries=1),time.sleep(10),tap('البقرة')]; time.sleep(8); shot('surah')
-tap('تشغيل'); time.sleep(8); tap('ليس الآن',tries=2); time.sleep(12); shot('playing'); media('playing')
-sh('input keyevent HOME'); time.sleep(4); media('after home'); 
+sh(f'appops set {P} SCHEDULE_EXACT_ALARM allow'); sh('logcat -c'); launch(40)
+def openq(name):
+    tap('القرآن'); tap(name,tries=1) or (tap('إعادة المحاولة',tries=1),time.sleep(10),tap(name)); time.sleep(8)
+openq('Al-Baqara'); shot('surah')
+tap('تشغيل صوت السورة'); time.sleep(6); tap('ليس الآن',tries=2); time.sleep(12); shot('playing'); media('playing')
+sh('input keyevent HOME'); time.sleep(4); media('after home')
 sh('cmd statusbar expand-notifications'); time.sleep(4); shot('shade'); sh('cmd statusbar collapse')
 sh('input keyevent SLEEP'); time.sleep(3); sh('input keyevent WAKEUP'); time.sleep(3); shot('lock'); media('locked')
 sh('wm dismiss-keyguard'); time.sleep(2)
-if which=='fixed':
-    sh('cmd media_session dispatch pause'); time.sleep(3); media('paused by media button')
-    sh('cmd media_session dispatch play'); time.sleep(4); media('resumed by media button')
-    sh(f'monkey -p {P} -c android.intent.category.LAUNCHER 1'); time.sleep(4)
-    shot('mini'); tap('سورة البقرة',exact=True,tries=1) or tap('البقرة',tries=1); time.sleep(2); shot('nowplaying')
-    # seek forward, then switch reciter: must continue near the same place
-    w,h=map(int,re.findall(r'(\d+)x(\d+)',sh('wm size'))[-1])
-    s=[b for t,b in nodes() if '%' in t]; print('slider',s)
-    if s: b=s[0]; sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}')
-    time.sleep(12); media('seeked to middle'); shot('seeked')
-    tap('تغيير القارئ'); shot('picker'); tap('مشاري راشد العفاسي'); time.sleep(20); media('new reciter while playing'); shot('newreciter')
-    sh('cmd media_session dispatch pause'); time.sleep(2)
-    tap('تغيير القارئ'); shot('picker2'); tap('سعد الغامدي'); time.sleep(6); media('new reciter while paused')
-    sh('cmd media_session dispatch play'); time.sleep(20); media('played after paused change'); shot('final')
-if which=='fixed':
-    tap('سرعة التلاوة',tries=2); shot('speed'); tap('1.25×',tries=2); time.sleep(3); media('speed 1.25')
-    tap('مؤقت النوم',tries=2); shot('sleep'); tap('بعد 15',tries=2); time.sleep(2); shot('options-on')
-    sh('input keyevent BACK'); time.sleep(2); shot('back'); sh('cmd media_session dispatch pause'); time.sleep(3)
-    sh(f'am force-stop {P}'); sh(f'monkey -p {P} -c android.intent.category.LAUNCHER 1'); time.sleep(15); shot('relaunch')
-    tap('كمّل الاستماع',tries=3); time.sleep(20); media('resumed after restart'); shot('resumed')
-print(sh('logcat -d | grep -iE "flutter |E AndroidRuntime|IllegalArg|icon resource" | tail -40'))
+def dumplog(): print(sh('logcat -d | grep -iE "flutter |E AndroidRuntime|IllegalArg|icon resource" | cut -c1-300 | tail -30'))
+if which=='released': dumplog(); sys.exit()
+key('pause'); media('pause from system'); key('play'); media('play from system')
+key('next'); time.sleep(12); media('next from system (surah 3)'); key('previous'); time.sleep(12); media('previous (surah 2)')
+launch(4); shot('mini'); tap('البقرة',last=True); shot('nowplaying')
+seek(.5); time.sleep(12); media('seeked to middle'); shot('seeked')
+tap('تغيير القارئ'); shot('picker'); tap('مشاري راشد العفاسي'); time.sleep(20); media('reciter changed while playing (expect ~middle)'); shot('newreciter')
+key('pause'); tap('تغيير القارئ'); shot('picker2'); tap('إضافة إلى القراء المفضلين'); shot('favorite'); tap('سعد الغامدي'); time.sleep(6); media('reciter changed while paused (expect paused)')
+key('play'); time.sleep(20); media('play after paused change (expect ~middle, Ghamdi)')
+tap('سرعة التلاوة'); shot('speed'); tap('1.25×'); time.sleep(3); media('speed 1.25')
+tap('مؤقت النوم'); shot('sleep'); tap('بعد 15'); shot('timer-on')
+tap('د|',tries=1) or tap(' د',tries=1); tap('إلغاء المؤقت'); shot('timer-off')
+key('pause'); media('before kill'); sh(f'am force-stop {P}'); launch(18); shot('relaunch')
+tap('كمّل الاستماع'); time.sleep(20); media('continued after kill (expect ~middle, Ghamdi, 1.25)'); shot('resumed')
+# end-of-surah sleep, with a short surah
+openq('Al-Faatiha'); tap('تشغيل صوت السورة'); time.sleep(12); tap('الفاتحة',last=True); time.sleep(2)
+tap('مؤقت النوم'); tap('مع نهاية السورة'); shot('sleep-end'); seek(.9); media('fatiha near end')
+time.sleep(60); media('after end (expect paused, still surah 1)'); shot('after-end')
+# ayah range follow
+sh('input keyevent BACK'); time.sleep(3); shot('back-on-surah')
+tap('تشغيل السورة كاملة أو نطاق'); shot('mode-sheet'); tap('نطاق آيات',last=True); shot('range-dialog'); tap('حسنًا',last=True)
+tap('تشغيل صوت السورة'); time.sleep(8)
+for i in range(4): media(f'range {i}'); shot(f'range{i}'); time.sleep(9)
+# real 15 minute timer with the screen off
+openq('Al-Baqara') if False else None
+sh('input keyevent BACK'); time.sleep(2); openq('Aal-i-Imraan'); tap('تشغيل صوت السورة'); time.sleep(12); tap('آل عمران',last=True); tap('مؤقت النوم'); tap('بعد 15'); sh('input keyevent SLEEP')
+time.sleep(14*60-20); media('14 min (expect playing)'); time.sleep(100); media('15.5 min (expect paused)')
+dumplog()
