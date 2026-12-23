@@ -84,27 +84,7 @@ class HijriCalendarPage extends ConsumerWidget {
                         ),
                       ],
                     ),
-                    if (state.isLoading)
-                      const Padding(
-                        padding: EdgeInsets.all(24),
-                        child: CircularProgressIndicator(),
-                      )
-                    else if (state.error != null)
-                      Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          children: [
-                            Text(state.error!, textAlign: TextAlign.center),
-                            const SizedBox(height: 12),
-                            FilledButton(
-                              onPressed: () => notifier.goToMonth(0),
-                              child: Text(l10n.retry),
-                            ),
-                          ],
-                        ),
-                      )
-                    else
-                      _MonthGrid(days: state.monthDays),
+                    _MonthGrid(days: state.monthDays),
                   ],
                 ),
               ),
@@ -116,23 +96,12 @@ class HijriCalendarPage extends ConsumerWidget {
                 ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 10),
-              if (state.upcoming.isEmpty && state.upcomingLoading)
-                Text(
-                  l10n.loadingUpcomingOccasions,
-                  style: const TextStyle(color: AppColors.muted),
-                )
-              else if (state.upcoming.isEmpty)
-                Text(
-                  l10n.noUpcomingOccasions,
-                  style: const TextStyle(color: AppColors.muted),
-                )
-              else
-                ...state.upcoming.map(
-                  (u) => Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: _UpcomingTile(item: u),
-                  ),
+              ...state.upcoming.map(
+                (u) => Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: _UpcomingTile(item: u),
                 ),
+              ),
             ],
           ),
         ),

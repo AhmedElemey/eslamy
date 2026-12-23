@@ -1690,6 +1690,131 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get prayerTrackerTitle => 'Prayer tracker';
+
+  @override
+  String get prayerTrackerToday => 'Today\'s prayers';
+
+  @override
+  String get prayerTrackerYesterday => 'Yesterday\'s prayers';
+
+  @override
+  String get prayerTrackerPickDay => 'Choose a day';
+
+  @override
+  String prayerTrackerStreak(int days) {
+    return 'Complete days in a row: $days';
+  }
+
+  @override
+  String get prayerStatusUnmarked => 'Record';
+
+  @override
+  String get prayerStatusPrayed => 'Prayed';
+
+  @override
+  String get prayerStatusJamaah => 'In congregation';
+
+  @override
+  String get prayerStatusMissed => 'Missed';
+
+  @override
+  String get prayerStatusMadeUp => 'Made up';
+
+  @override
+  String get prayerStatusExcused => 'Excused';
+
+  @override
+  String get prayerStatusClear => 'Clear';
+
+  @override
+  String get qadaTitle => 'Prayers to make up';
+
+  @override
+  String get qadaDescription =>
+      'Each prayer you mark as missed is added here. You can also add older ones.';
+
+  @override
+  String get qadaNone => 'No recorded prayers to make up';
+
+  @override
+  String get qadaMadeUpOne => 'Made one up';
+
+  @override
+  String get qadaAddDays => 'Add missed days';
+
+  @override
+  String get qadaAddDaysHint =>
+      'Number of days. All five prayers are added for each day.';
+
+  @override
+  String get qadaAddOne => 'Add a missed prayer';
+
+  @override
+  String get ramadanTitle => 'Ramadan timetable';
+
+  @override
+  String ramadanYearTitle(int year) {
+    return 'Ramadan $year';
+  }
+
+  @override
+  String ramadanDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days to go',
+      one: 'Starts tomorrow',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ramadanDayNumber(int day) {
+    return 'Day $day of Ramadan';
+  }
+
+  @override
+  String get ramadanUntilImsak => 'Until imsak';
+
+  @override
+  String get ramadanUntilIftar => 'Until iftar';
+
+  @override
+  String ramadanMomentAt(String name, String time) {
+    return '$name at $time';
+  }
+
+  @override
+  String get ramadanIftar => 'Iftar';
+
+  @override
+  String get ramadanImsak => 'Imsak';
+
+  @override
+  String get ramadanFinished => 'May Allah accept your fast. Eid Mubarak';
+
+  @override
+  String get ramadanDayColumn => 'Day';
+
+  @override
+  String get ramadanImsakSetting => 'Imsak before Fajr';
+
+  @override
+  String get ramadanImsakNote =>
+      'Imsak is a precaution. The fast itself starts at Fajr.';
+
+  @override
+  String get ramadanImsakAtFajr => 'At Fajr';
+
+  @override
+  String get ramadanStartSetting => 'First day of Ramadan where you live';
+
+  @override
+  String get ramadanStartNote =>
+      'Expected from the Umm al-Qura calendar. If your country sees the moon on another day, choose it here. This shifts Hijri dates across the app.';
+
+  @override
   String get prayerNotificationsTitle => 'Prayer notifications';
 
   @override

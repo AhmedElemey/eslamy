@@ -1704,6 +1704,131 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get prayerTrackerTitle => 'Registro delle preghiere';
+
+  @override
+  String get prayerTrackerToday => 'Preghiere di oggi';
+
+  @override
+  String get prayerTrackerYesterday => 'Preghiere di ieri';
+
+  @override
+  String get prayerTrackerPickDay => 'Scegli un giorno';
+
+  @override
+  String prayerTrackerStreak(int days) {
+    return 'Giorni completi di fila: $days';
+  }
+
+  @override
+  String get prayerStatusUnmarked => 'Registra';
+
+  @override
+  String get prayerStatusPrayed => 'Pregata';
+
+  @override
+  String get prayerStatusJamaah => 'In congregazione';
+
+  @override
+  String get prayerStatusMissed => 'Persa';
+
+  @override
+  String get prayerStatusMadeUp => 'Recuperata';
+
+  @override
+  String get prayerStatusExcused => 'Esentata';
+
+  @override
+  String get prayerStatusClear => 'Cancella';
+
+  @override
+  String get qadaTitle => 'Preghiere da recuperare';
+
+  @override
+  String get qadaDescription =>
+      'Ogni preghiera segnata come persa si aggiunge qui. Puoi aggiungere anche quelle più vecchie.';
+
+  @override
+  String get qadaNone => 'Nessuna preghiera da recuperare registrata';
+
+  @override
+  String get qadaMadeUpOne => 'Recuperata una';
+
+  @override
+  String get qadaAddDays => 'Aggiungi giorni persi';
+
+  @override
+  String get qadaAddDaysHint =>
+      'Numero di giorni. Per ogni giorno si aggiungono tutte e cinque le preghiere.';
+
+  @override
+  String get qadaAddOne => 'Aggiungi una preghiera persa';
+
+  @override
+  String get ramadanTitle => 'Calendario di Ramadan';
+
+  @override
+  String ramadanYearTitle(int year) {
+    return 'Ramadan $year';
+  }
+
+  @override
+  String ramadanDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mancano $count giorni',
+      one: 'Inizia domani',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ramadanDayNumber(int day) {
+    return 'Giorno $day di Ramadan';
+  }
+
+  @override
+  String get ramadanUntilImsak => 'All\'imsak';
+
+  @override
+  String get ramadanUntilIftar => 'All\'iftar';
+
+  @override
+  String ramadanMomentAt(String name, String time) {
+    return '$name alle $time';
+  }
+
+  @override
+  String get ramadanIftar => 'Iftar';
+
+  @override
+  String get ramadanImsak => 'Imsak';
+
+  @override
+  String get ramadanFinished => 'Che Allah accetti il tuo digiuno. Eid Mubarak';
+
+  @override
+  String get ramadanDayColumn => 'Giorno';
+
+  @override
+  String get ramadanImsakSetting => 'Imsak prima del Fajr';
+
+  @override
+  String get ramadanImsakNote =>
+      'L\'imsak è una precauzione. Il digiuno inizia al Fajr.';
+
+  @override
+  String get ramadanImsakAtFajr => 'Al Fajr';
+
+  @override
+  String get ramadanStartSetting => 'Primo giorno di Ramadan dove vivi';
+
+  @override
+  String get ramadanStartNote =>
+      'Previsto dal calendario Umm al-Qura. Se nel tuo paese la luna si avvista in un altro giorno, sceglilo qui. Cambia le date hijri in tutta l\'app.';
+
+  @override
   String get prayerNotificationsTitle => 'Notifiche di preghiera';
 
   @override

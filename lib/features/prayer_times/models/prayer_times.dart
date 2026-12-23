@@ -20,6 +20,12 @@ class DailyPrayerTimes {
     required this.hijriYear,
   });
 
+  /// The five prayers that get alerts: everything but Sunrise.
+  Map<String, DateTime> get alertTimes => {
+    for (final p in prayers)
+      if (p.name != 'Sunrise') p.name: p.time,
+  };
+
   /// The next prayer still ahead today, or null if Isha has already passed.
   PrayerTime? get nextPrayer {
     final now = DateTime.now();

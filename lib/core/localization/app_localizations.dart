@@ -79,8 +79,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -88,9 +87,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -2937,6 +2934,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pick surahs to save for {reciter}'**
   String downloadSurahsForReciterHint(String reciter);
+
+  /// No description provided for @prayerTrackerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer tracker'**
+  String get prayerTrackerTitle;
+
+  /// No description provided for @prayerTrackerToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s prayers'**
+  String get prayerTrackerToday;
+
+  /// No description provided for @prayerTrackerYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday\'s prayers'**
+  String get prayerTrackerYesterday;
+
+  /// No description provided for @prayerTrackerPickDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a day'**
+  String get prayerTrackerPickDay;
+
+  /// No description provided for @prayerTrackerStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete days in a row: {days}'**
+  String prayerTrackerStreak(int days);
+
+  /// No description provided for @prayerStatusUnmarked.
+  ///
+  /// In en, this message translates to:
+  /// **'Record'**
+  String get prayerStatusUnmarked;
+
+  /// No description provided for @prayerStatusPrayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayed'**
+  String get prayerStatusPrayed;
+
+  /// No description provided for @prayerStatusJamaah.
+  ///
+  /// In en, this message translates to:
+  /// **'In congregation'**
+  String get prayerStatusJamaah;
+
+  /// No description provided for @prayerStatusMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get prayerStatusMissed;
+
+  /// No description provided for @prayerStatusMadeUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Made up'**
+  String get prayerStatusMadeUp;
+
+  /// No description provided for @prayerStatusExcused.
+  ///
+  /// In en, this message translates to:
+  /// **'Excused'**
+  String get prayerStatusExcused;
+
+  /// No description provided for @prayerStatusClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get prayerStatusClear;
+
+  /// No description provided for @qadaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayers to make up'**
+  String get qadaTitle;
+
+  /// No description provided for @qadaDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Each prayer you mark as missed is added here. You can also add older ones.'**
+  String get qadaDescription;
+
+  /// No description provided for @qadaNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No recorded prayers to make up'**
+  String get qadaNone;
+
+  /// No description provided for @qadaMadeUpOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Made one up'**
+  String get qadaMadeUpOne;
+
+  /// No description provided for @qadaAddDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Add missed days'**
+  String get qadaAddDays;
+
+  /// No description provided for @qadaAddDaysHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of days. All five prayers are added for each day.'**
+  String get qadaAddDaysHint;
+
+  /// No description provided for @qadaAddOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a missed prayer'**
+  String get qadaAddOne;
+
+  /// No description provided for @ramadanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan timetable'**
+  String get ramadanTitle;
+
+  /// No description provided for @ramadanYearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan {year}'**
+  String ramadanYearTitle(int year);
+
+  /// No description provided for @ramadanDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Starts tomorrow} other{{count} days to go}}'**
+  String ramadanDaysLeft(int count);
+
+  /// No description provided for @ramadanDayNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day} of Ramadan'**
+  String ramadanDayNumber(int day);
+
+  /// No description provided for @ramadanUntilImsak.
+  ///
+  /// In en, this message translates to:
+  /// **'Until imsak'**
+  String get ramadanUntilImsak;
+
+  /// No description provided for @ramadanUntilIftar.
+  ///
+  /// In en, this message translates to:
+  /// **'Until iftar'**
+  String get ramadanUntilIftar;
+
+  /// No description provided for @ramadanMomentAt.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} at {time}'**
+  String ramadanMomentAt(String name, String time);
+
+  /// No description provided for @ramadanIftar.
+  ///
+  /// In en, this message translates to:
+  /// **'Iftar'**
+  String get ramadanIftar;
+
+  /// No description provided for @ramadanImsak.
+  ///
+  /// In en, this message translates to:
+  /// **'Imsak'**
+  String get ramadanImsak;
+
+  /// No description provided for @ramadanFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'May Allah accept your fast. Eid Mubarak'**
+  String get ramadanFinished;
+
+  /// No description provided for @ramadanDayColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get ramadanDayColumn;
+
+  /// No description provided for @ramadanImsakSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Imsak before Fajr'**
+  String get ramadanImsakSetting;
+
+  /// No description provided for @ramadanImsakNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Imsak is a precaution. The fast itself starts at Fajr.'**
+  String get ramadanImsakNote;
+
+  /// No description provided for @ramadanImsakAtFajr.
+  ///
+  /// In en, this message translates to:
+  /// **'At Fajr'**
+  String get ramadanImsakAtFajr;
+
+  /// No description provided for @ramadanStartSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'First day of Ramadan where you live'**
+  String get ramadanStartSetting;
+
+  /// No description provided for @ramadanStartNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected from the Umm al-Qura calendar. If your country sees the moon on another day, choose it here. This shifts Hijri dates across the app.'**
+  String get ramadanStartNote;
 
   /// No description provided for @prayerNotificationsTitle.
   ///

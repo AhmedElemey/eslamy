@@ -1,28 +1,20 @@
 import 'dart:io';
 
-import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
 import 'package:workmanager_android/workmanager_android.dart';
 import 'package:workmanager_platform_interface/workmanager_platform_interface.dart';
 
-import '../../features/prayer_times/models/prayer_times.dart';
 import '../../features/prayer_times/service/location_service.dart';
 import '../../features/prayer_times/service/prayer_times_service.dart';
 import '../../features/settings/service/settings_database.dart';
-import '../network/dio_provider.dart';
-import '../network/request_controller.dart';
 import '../../features/settings/presentation/controllers/language_providers.dart';
 import 'notification_service.dart';
 
-/// scheduleAdhan() only ever covers today + tomorrow, and is otherwise only
-/// re-run when the app is opened (see PrayerTimesNotifier.load). A device
-/// reboot clears every AlarmManager alarm the OS is holding, so without this,
-/// a user who reboots and doesn't reopen the app within that window gets no
-/// adhan alerts until they do. This periodic WorkManager task re-runs the
-/// same scheduling independently of the app being open — and AndroidX
-/// WorkManager itself (via its own bundled manifest, merged automatically)
-/// already re-enqueues persisted periodic tasks after reboot, so no separate
-/// boot receiver is needed here.
+/// scheduleAdhan() covers a limited number of days, and is otherwise only
+/// re-run when the app is opened (see PrayerTimesNotifier.load). This periodic
+/// WorkManager task keeps adding the days that come into range, so alerts go on
+/// for someone who never opens the app. Prayer times are worked out on the
+/// device, so it needs no internet.
 ///
 /// Uses workmanager_android directly rather than the workmanager meta
 /// package: at the time of writing, workmanager_android's last 0.9.x release
@@ -54,48 +46,17 @@ class _AdhanRescheduleFlutterApi extends WorkmanagerFlutterApi {
       if (!enabled) return true;
 
       final cached = await LocationService().getCachedPosition();
-      // No cached fix yet (e.g. adhan was never scheduled before this
-      // device rebooted) — nothing to reschedule from; the next app open
-      // will populate it via the normal foreground flow.
-      if (cached == null) return true;
-      final (lat, lng) = cached;
-
-      final dio = Dio(
-        BaseOptions(
-          connectTimeout: const Duration(seconds: 30),
-          receiveTimeout: const Duration(seconds: 30),
-        ),
-      );
-      // This isolate builds its own Dio directly rather than going through
-      // dioProvider, so it must add the same rate-limit retry itself —
-      // aladhan.com is a shared, keyless free API that 429s under real
-      // multi-user load, and without a retry a single 429 here used to
-      // abort this periodic reschedule with nothing rescheduled at all.
-      dio.interceptors.add(RateLimitInterceptor(dio));
-      final service = PrayerTimesService(requests: RequestController(dio));
-      final today = await service.fetchTimings(latitude: lat, longitude: lng);
-
-      Map<String, DateTime> asMap(DailyPrayerTimes d) => {
-        for (final p in d.prayers)
-          if (p.name != 'Sunrise') p.name: p.time,
-      };
-      // Fetched separately so a failed/rate-limited fetch for tomorrow
-      // doesn't also throw away today's already-fetched alerts.
-      DailyPrayerTimes? tomorrow;
-      try {
-        tomorrow = await service.fetchTimings(
-          latitude: lat,
-          longitude: lng,
-          date: DateTime.now().add(const Duration(days: 1)),
-        );
-      } catch (e, st) {
-        debugPrint(
-          'Adhan reschedule: failed to fetch tomorrow\'s timings: $e\n$st',
-        );
+      // Without a location the app schedules alerts for the fallback city, so
+      // keep those going too. With no alerts either, the app hasn't got that
+      // far yet; let it do the first scheduling.
+      if (cached == null && !await NotificationService().hasPrayerAlerts()) {
+        return true;
       }
+      final (lat, lng) = cached ?? (fallbackLatitude, fallbackLongitude);
+
+      final config = await PrayerTimesService().configFor(lat, lng);
       await NotificationService().scheduleAdhan(
-        today: asMap(today),
-        tomorrow: tomorrow == null ? {} : asMap(tomorrow),
+        days: config.alertDays(NotificationService.scheduledDays),
         preferences: await SettingsDatabase().getPrayerAlertPreferences(),
         l10n: await loadStoredLocalizations(),
       );
@@ -117,8 +78,9 @@ class _AdhanRescheduleFlutterApi extends WorkmanagerFlutterApi {
 }
 
 /// Registers the periodic reschedule task. Safe to call on every app start:
-/// [ExistingPeriodicWorkPolicy.keep] makes repeat registrations a no-op
-/// while the task is already enqueued. No-op on non-Android platforms.
+/// [ExistingPeriodicWorkPolicy.update] keeps the running schedule, and also
+/// lifts the network requirement that earlier versions registered it with.
+/// No-op on non-Android platforms.
 Future<void> registerAdhanRescheduleTask() async {
   if (!Platform.isAndroid) return;
   final workmanager = WorkmanagerAndroid();
@@ -127,7 +89,6 @@ Future<void> registerAdhanRescheduleTask() async {
     _adhanRescheduleUniqueName,
     adhanRescheduleTaskName,
     frequency: const Duration(hours: 12),
-    existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
-    constraints: Constraints(networkType: NetworkType.connected),
+    existingWorkPolicy: ExistingPeriodicWorkPolicy.update,
   );
 }
