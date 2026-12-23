@@ -112,7 +112,13 @@ class _WidgetSyncBootstrapperState
         l10n: l10n,
         today: ayah,
       );
-      if (serial == _serial) await WidgetDataService.pushTimeline(timeline);
+      if (serial != _serial) return;
+      await WidgetDataService.pushTimeline(timeline);
+      await WidgetDataService.pushCity(
+        config.latitude,
+        config.longitude,
+        l10n.localeName,
+      );
       return;
     }
 

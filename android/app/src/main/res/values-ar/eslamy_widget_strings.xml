@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="eslamy_prayer_widget_label">مواقيت الصلاة</string>
+    <string name="eslamy_prayer_widget_description">الصلوات الخمس، والصلاة القادمة مع العد التنازلي، والتاريخ ومدينتك</string>
+    <string name="eslamy_widget_label">آية ودعاء وصلاة</string>
+    <string name="eslamy_widget_description">يتنقل بين الصلاة القادمة، وآية ودعاء اليوم، والتاريخ الهجري</string>
     <string name="eslamy_widget_next">التالي</string>
-    <string name="eslamy_widget_description">الصلاة القادمة مع العد التنازلي، وآية ودعاء اليوم، والتاريخ الهجري</string>
     <string name="eslamy_widget_empty">افتح التطبيق مرة واحدة لتظهر المواقيت هنا</string>
 </resources>

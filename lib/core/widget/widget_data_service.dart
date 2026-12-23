@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:home_widget/home_widget.dart';
 
 import 'widget_content.dart';
@@ -19,8 +20,12 @@ class WidgetDataService {
   /// Runner.entitlements and EslamyWidgetExtension.entitlements.
   static const String _appGroupId = 'group.com.eslamy.eslamy';
 
-  /// Must match EslamyWidgetProvider's class name (Android).
-  static const String _androidProviderName = 'EslamyWidgetProvider';
+  /// Class names of the two Android widgets: the one that rotates between the
+  /// content kinds, and the one with prayer times only.
+  static const String _androidRotating = 'EslamyWidgetProvider';
+  static const String _androidPrayer = 'EslamyPrayerWidgetProvider';
+
+  static const _place = MethodChannel('com.eslamy.eslamy/place');
 
   /// Extra iOS `kind:` strings that show one content kind on the Lock Screen
   /// (see EslamyWidgetBundle.swift). WidgetKit only reloads the exact kind you
@@ -81,9 +86,37 @@ class WidgetDataService {
       Platform.isAndroid &&
       (await HomeWidget.isRequestPinWidgetSupported() ?? false);
 
-  /// Opens the launcher's own "add this widget" dialog.
-  static Future<void> addToHomeScreen() =>
-      HomeWidget.requestPinWidget(androidName: _androidProviderName);
+  /// Opens the launcher's own "add this widget" dialog, for the widget with
+  /// prayer times only or for the rotating one.
+  static Future<void> addToHomeScreen({required bool prayerOnly}) =>
+      HomeWidget.requestPinWidget(
+        androidName: prayerOnly ? _androidPrayer : _androidRotating,
+      );
+
+  /// Gives the Android widgets the name of the city the prayer times are for.
+  /// The phone's geocoder needs the internet, so a name that was found is kept
+  /// until the place or the [language] changes.
+  static Future<void> pushCity(
+    double latitude,
+    double longitude,
+    String language,
+  ) async {
+    final place =
+        '${latitude.toStringAsFixed(2)},${longitude.toStringAsFixed(2)},$language';
+    if (await HomeWidget.getWidgetData<String>('widget_city_place') == place) {
+      return;
+    }
+    final city = await _place.invokeMethod<String>('cityName', {
+      'latitude': latitude,
+      'longitude': longitude,
+      'language': language,
+    });
+    final changed = await _save({
+      'widget_city': city ?? '',
+      'widget_city_place': city == null ? '' : place,
+    });
+    if (changed) await _update();
+  }
 
   /// Saves the [values] that changed and says whether any did.
   static Future<bool> _save(Map<String, Object> values) async {
@@ -98,9 +131,13 @@ class WidgetDataService {
     return changed;
   }
 
-  static Future<void> _update({String iOSName = 'EslamyWidget'}) =>
-      HomeWidget.updateWidget(
-        androidName: _androidProviderName,
-        iOSName: iOSName,
-      );
+  static Future<void> _update({String iOSName = 'EslamyWidget'}) async {
+    if (!Platform.isAndroid) {
+      await HomeWidget.updateWidget(iOSName: iOSName);
+      return;
+    }
+    for (final name in const [_androidRotating, _androidPrayer]) {
+      await HomeWidget.updateWidget(androidName: name);
+    }
+  }
 }

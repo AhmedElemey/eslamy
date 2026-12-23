@@ -92,6 +92,11 @@ class WidgetTimeline {
             {
               'day': dateKeyFor(day),
               'date': WidgetContentBuilder.compactDate(day, l10n),
+              'hijriShort': WidgetContentBuilder.hijriDayMonth(
+                hijri,
+                day,
+                l10n,
+              ),
               'times': [
                 for (final p in WidgetContentBuilder.dailyPrayers(
                   config.timesFor(day),

@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="eslamy_prayer_widget_label">Prayer times</string>
+    <string name="eslamy_prayer_widget_description">The five prayers, the next one with a countdown, the date and your city</string>
+    <string name="eslamy_widget_label">Ayah, dua and prayer</string>
+    <string name="eslamy_widget_description">Moves between the next prayer, the ayah and dua of the day, and the Hijri date</string>
     <string name="eslamy_widget_next">Next</string>
-    <string name="eslamy_widget_description">Next prayer with a countdown, ayah and dua of the day, and the Hijri date</string>
     <string name="eslamy_widget_empty">Open the app once to fill in the widget</string>
 </resources>

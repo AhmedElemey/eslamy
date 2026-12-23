@@ -158,6 +158,16 @@ class WidgetContentBuilder {
     );
   }
 
+  /// "14 Rajab", for next to the Gregorian date.
+  static String hijriDayMonth(
+    HijriCalendarService service,
+    DateTime day,
+    AppLocalizations l10n,
+  ) {
+    final hijri = service.hijriFor(day);
+    return '${hijri.day} ${localizedHijriMonthName(l10n, hijri.month)}';
+  }
+
   static String _holidayCountdown(int days, AppLocalizations l10n) {
     if (days == 0) return l10n.todayCountdown;
     if (days == 1) return l10n.tomorrowCountdown;

@@ -457,6 +457,18 @@ abstract class AppLocalizations {
   /// **'Add to home screen'**
   String get widgetAddToHomeScreen;
 
+  /// No description provided for @widgetAddPrayerTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer times'**
+  String get widgetAddPrayerTimes;
+
+  /// No description provided for @widgetAddRotating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotating'**
+  String get widgetAddRotating;
+
   /// No description provided for @widgetHijriDateTitle.
   ///
   /// In en, this message translates to:

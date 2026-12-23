@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Home-screen widget.
-     Same tokens as AppColors. -->
+<!-- Home-screen widget: the app's emerald and gold (AppColors), the same in
+     light and dark mode because it sits on the user's wallpaper. -->
 <resources>
-    <color name="eslamy_widget_card">#FFFCF6</color>
-    <color name="eslamy_widget_hairline">#E6DFD2</color>
-    <color name="eslamy_widget_band">#F1EBE0</color>
-    <color name="eslamy_widget_ink">#1C2A26</color>
-    <color name="eslamy_widget_muted">#6B736F</color>
-    <color name="eslamy_widget_accent">#0E7C60</color>
-    <color name="eslamy_widget_pill">#0E7C60</color>
-    <color name="eslamy_widget_pill_label">#E8C170</color>
-    <color name="eslamy_widget_gold">#C49A3C</color>
+    <color name="eslamy_widget_card_start">#0F6B54</color>
+    <color name="eslamy_widget_card_end">#0A3B31</color>
+    <color name="eslamy_widget_ink">#FFFFFF</color>
+    <color name="eslamy_widget_muted">#B7D5CA</color>
+    <color name="eslamy_widget_gold">#E8C170</color>
+    <color name="eslamy_widget_on_gold">#0B3D32</color>
+    <color name="eslamy_widget_band">#38000000</color>
+    <color name="eslamy_widget_glass">#1FFFFFFF</color>
 </resources>

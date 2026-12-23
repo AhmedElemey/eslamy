@@ -66,6 +66,8 @@
   "widgetNextPrayerTitle": "الصلاة القادمة",
   "widgetTimeLeft": "باقي {time}",
   "widgetAddToHomeScreen": "إضافة إلى الشاشة الرئيسية",
+  "widgetAddPrayerTimes": "مواقيت الصلاة",
+  "widgetAddRotating": "متنوّع",
   "widgetHijriDateTitle": "التاريخ الهجري اليوم",
   "sectionHomeWidget": "أداة الشاشة الرئيسية",
   "homeWidgetDescription": "اختر ما يظهر في أداة الشاشة الرئيسية",

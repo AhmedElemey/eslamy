@@ -66,6 +66,8 @@
   "widgetNextPrayerTitle": "PROSSIMA PREGHIERA",
   "widgetTimeLeft": "tra {time}",
   "widgetAddToHomeScreen": "Aggiungi alla schermata Home",
+  "widgetAddPrayerTimes": "Orari di preghiera",
+  "widgetAddRotating": "A rotazione",
   "widgetHijriDateTitle": "DATA ISLAMICA DI OGGI",
   "sectionHomeWidget": "Widget Home",
   "homeWidgetDescription": "Scegli cosa mostrare nel widget della schermata Home",

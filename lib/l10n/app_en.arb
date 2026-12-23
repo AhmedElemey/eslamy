@@ -73,6 +73,8 @@
   "widgetTimeLeft": "{time} left",
   "@widgetTimeLeft": {"placeholders": {"time": {"type": "String"}}},
   "widgetAddToHomeScreen": "Add to home screen",
+  "widgetAddPrayerTimes": "Prayer times",
+  "widgetAddRotating": "Rotating",
   "widgetHijriDateTitle": "TODAY'S HIJRI DATE",
   "sectionHomeWidget": "Home Widget",
   "homeWidgetDescription": "Choose what shows on your home screen widget",

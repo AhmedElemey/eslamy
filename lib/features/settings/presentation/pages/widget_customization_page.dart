@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/localization/context_l10n_extension.dart';
 import '../../../../core/localization/error_localizer.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widget/widget_content.dart';
 import '../../../../core/widget/widget_content_builder.dart';
 import '../../../../core/widget/widget_content_kind.dart';
@@ -218,12 +219,43 @@ class _AddToHomeScreenButtonState extends State<_AddToHomeScreenButton> {
       future: _supported,
       builder: (context, snapshot) {
         if (snapshot.data != true) return const SizedBox.shrink();
+        final l10n = context.l10n;
         return Padding(
           padding: const EdgeInsets.only(bottom: 14),
-          child: FilledButton.icon(
-            onPressed: WidgetDataService.addToHomeScreen,
-            icon: const Icon(Icons.add_to_home_screen_rounded),
-            label: Text(context.l10n.widgetAddToHomeScreen),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.widgetAddToHomeScreen,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed:
+                          () => WidgetDataService.addToHomeScreen(
+                            prayerOnly: true,
+                          ),
+                      icon: const Icon(Icons.access_time_rounded),
+                      label: Text(l10n.widgetAddPrayerTimes),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed:
+                          () => WidgetDataService.addToHomeScreen(
+                            prayerOnly: false,
+                          ),
+                      icon: const Icon(Icons.auto_awesome_motion_outlined),
+                      label: Text(l10n.widgetAddRotating),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
         );
       },
@@ -232,7 +264,7 @@ class _AddToHomeScreenButtonState extends State<_AddToHomeScreenButton> {
 }
 
 /// Mirrors the Android widget (eslamy_widget_layout.xml and
-/// eslamy_widget_prayer_layout.xml), light or dark like the app.
+/// eslamy_widget_prayer_layout.xml): emerald card, gold for what is next.
 class _WidgetPreview extends StatelessWidget {
   const _WidgetPreview({
     required this.content,
@@ -240,22 +272,28 @@ class _WidgetPreview extends StatelessWidget {
     required this.date,
   });
 
+  static const _muted = Color(0xFFB7D5CA);
+
   final WidgetContent content;
   final List<PrayerScheduleEntry> schedule;
   final String date;
 
   @override
   Widget build(BuildContext context) {
-    final ink = AppColors.heading(context);
-    final muted = AppColors.mutedText(context);
+    final arabicText =
+        content.kind == WidgetContentKind.ayah ||
+        content.kind == WidgetContentKind.dua;
     return Container(
       width: double.infinity,
       constraints: const BoxConstraints(minHeight: 96),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        color: AppColors.surface(context),
-        border: Border.all(color: AppColors.hairline(context)),
+        borderRadius: BorderRadius.circular(26),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF0F6B54), Color(0xFF0A3B31)],
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -268,35 +306,57 @@ class _WidgetPreview extends StatelessWidget {
                   content.kicker,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: AppColors.primaryOnBg(context),
+                  style: const TextStyle(
+                    color: AppColors.gold,
                     fontSize: 12,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
               const SizedBox(width: 8),
-              Text(date, style: TextStyle(color: muted, fontSize: 12)),
+              Text(date, style: const TextStyle(color: _muted, fontSize: 12)),
             ],
           ),
           const SizedBox(height: 8),
-          Text(
-            content.primary,
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: ink,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
+          if (arabicText)
+            SizedBox(
+              width: double.infinity,
+              child: Text(
+                content.primary,
+                textDirection: TextDirection.rtl,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.ayah(
+                  context,
+                  size: 21,
+                ).copyWith(color: Colors.white),
+              ),
+            )
+          else
+            Text(
+              content.primary,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 22,
+                fontWeight: FontWeight.w600,
+              ),
             ),
-          ),
           if (schedule.isNotEmpty) ...[
             const SizedBox(height: 10),
-            Row(
-              children: [
-                for (final entry in schedule)
-                  Expanded(child: _PreviewPrayer(entry: entry)),
-              ],
+            Container(
+              padding: const EdgeInsets.all(3),
+              decoration: BoxDecoration(
+                color: const Color(0x38000000),
+                borderRadius: BorderRadius.circular(17),
+              ),
+              child: Row(
+                children: [
+                  for (final entry in schedule)
+                    Expanded(child: _PreviewPrayer(entry: entry)),
+                ],
+              ),
             ),
           ] else if (content.secondary.isNotEmpty) ...[
             const SizedBox(height: 4),
@@ -304,7 +364,7 @@ class _WidgetPreview extends StatelessWidget {
               content.secondary,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: muted, fontSize: 13),
+              style: const TextStyle(color: _muted, fontSize: 12),
             ),
           ],
         ],
@@ -321,9 +381,9 @@ class _PreviewPrayer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 7),
+      padding: const EdgeInsets.symmetric(vertical: 5),
       decoration: BoxDecoration(
-        color: entry.isNext ? AppColors.primaryDeep : null,
+        color: entry.isNext ? AppColors.gold : null,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
@@ -334,7 +394,9 @@ class _PreviewPrayer extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color:
-                  entry.isNext ? AppColors.gold : AppColors.mutedText(context),
+                  entry.isNext
+                      ? AppColors.primaryDeepest
+                      : _WidgetPreview._muted,
               fontSize: 11,
             ),
           ),
@@ -342,9 +404,9 @@ class _PreviewPrayer extends StatelessWidget {
             entry.time,
             maxLines: 1,
             style: TextStyle(
-              color: entry.isNext ? Colors.white : AppColors.heading(context),
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
+              color: entry.isNext ? AppColors.primaryDeepest : Colors.white,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],

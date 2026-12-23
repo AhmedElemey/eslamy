@@ -220,6 +220,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get widgetAddToHomeScreen => 'Aggiungi alla schermata Home';
 
   @override
+  String get widgetAddPrayerTimes => 'Orari di preghiera';
+
+  @override
+  String get widgetAddRotating => 'A rotazione';
+
+  @override
   String get widgetHijriDateTitle => 'DATA ISLAMICA DI OGGI';
 
   @override
