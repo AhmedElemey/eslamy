@@ -9,6 +9,15 @@ import '../../data/models/azkar_models.dart';
 final azkarCacheDatabaseProvider = Provider((ref) => AzkarCacheDatabase());
 final azkarLocalDataSourceProvider = Provider((ref) => AzkarLocalDataSource());
 
+/// The two sections people open every day, in the order they are listed.
+const dailyAdhkarCategoryIds = ['morning', 'evening'];
+
+List<AzkarCategory> _dailyFirst(List<AzkarCategory> categories) => [
+  for (final id in dailyAdhkarCategoryIds)
+    ...categories.where((c) => c.id == id),
+  ...categories.where((c) => !dailyAdhkarCategoryIds.contains(c.id)),
+];
+
 Future<void> _ensureSeeded(
   AzkarCacheDatabase cache,
   AzkarLocalDataSource local,
@@ -38,7 +47,7 @@ class AzkarCategoriesNotifier
     try {
       await _ensureSeeded(_cache, _local);
       if (!mounted) return;
-      state = AsyncValue.data(await _cache.getCategories());
+      state = AsyncValue.data(_dailyFirst(await _cache.getCategories()));
     } catch (e, st) {
       if (!mounted) return;
       state = AsyncValue.error(e, st);
@@ -48,10 +57,10 @@ class AzkarCategoriesNotifier
 
   Future<void> _refreshInBackground() async {
     try {
-      final fresh = await _remote.fetch();
+      final fresh = await _local.withDailyAdhkar(await _remote.fetch());
       await _cache.replaceAll(fresh);
       if (!mounted) return;
-      state = AsyncValue.data(await _cache.getCategories());
+      state = AsyncValue.data(_dailyFirst(await _cache.getCategories()));
     } catch (_) {
       // No internet or the API is unreachable — bundled/cached data stands.
     }
@@ -86,7 +95,11 @@ final azkarItemsProvider = FutureProvider.family<List<AzkarItem>, String>((
 final duaOfTheDayProvider = FutureProvider<AzkarItem>((ref) async {
   final cache = ref.watch(azkarCacheDatabaseProvider);
   await _ensureSeeded(cache, ref.watch(azkarLocalDataSourceProvider));
-  final items = await cache.getAllItems();
+  // Morning and evening adhkar belong to their time of day.
+  final items =
+      (await cache.getAllItems())
+          .where((i) => !dailyAdhkarCategoryIds.contains(i.categoryId))
+          .toList();
   if (items.isEmpty) {
     throw StateError('No duas available');
   }
