@@ -93,18 +93,29 @@ final azkarItemsProvider = FutureProvider.family<List<AzkarItem>, String>((
 /// local (sqflite), so re-deriving the same date-seeded index each load is
 /// enough to keep the pick stable for the whole day.
 final duaOfTheDayProvider = FutureProvider<AzkarItem>((ref) async {
-  final cache = ref.watch(azkarCacheDatabaseProvider);
-  await _ensureSeeded(cache, ref.watch(azkarLocalDataSourceProvider));
-  // Morning and evening adhkar belong to their time of day.
-  final items =
-      (await cache.getAllItems())
-          .where((i) => !dailyAdhkarCategoryIds.contains(i.categoryId))
-          .toList();
+  final items = await loadDuasOfTheDay(
+    ref.watch(azkarCacheDatabaseProvider),
+    ref.watch(azkarLocalDataSourceProvider),
+  );
   if (items.isEmpty) {
     throw StateError('No duas available');
   }
-  final now = DateTime.now();
-  final dateKey = now.year * 10000 + now.month * 100 + now.day;
-  final index = Random(dateKey).nextInt(items.length);
-  return items[index];
+  return pickDuaForDay(items, DateTime.now());
 });
+
+/// The duas that [pickDuaForDay] chooses from.
+Future<List<AzkarItem>> loadDuasOfTheDay(
+  AzkarCacheDatabase cache,
+  AzkarLocalDataSource local,
+) async {
+  await _ensureSeeded(cache, local);
+  // Morning and evening adhkar belong to their time of day.
+  return (await cache.getAllItems())
+      .where((i) => !dailyAdhkarCategoryIds.contains(i.categoryId))
+      .toList();
+}
+
+AzkarItem pickDuaForDay(List<AzkarItem> items, DateTime day) {
+  final dateKey = day.year * 10000 + day.month * 100 + day.day;
+  return items[Random(dateKey).nextInt(items.length)];
+}

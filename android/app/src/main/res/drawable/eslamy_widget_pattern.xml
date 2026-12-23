@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Eight-pointed star rosette running off the end of the card. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="150dp"
+    android:height="195dp"
+    android:alpha="0.1"
+    android:viewportWidth="116"
+    android:viewportHeight="150">
+    <group
+        android:translateX="-4"
+        android:translateY="-25">
+        <path
+            android:pathData="@string/eslamy_widget_pattern_path"
+            android:strokeWidth="0.9"
+            android:strokeColor="#FFFFFFFF" />
+    </group>
+</vector>

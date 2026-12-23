@@ -1,6 +1,8 @@
 import 'dart:convert';
+import 'dart:math';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/ayah_of_the_day.dart';
+import '../models/quran_models.dart';
 
 /// Persists the currently-picked "ayah of the day", mirroring
 /// translation_preferences_service.dart's SharedPreferences-backed shape.
@@ -25,9 +27,21 @@ class AyahOfTheDayService {
 }
 
 /// `yyyy-MM-dd` key for "today", local time.
-String todayDateKey() {
-  final now = DateTime.now();
-  final month = now.month.toString().padLeft(2, '0');
-  final day = now.day.toString().padLeft(2, '0');
-  return '${now.year}-$month-$day';
+String todayDateKey() => dateKeyFor(DateTime.now());
+
+String dateKeyFor(DateTime date) {
+  final month = date.month.toString().padLeft(2, '0');
+  final day = date.day.toString().padLeft(2, '0');
+  return '${date.year}-$month-$day';
+}
+
+/// The surah and ayah number for the day [dateKey] stands for. Always the same
+/// for a given day, so the home-screen widget can know the coming days' ayahs.
+(QuranChapter, int) pickAyahForDay(
+  List<QuranChapter> chapters,
+  String dateKey,
+) {
+  final random = Random(int.parse(dateKey.replaceAll('-', '')));
+  final chapter = chapters[random.nextInt(chapters.length)];
+  return (chapter, 1 + random.nextInt(chapter.numberOfAyahs));
 }

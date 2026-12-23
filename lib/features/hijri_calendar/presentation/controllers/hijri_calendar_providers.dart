@@ -32,6 +32,30 @@ class HijriCalendarState {
   });
 }
 
+/// Every occasion's next date counted from [now], nearest first.
+List<UpcomingHoliday> upcomingHolidays(
+  HijriCalendarService service,
+  DateTime now,
+) {
+  final today = service.hijriFor(now);
+  return islamicHolidays.map((h) {
+      final passedThisYear =
+          h.hijriMonth < today.month ||
+          (h.hijriMonth == today.month && h.hijriDay < today.day);
+      final date = service.hijriToGregorian(
+        day: h.hijriDay,
+        month: h.hijriMonth,
+        year: passedThisYear ? today.year + 1 : today.year,
+      );
+      return UpcomingHoliday(
+        holiday: h,
+        date: date,
+        daysRemaining: daysBetween(now, date),
+      );
+    }).toList()
+    ..sort((a, b) => a.daysRemaining.compareTo(b.daysRemaining));
+}
+
 class HijriCalendarNotifier extends StateNotifier<HijriCalendarState> {
   HijriCalendarNotifier(this._service)
     : super(
@@ -48,24 +72,6 @@ class HijriCalendarNotifier extends StateNotifier<HijriCalendarState> {
     DateTime viewMonth,
   ) {
     final now = DateTime.now();
-    final today = service.hijriFor(now);
-    final upcoming =
-        islamicHolidays.map((h) {
-            final passedThisYear =
-                h.hijriMonth < today.month ||
-                (h.hijriMonth == today.month && h.hijriDay < today.day);
-            final date = service.hijriToGregorian(
-              day: h.hijriDay,
-              month: h.hijriMonth,
-              year: passedThisYear ? today.year + 1 : today.year,
-            );
-            return UpcomingHoliday(
-              holiday: h,
-              date: date,
-              daysRemaining: daysBetween(now, date),
-            );
-          }).toList()
-          ..sort((a, b) => a.daysRemaining.compareTo(b.daysRemaining));
     return HijriCalendarState(
       viewMonth: viewMonth.month,
       viewYear: viewMonth.year,
@@ -73,8 +79,8 @@ class HijriCalendarNotifier extends StateNotifier<HijriCalendarState> {
         gregorianMonth: viewMonth.month,
         gregorianYear: viewMonth.year,
       ),
-      todayHijri: today,
-      upcoming: upcoming,
+      todayHijri: service.hijriFor(now),
+      upcoming: upcomingHolidays(service, now),
     );
   }
 

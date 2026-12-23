@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12 clips the pattern to the card. Before that it stays clear of
+         the round corners. -->
+    <dimen name="eslamy_widget_pattern_inset">0dp</dimen>
+</resources>
