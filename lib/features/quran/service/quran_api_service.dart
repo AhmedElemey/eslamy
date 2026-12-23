@@ -35,10 +35,7 @@ class QuranApiService {
   /// Get a specific chapter with all its verses
   Future<QuranChapterResponse> getChapter(int chapterNumber) async {
     final text = await _local.text();
-    return _chapterWith(
-      text.surah(chapterNumber),
-      text.ayahsOf(chapterNumber),
-    );
+    return _chapterWith(text.surah(chapterNumber), text.ayahsOf(chapterNumber));
   }
 
   /// Get a specific verse

@@ -450,6 +450,12 @@ class SettingsPage extends ConsumerWidget {
                   ],
                 ),
               ),
+              const SizedBox(height: 20),
+              Text(
+                l10n.quranTextCredit,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall,
+              ),
             ],
           ),
         ),

@@ -9,6 +9,7 @@ import '../../models/quran_models.dart';
 import '../../service/quran_audio_handler.dart';
 import '../controllers/quran_providers.dart';
 import '../widgets/reciter_selection_widget.dart';
+import 'ayah_bookmarks_page.dart';
 import '../widgets/tajweed_legend_sheet.dart';
 import '../widgets/tajweed_text.dart';
 
@@ -195,6 +196,10 @@ class _QuranVerseDetailPageState extends ConsumerState<QuranVerseDetailPage> {
         ),
         centerTitle: true,
         actions: [
+          AyahBookmarkButton(
+            surah: widget.chapterNumber,
+            ayah: widget.verseNumber,
+          ),
           IconButton(
             icon: const Icon(Icons.record_voice_over),
             onPressed: _openReciterPicker,

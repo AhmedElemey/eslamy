@@ -4,6 +4,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/app_background.dart';
 import '../../../../shared/widgets/shell_app_bar.dart';
 import '../../presentation/controllers/quran_providers.dart';
+import 'ayah_bookmarks_page.dart';
+import 'ayah_search_page.dart';
 import '../widgets/juz_list.dart';
 import '../widgets/quran_number_grid.dart';
 import '../widgets/searchable_surah_list.dart';
@@ -44,6 +46,10 @@ class _QuranIndexPageState extends State<QuranIndexPage>
     super.dispose();
   }
 
+  void _open(Widget page) {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -58,7 +64,21 @@ class _QuranIndexPageState extends State<QuranIndexPage>
     return Scaffold(
       backgroundColor: Colors.transparent,
       extendBodyBehindAppBar: true,
-      appBar: ShellAwareAppBar(title: Text(l10n.digitalMushaf)),
+      appBar: ShellAwareAppBar(
+        title: Text(l10n.digitalMushaf),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.manage_search_rounded),
+            tooltip: l10n.ayahSearchTitle,
+            onPressed: () => _open(const AyahSearchPage()),
+          ),
+          IconButton(
+            icon: const Icon(Icons.bookmarks_outlined),
+            tooltip: l10n.ayahBookmarksTitle,
+            onPressed: () => _open(const AyahBookmarksPage()),
+          ),
+        ],
+      ),
       body: AppBackground(
         child: SafeArea(
           child: Column(
@@ -95,6 +115,12 @@ class _QuranIndexPageState extends State<QuranIndexPage>
                 unselectedLabelColor: AppColors.mutedText(context),
                 tabs: tabs.map((t) => Tab(text: t)).toList(),
               ),
+              if (_tabController.index == 0 && _query.trim().isNotEmpty)
+                ListTile(
+                  leading: const Icon(Icons.manage_search_rounded),
+                  title: Text(l10n.ayahSearchFor(_query.trim())),
+                  onTap: () => _open(AyahSearchPage(initialQuery: _query)),
+                ),
               Expanded(
                 child: TabBarView(
                   controller: _tabController,
