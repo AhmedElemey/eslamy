@@ -65,8 +65,10 @@ def timeline():
 def add():
     sh(f'monkey -p {P} -c android.intent.category.LAUNCHER 1'); time.sleep(40); tap('متابعة بدون إنترنت',tries=2)
     tap('علامة التبويب 4 من 4',last=True); stap('الإعدادات'); stap('أداة الشاشة الرئيسية'); time.sleep(2); shot('settings')
-    tap('إضافة إلى الشاشة الرئيسية'); shot('pin-dialog')
-    tap('Add automatically','Add to home','إضافة تلقائي','إضافة إلى الشاشة',tries=2,last=True) ; time.sleep(3)
+    ADD=('Add automatically','Add to home','إضافة تلقائي','إضافة إلى الشاشة')
+    tap('متنوّع'); shot('pin-dialog'); tap(*ADD,tries=2,last=True); time.sleep(3)
+    tap('مواقيت الصلاة'); shot('pin-dialog-prayer'); tap(*ADD,tries=2,last=True); time.sleep(3)
+    print('CITY',re.findall(r'name="widget_city[^<]*',sh(f'cat /data/data/{P}/shared_prefs/HomeWidgetPreferences.xml')))
     home(); widget('home')
 def nexts():
     for k in ('ayah','dua','hijri','prayer'):
