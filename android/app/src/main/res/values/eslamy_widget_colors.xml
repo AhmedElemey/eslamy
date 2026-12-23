@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home-screen widget.
+     Same tokens as AppColors. -->
+<resources>
+    <color name="eslamy_widget_card">#FFFCF6</color>
+    <color name="eslamy_widget_hairline">#E6DFD2</color>
+    <color name="eslamy_widget_band">#F1EBE0</color>
+    <color name="eslamy_widget_ink">#1C2A26</color>
+    <color name="eslamy_widget_muted">#6B736F</color>
+    <color name="eslamy_widget_accent">#0E7C60</color>
+    <color name="eslamy_widget_pill">#0E7C60</color>
+    <color name="eslamy_widget_pill_label">#E8C170</color>
+</resources>

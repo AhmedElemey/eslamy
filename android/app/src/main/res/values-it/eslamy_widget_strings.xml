@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="eslamy_widget_next">Avanti</string>
+    <string name="eslamy_widget_description">Prossima preghiera con conto alla rovescia, versetto e dua del giorno, data Hijri</string>
+    <string name="eslamy_widget_empty">Apri l\'app una volta per riempire il widget</string>
+</resources>

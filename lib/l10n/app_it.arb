@@ -64,6 +64,8 @@
   "homeHighlightDuaOfDayTitle": "DUA DEL GIORNO",
   "homeHighlightDuaOfDayError": "Impossibile caricare la dua di oggi",
   "widgetNextPrayerTitle": "PROSSIMA PREGHIERA",
+  "widgetTimeLeft": "tra {time}",
+  "widgetAddToHomeScreen": "Aggiungi alla schermata Home",
   "widgetHijriDateTitle": "DATA ISLAMICA DI OGGI",
   "sectionHomeWidget": "Widget Home",
   "homeWidgetDescription": "Scegli cosa mostrare nel widget della schermata Home",

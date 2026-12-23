@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="eslamy_widget_next">التالي</string>
+    <string name="eslamy_widget_description">الصلاة القادمة مع العد التنازلي، وآية ودعاء اليوم، والتاريخ الهجري</string>
+    <string name="eslamy_widget_empty">افتح التطبيق مرة واحدة لتظهر المواقيت هنا</string>
+</resources>

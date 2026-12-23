@@ -64,6 +64,8 @@
   "homeHighlightDuaOfDayTitle": "دعاء اليوم",
   "homeHighlightDuaOfDayError": "تعذّر تحميل دعاء اليوم",
   "widgetNextPrayerTitle": "الصلاة القادمة",
+  "widgetTimeLeft": "باقي {time}",
+  "widgetAddToHomeScreen": "إضافة إلى الشاشة الرئيسية",
   "widgetHijriDateTitle": "التاريخ الهجري اليوم",
   "sectionHomeWidget": "أداة الشاشة الرئيسية",
   "homeWidgetDescription": "اختر ما يظهر في أداة الشاشة الرئيسية",

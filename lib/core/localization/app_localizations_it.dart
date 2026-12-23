@@ -212,6 +212,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get widgetNextPrayerTitle => 'PROSSIMA PREGHIERA';
 
   @override
+  String widgetTimeLeft(String time) {
+    return 'tra $time';
+  }
+
+  @override
+  String get widgetAddToHomeScreen => 'Aggiungi alla schermata Home';
+
+  @override
   String get widgetHijriDateTitle => 'DATA ISLAMICA DI OGGI';
 
   @override

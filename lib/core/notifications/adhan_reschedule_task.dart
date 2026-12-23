@@ -8,6 +8,9 @@ import '../../features/prayer_times/service/location_service.dart';
 import '../../features/prayer_times/service/prayer_times_service.dart';
 import '../../features/settings/service/settings_database.dart';
 import '../../features/settings/presentation/controllers/language_providers.dart';
+import '../localization/app_localizations.dart';
+import '../widget/widget_data_service.dart';
+import '../widget/widget_timeline.dart';
 import 'notification_service.dart';
 
 /// scheduleAdhan() covers a limited number of days, and is otherwise only
@@ -42,9 +45,6 @@ class _AdhanRescheduleFlutterApi extends WorkmanagerFlutterApi {
   ) async {
     if (taskName != adhanRescheduleTaskName) return true;
     try {
-      final enabled = await SettingsDatabase().getAdhanEnabled();
-      if (!enabled) return true;
-
       final cached = await LocationService().getCachedPosition();
       // Without a location the app schedules alerts for the fallback city, so
       // keep those going too. With no alerts either, the app hasn't got that
@@ -55,10 +55,14 @@ class _AdhanRescheduleFlutterApi extends WorkmanagerFlutterApi {
       final (lat, lng) = cached ?? (fallbackLatitude, fallbackLongitude);
 
       final config = await PrayerTimesService().configFor(lat, lng);
+      final l10n = await loadStoredLocalizations();
+      await _refreshHomeWidget(config, l10n);
+
+      if (!await SettingsDatabase().getAdhanEnabled()) return true;
       await NotificationService().scheduleAdhan(
         days: config.alertDays(NotificationService.scheduledDays),
         preferences: await SettingsDatabase().getPrayerAlertPreferences(),
-        l10n: await loadStoredLocalizations(),
+        l10n: l10n,
       );
     } catch (e, st) {
       // Best-effort background refresh — leave whatever was already
@@ -71,6 +75,21 @@ class _AdhanRescheduleFlutterApi extends WorkmanagerFlutterApi {
       debugPrint('Adhan reschedule task failed: $e\n$st');
     }
     return true;
+  }
+
+  /// Adds the days that came into range to the home-screen widget too. Its
+  /// failure must not keep the alerts from being scheduled.
+  Future<void> _refreshHomeWidget(
+    PrayerTimesConfig config,
+    AppLocalizations l10n,
+  ) async {
+    try {
+      await WidgetDataService.pushTimeline(
+        await WidgetTimeline.load(config: config, l10n: l10n),
+      );
+    } catch (e, st) {
+      debugPrint('Home widget refresh failed: $e\n$st');
+    }
   }
 
   @override

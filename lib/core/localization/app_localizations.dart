@@ -445,6 +445,18 @@ abstract class AppLocalizations {
   /// **'NEXT PRAYER'**
   String get widgetNextPrayerTitle;
 
+  /// No description provided for @widgetTimeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} left'**
+  String widgetTimeLeft(String time);
+
+  /// No description provided for @widgetAddToHomeScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to home screen'**
+  String get widgetAddToHomeScreen;
+
   /// No description provided for @widgetHijriDateTitle.
   ///
   /// In en, this message translates to:
