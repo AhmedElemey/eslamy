@@ -609,5 +609,10 @@
   "prayerReminderNotificationBody": "Adhan at {time}",
   "@prayerReminderNotificationBody": {"placeholders": {"time": {"type": "String"}}},
   "exactAlarmsDisabledMessage": "Alerts may arrive late and reminders are off, because the app isn't allowed to set exact alarms.",
-  "allowButton": "Allow"
+  "allowButton": "Allow",
+  "changeReciterLabel": "Change reciter",
+  "recentRecitersLabel": "Recently used",
+  "allRecitersLabel": "All reciters",
+  "rewindTenSecondsTooltip": "Back 10 seconds",
+  "forwardTenSecondsTooltip": "Forward 10 seconds"
 }

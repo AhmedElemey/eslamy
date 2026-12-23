@@ -540,5 +540,10 @@
   "prayerReminderNotificationTitle": "اقترب وقت صلاة {name}",
   "prayerReminderNotificationBody": "الأذان الساعة {time}",
   "exactAlarmsDisabledMessage": "التنبيهات قد تتأخر والتذكير متوقف، لأن التطبيق غير مسموح له بضبط منبّهات دقيقة.",
-  "allowButton": "السماح"
+  "allowButton": "السماح",
+  "changeReciterLabel": "تغيير القارئ",
+  "recentRecitersLabel": "المستخدمون مؤخرًا",
+  "allRecitersLabel": "كل القراء",
+  "rewindTenSecondsTooltip": "رجوع ١٠ ثوانٍ",
+  "forwardTenSecondsTooltip": "تقديم ١٠ ثوانٍ"
 }

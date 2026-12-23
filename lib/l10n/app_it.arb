@@ -537,5 +537,10 @@
   "prayerReminderNotificationTitle": "Si avvicina la preghiera di {name}",
   "prayerReminderNotificationBody": "Adhan alle {time}",
   "exactAlarmsDisabledMessage": "Gli avvisi possono arrivare in ritardo e i promemoria sono disattivati, perché l'app non può impostare sveglie esatte.",
-  "allowButton": "Consenti"
+  "allowButton": "Consenti",
+  "changeReciterLabel": "Cambia recitatore",
+  "recentRecitersLabel": "Usati di recente",
+  "allRecitersLabel": "Tutti i recitatori",
+  "rewindTenSecondsTooltip": "Indietro di 10 secondi",
+  "forwardTenSecondsTooltip": "Avanti di 10 secondi"
 }

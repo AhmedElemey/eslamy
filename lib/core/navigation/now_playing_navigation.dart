@@ -14,6 +14,10 @@ class RootRouteTracker extends NavigatorObserver {
 
   final ValueNotifier<String?> currentRouteName = ValueNotifier<String?>(null);
 
+  /// A sheet or dialog is on top. The mini player hides then: it is drawn
+  /// above the navigator, so it would cover the sheet's own content.
+  final ValueNotifier<bool> popupOnTop = ValueNotifier<bool>(false);
+
   bool _hasObservedRoute = false;
 
   bool get hasObservedRoute => _hasObservedRoute;
@@ -26,6 +30,7 @@ class RootRouteTracker extends NavigatorObserver {
   void _set(Route<dynamic>? route) {
     _hasObservedRoute = true;
     currentRouteName.value = route?.settings.name;
+    popupOnTop.value = route is PopupRoute;
   }
 
   @override
@@ -48,6 +53,7 @@ class RootRouteTracker extends NavigatorObserver {
   void resetForTest() {
     _hasObservedRoute = false;
     currentRouteName.value = null;
+    popupOnTop.value = false;
   }
 }
 

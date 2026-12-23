@@ -3045,6 +3045,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Allow'**
   String get allowButton;
+
+  /// No description provided for @changeReciterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Change reciter'**
+  String get changeReciterLabel;
+
+  /// No description provided for @recentRecitersLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently used'**
+  String get recentRecitersLabel;
+
+  /// No description provided for @allRecitersLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'All reciters'**
+  String get allRecitersLabel;
+
+  /// No description provided for @rewindTenSecondsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Back 10 seconds'**
+  String get rewindTenSecondsTooltip;
+
+  /// No description provided for @forwardTenSecondsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward 10 seconds'**
+  String get forwardTenSecondsTooltip;
 }
 
 class _AppLocalizationsDelegate

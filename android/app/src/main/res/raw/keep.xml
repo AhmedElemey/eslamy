@@ -1,3 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Resources looked up by name at runtime, which release builds would
+     otherwise strip as unused. Without audio_service_*, Android 13+ rejects the
+     media session's buttons and no playback notification ever appears. -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@mipmap/ic_launcher,@drawable/ic_stat_eslamy,@raw/adhan_full" />
+    tools:keep="@mipmap/ic_launcher,@drawable/ic_stat_eslamy,@raw/adhan_full,@drawable/audio_service_*" />

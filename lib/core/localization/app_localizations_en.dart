@@ -1759,4 +1759,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get allowButton => 'Allow';
+
+  @override
+  String get changeReciterLabel => 'Change reciter';
+
+  @override
+  String get recentRecitersLabel => 'Recently used';
+
+  @override
+  String get allRecitersLabel => 'All reciters';
+
+  @override
+  String get rewindTenSecondsTooltip => 'Back 10 seconds';
+
+  @override
+  String get forwardTenSecondsTooltip => 'Forward 10 seconds';
 }

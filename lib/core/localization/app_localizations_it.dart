@@ -1773,4 +1773,19 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get allowButton => 'Consenti';
+
+  @override
+  String get changeReciterLabel => 'Cambia recitatore';
+
+  @override
+  String get recentRecitersLabel => 'Usati di recente';
+
+  @override
+  String get allRecitersLabel => 'Tutti i recitatori';
+
+  @override
+  String get rewindTenSecondsTooltip => 'Indietro di 10 secondi';
+
+  @override
+  String get forwardTenSecondsTooltip => 'Avanti di 10 secondi';
 }

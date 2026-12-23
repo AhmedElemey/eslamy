@@ -285,6 +285,42 @@ final playbackStateProvider = StreamProvider<PlaybackState>((ref) {
   return ref.watch(quranAudioHandlerProvider).playbackState;
 });
 
+/// Whether audio was requested but isn't audible yet.
+bool isPlaybackLoading(PlaybackState? state) =>
+    state?.processingState == AudioProcessingState.loading ||
+    state?.processingState == AudioProcessingState.buffering;
+
+/// Keys of the last few reciters picked, newest first, for switching back
+/// quickly in the reciter picker.
+final recentRecitersProvider =
+    StateNotifierProvider<RecentRecitersNotifier, List<String>>(
+      (ref) => RecentRecitersNotifier(),
+    );
+
+class RecentRecitersNotifier extends StateNotifier<List<String>> {
+  RecentRecitersNotifier() : super(const []) {
+    _restore();
+  }
+
+  static const int _maxRecent = 6;
+
+  Future<void> _restore() async {
+    final saved = await ReciterPreferencesService.loadRecentReciters();
+    if (mounted && state.isEmpty) state = saved;
+  }
+
+  /// Records a switch from [previous] (null if none) to [selected].
+  Future<void> recordSwitch(Reciter? previous, Reciter selected) async {
+    final keys = <String>{
+      selected.relativePath,
+      if (previous != null) previous.relativePath,
+      ...state,
+    };
+    state = keys.take(_maxRecent).toList();
+    await ReciterPreferencesService.saveRecentReciters(state);
+  }
+}
+
 // Selected reciter state with persistence
 final selectedReciterProvider =
     StateNotifierProvider<SelectedReciterNotifier, Reciter?>((ref) {

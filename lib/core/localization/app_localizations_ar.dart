@@ -1762,4 +1762,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get allowButton => 'السماح';
+
+  @override
+  String get changeReciterLabel => 'تغيير القارئ';
+
+  @override
+  String get recentRecitersLabel => 'المستخدمون مؤخرًا';
+
+  @override
+  String get allRecitersLabel => 'كل القراء';
+
+  @override
+  String get rewindTenSecondsTooltip => 'رجوع ١٠ ثوانٍ';
+
+  @override
+  String get forwardTenSecondsTooltip => 'تقديم ١٠ ثوانٍ';
 }
