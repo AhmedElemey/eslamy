@@ -4,8 +4,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/prayer_times.dart';
 import '../../service/location_service.dart';
+import '../../service/prayer_calculator.dart';
 import '../../service/prayer_times_service.dart';
 import '../../../settings/service/settings_database.dart';
+import '../../../settings/presentation/controllers/hijri_adjustment_provider.dart';
 import '../../../settings/presentation/controllers/language_providers.dart';
 import '../../../../core/notifications/notification_service.dart';
 
@@ -15,6 +17,9 @@ enum LocationEnableResult { activated, openedSettings, denied, failed }
 
 class PrayerTimesState {
   final DailyPrayerTimes? timings;
+
+  /// Works out any other day's times for the same place as [timings].
+  final PrayerTimesConfig? config;
   final double? qiblaDirection;
   final bool isLoading;
   final String? error;
@@ -22,6 +27,7 @@ class PrayerTimesState {
 
   const PrayerTimesState({
     this.timings,
+    this.config,
     this.qiblaDirection,
     this.isLoading = false,
     this.error,
@@ -30,6 +36,7 @@ class PrayerTimesState {
 
   PrayerTimesState copyWith({
     DailyPrayerTimes? timings,
+    PrayerTimesConfig? config,
     double? qiblaDirection,
     bool? isLoading,
     String? error,
@@ -37,6 +44,7 @@ class PrayerTimesState {
   }) {
     return PrayerTimesState(
       timings: timings ?? this.timings,
+      config: config ?? this.config,
       qiblaDirection: qiblaDirection ?? this.qiblaDirection,
       isLoading: isLoading ?? this.isLoading,
       error: error,
@@ -48,8 +56,7 @@ class PrayerTimesState {
 
 /// Kept alive for the app lifetime (not autoDispose): both the home card and
 /// the dedicated prayer times / qibla pages read from this one provider, and
-/// re-fetching on every navigation would waste API calls for data that only
-/// changes once a day.
+/// its data only changes once a day.
 class PrayerTimesNotifier extends StateNotifier<PrayerTimesState>
     with WidgetsBindingObserver {
   PrayerTimesNotifier(this._service, this._locationService)
@@ -66,15 +73,8 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState>
   final PrayerTimesService _service;
   final LocationService _locationService;
   Timer? _adhanTick;
-  double? _lastLat;
-  double? _lastLng;
   int _loadSerial = 0;
   int _scheduleSerial = 0;
-
-  /// Tomorrow's timings for [_tomorrowKey]. Kept so that changing an alert
-  /// setting reschedules without another request to the rate-limited API.
-  DailyPrayerTimes? _tomorrow;
-  String? _tomorrowKey;
 
   /// Set when Enable opens system Settings. The next resume reloads times
   /// with whatever permission the user just changed.
@@ -154,48 +154,66 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState>
     final serial = ++_loadSerial;
     state = state.copyWith(isLoading: true, error: null);
     try {
-      double lat;
-      double lng;
-      var fallback = false;
-
-      final position =
-          requestFreshLocation || state.timings == null
-              ? await _locationService.getCurrentPosition()
-              : null;
-
-      if (position != null) {
-        lat = position.latitude;
-        lng = position.longitude;
-      } else {
-        final cached = await _locationService.getCachedPosition();
-        if (cached != null) {
-          (lat, lng) = cached;
-        } else {
-          lat = fallbackLatitude;
-          lng = fallbackLongitude;
-          fallback = true;
+      var location = await _locationService.getCachedPosition();
+      if (requestFreshLocation || state.timings == null) {
+        // A location fix can take many seconds, so show the times of the last
+        // known place meanwhile.
+        if (state.timings == null && location != null) {
+          await _show(location, serial, isLoading: true);
+        }
+        final position = await _locationService.getCurrentPosition();
+        if (position != null) {
+          location = (position.latitude, position.longitude);
         }
       }
 
-      final results = await Future.wait([
-        _service.fetchTimings(latitude: lat, longitude: lng),
-        _service.fetchQiblaDirection(latitude: lat, longitude: lng),
-      ]);
-
-      _lastLat = lat;
-      _lastLng = lng;
-      if (!mounted || serial != _loadSerial) return;
-      state = state.copyWith(
-        timings: results[0] as DailyPrayerTimes,
-        qiblaDirection: results[1] as double,
+      final config = await _show(
+        location ?? (fallbackLatitude, fallbackLongitude),
+        serial,
         isLoading: false,
-        usingFallbackLocation: fallback,
+        fallback: location == null,
       );
-      unawaited(_scheduleAdhan(lat, lng, results[0] as DailyPrayerTimes));
+      if (config != null) unawaited(_scheduleAdhan(config));
     } catch (e) {
       if (!mounted || serial != _loadSerial) return;
       state = state.copyWith(isLoading: false, error: e.toString());
     }
+  }
+
+  /// Puts today's times at [location] in [state], unless a newer [load] has
+  /// started. Returns null in that case.
+  Future<PrayerTimesConfig?> _show(
+    (double, double) location,
+    int serial, {
+    required bool isLoading,
+    bool fallback = false,
+  }) async {
+    final (lat, lng) = location;
+    final config = await _service.configFor(lat, lng);
+    if (!mounted || serial != _loadSerial) return null;
+    state = state.copyWith(
+      timings: config.timesFor(DateTime.now()),
+      config: config,
+      qiblaDirection: PrayerCalculator.qiblaDirection(lat, lng),
+      isLoading: isLoading,
+      usingFallbackLocation: fallback,
+    );
+    return config;
+  }
+
+  /// Reworks the shown times with the saved Hijri adjustment. Not a [load],
+  /// which would discard a location fix that is still being waited for.
+  Future<void> applyHijriAdjustmentChange() async {
+    final current = state.config;
+    if (current == null) return; // The first load reads the setting itself.
+    final config = await _show(
+      (current.latitude, current.longitude),
+      _loadSerial,
+      isLoading: state.isLoading,
+      fallback: state.usingFallbackLocation,
+    );
+    // In some countries Isha is later during Ramadan.
+    if (config != null && !state.isLoading) await _scheduleAdhan(config);
   }
 
   /// Applies an Adhan Alerts on/off change immediately — called when the
@@ -206,7 +224,7 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState>
   /// them (it already checks the saved enabled flag).
   Future<void> applyAdhanEnabledChange(bool enabled) async {
     if (!enabled) {
-      _scheduleSerial++; // Drop any scheduling still waiting on the network.
+      _scheduleSerial++; // Drop any scheduling still in progress.
       await NotificationService().cancelAdhan();
       return;
     }
@@ -216,15 +234,12 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState>
   /// Reschedules with the saved [PrayerAlertPreferences], called when the
   /// user changes a prayer's alert or the reminder in the settings.
   Future<void> applyAlertPreferencesChange() async {
-    final today = state.timings;
-    if (today == null) {
+    final config = state.config;
+    if (config == null) {
       await load();
       return;
     }
-    final cached = await _locationService.getCachedPosition();
-    final lat = _lastLat ?? cached?.$1 ?? fallbackLatitude;
-    final lng = _lastLng ?? cached?.$2 ?? fallbackLongitude;
-    await _scheduleAdhan(lat, lng, today);
+    await _scheduleAdhan(config);
   }
 
   /// Fires an Adhan if a prayer's HH:MM is the current clock minute, and
@@ -232,8 +247,6 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState>
   /// provider is kept alive, so [load] would otherwise never run again).
   Future<void> _onAdhanTick() async {
     try {
-      final enabled = await SettingsDatabase().getAdhanEnabled();
-      if (!enabled) return;
       final timings = state.timings;
       if (timings == null) return;
 
@@ -249,8 +262,10 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState>
         return;
       }
 
+      if (!await SettingsDatabase().getAdhanEnabled()) return;
       await NotificationService().notifyIfPrayerTimeNow(
-        today: _asAdhanMap(timings),
+        date: today,
+        times: timings.alertTimes,
         preferences: await SettingsDatabase().getPrayerAlertPreferences(),
         l10n: await loadStoredLocalizations(),
       );
@@ -259,18 +274,9 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState>
     }
   }
 
-  Map<String, DateTime> _asAdhanMap(DailyPrayerTimes d) => {
-    for (final p in d.prayers)
-      if (p.name != 'Sunrise') p.name: p.time,
-  };
-
-  /// Schedules today + tomorrow's Adhan alerts once timings are known.
+  /// Schedules the coming days' Adhan alerts once the location is known.
   /// Best-effort: failures here must never surface as a prayer-times error.
-  Future<void> _scheduleAdhan(
-    double lat,
-    double lng,
-    DailyPrayerTimes today,
-  ) async {
+  Future<void> _scheduleAdhan(PrayerTimesConfig config) async {
     final serial = ++_scheduleSerial;
     try {
       final enabled = await SettingsDatabase().getAdhanEnabled();
@@ -283,38 +289,12 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState>
       // once the OS has recorded a decision, requesting again is a no-op
       // that doesn't re-show any dialog.
       await NotificationService().requestPermissions();
-      // Fetched separately from `today` (already known) so a rate-limited
-      // or otherwise failed fetch for tomorrow doesn't also throw away the
-      // Adhan alerts we can already schedule for today.
-      final date = DateTime.now().add(const Duration(days: 1));
-      final key = '$lat,$lng,${date.year}-${date.month}-${date.day}';
-      DailyPrayerTimes? tomorrow = _tomorrowKey == key ? _tomorrow : null;
-      try {
-        tomorrow ??= await _service.fetchTimings(
-          latitude: lat,
-          longitude: lng,
-          date: date,
-        );
-        _tomorrow = tomorrow;
-        _tomorrowKey = key;
-      } catch (e, st) {
-        debugPrint('Adhan: failed to fetch tomorrow\'s timings: $e\n$st');
-        unawaited(
-          FirebaseCrashlytics.instance.recordError(
-            e,
-            st,
-            reason: 'Adhan: failed to fetch tomorrow\'s timings',
-            fatal: false,
-          ),
-        );
-      }
       final preferences = await SettingsDatabase().getPrayerAlertPreferences();
       final l10n = await loadStoredLocalizations();
       // A newer change (or switching alerts off) has taken over meanwhile.
       if (serial != _scheduleSerial) return;
       await NotificationService().scheduleAdhan(
-        today: _asAdhanMap(today),
-        tomorrow: tomorrow == null ? {} : _asAdhanMap(tomorrow),
+        days: config.alertDays(NotificationService.scheduledDays),
         preferences: preferences,
         l10n: l10n,
       );
@@ -340,5 +320,9 @@ final prayerTimesProvider =
     StateNotifierProvider<PrayerTimesNotifier, PrayerTimesState>((ref) {
       final service = ref.watch(prayerTimesServiceProvider);
       final locationService = ref.watch(locationServiceProvider);
-      return PrayerTimesNotifier(service, locationService);
+      final notifier = PrayerTimesNotifier(service, locationService);
+      ref.listen(hijriAdjustmentProvider, (_, _) {
+        unawaited(notifier.applyHijriAdjustmentChange());
+      });
+      return notifier;
     });

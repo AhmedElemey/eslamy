@@ -1,229 +1,87 @@
-import 'dart:convert';
-import 'dart:typed_data';
-
-import 'package:dio/dio.dart';
-import 'package:eslamy/core/network/request_controller.dart';
-import 'package:eslamy/features/hijri_calendar/models/hijri_models.dart';
+import 'package:eslamy/core/hijri/umm_al_qura.dart';
+import 'package:eslamy/features/hijri_calendar/presentation/controllers/hijri_calendar_providers.dart';
 import 'package:eslamy/features/hijri_calendar/service/hijri_calendar_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Responds with a fixed status/body for every request, without touching
-/// the network, and records the [RequestOptions] each call was made with so
-/// tests can assert on the URL path built by the service.
-class _StubAdapter implements HttpClientAdapter {
-  _StubAdapter(this.responses);
-
-  final List<ResponseBody Function()> responses;
-  int callCount = 0;
-  final List<RequestOptions> capturedRequests = [];
-
-  @override
-  Future<ResponseBody> fetch(
-    RequestOptions options,
-    Stream<Uint8List>? requestStream,
-    Future<void>? cancelFuture,
-  ) async {
-    capturedRequests.add(options);
-    final response = responses[callCount.clamp(0, responses.length - 1)]();
-    callCount++;
-    return response;
-  }
-
-  @override
-  void close({bool force = false}) {}
-}
-
-class _ServiceWithAdapter {
-  _ServiceWithAdapter(this.service, this.adapter);
-
-  final HijriCalendarService service;
-  final _StubAdapter adapter;
-}
-
-_ServiceWithAdapter _serviceWith(List<ResponseBody Function()> responses) {
-  final adapter = _StubAdapter(responses);
-  final dio = Dio()..httpClientAdapter = adapter;
-  return _ServiceWithAdapter(
-    HijriCalendarService(requests: RequestController(dio)),
-    adapter,
-  );
-}
-
-ResponseBody _jsonResponse(Map<String, dynamic> body) =>
-    ResponseBody.fromString(
-      jsonEncode(body),
-      200,
-      headers: {
-        Headers.contentTypeHeader: ['application/json'],
-      },
-    );
-
-String _dmy(DateTime d) =>
-    '${d.day.toString().padLeft(2, '0')}-${d.month.toString().padLeft(2, '0')}-${d.year}';
-
 void main() {
-  group('HijriCalendarService.fetchTodayHijri', () {
-    test('hits /v1/gToH/<today DD-MM-YYYY> and parses data.hijri', () async {
-      final harness = _serviceWith([
-        () => _jsonResponse({
-          'data': {
-            'hijri': {
-              'day': '10',
-              'month': {'number': 3, 'en': 'Rabi al-Thani'},
-              'year': '1447',
-            },
-          },
-        }),
-      ]);
+  group('UmmAlQura', () {
+    // Published by api.aladhan.com.
+    final published = {
+      DateTime(2026, 12, 23): (year: 1448, month: 7, day: 14),
+      DateTime(2027, 2, 1): (year: 1448, month: 8, day: 24),
+      DateTime(2027, 2, 8): (year: 1448, month: 9, day: 1),
+      DateTime(2027, 2, 28): (year: 1448, month: 9, day: 21),
+      DateTime(2027, 4, 15): (year: 1448, month: 11, day: 8),
+      DateTime(2027, 6, 21): (year: 1449, month: 1, day: 16),
+      DateTime(2027, 8, 5): (year: 1449, month: 3, day: 3),
+      DateTime(2027, 10, 15): (year: 1449, month: 5, day: 15),
+    };
 
-      final result = await harness.service.fetchTodayHijri();
-
-      expect(result.day, 10);
-      expect(result.month, 3);
-      expect(result.monthName, 'Rabi al-Thani');
-      expect(result.year, 1447);
-
-      final uri = harness.adapter.capturedRequests.single.uri;
-      expect(uri.host, 'api.aladhan.com');
-      expect(uri.path, '/v1/gToH/${_dmy(DateTime.now())}');
-    });
-  });
-
-  group('HijriCalendarService.fetchMonthCalendar', () {
-    test(
-      'hits /v1/gToHCalendar/<month>/<year> and parses each day in order',
-      () async {
-        final harness = _serviceWith([
-          () => _jsonResponse({
-            'data': [
-              {
-                'gregorian': {
-                  'day': '01',
-                  'month': {'number': 9},
-                  'year': '2026',
-                },
-                'hijri': {
-                  'day': '19',
-                  'month': {'number': 2, 'en': 'Safar'},
-                  'year': '1447',
-                },
-              },
-              {
-                'gregorian': {
-                  'day': '02',
-                  'month': {'number': 9},
-                  'year': '2026',
-                },
-                'hijri': {
-                  'day': '20',
-                  'month': {'number': 2, 'en': 'Safar'},
-                  'year': '1447',
-                },
-              },
-              {
-                'gregorian': {
-                  'day': '03',
-                  'month': {'number': 9},
-                  'year': '2026',
-                },
-                'hijri': {
-                  'day': '21',
-                  'month': {'number': 2, 'en': 'Safar'},
-                  'year': '1447',
-                },
-              },
-            ],
-          }),
-        ]);
-
-        final result = await harness.service.fetchMonthCalendar(
-          gregorianMonth: 9,
-          gregorianYear: 2026,
-        );
-
-        expect(result, hasLength(3));
-        expect(result.map((d) => d.gregorian), [
-          DateTime(2026, 9, 1),
-          DateTime(2026, 9, 2),
-          DateTime(2026, 9, 3),
-        ]);
-        expect(result.map((d) => d.hijriDay), [19, 20, 21]);
-        expect(result.every((d) => d.hijriMonth == 2), isTrue);
-        expect(result.every((d) => d.hijriMonthName == 'Safar'), isTrue);
-        expect(result.every((d) => d.hijriYear == 1447), isTrue);
-
-        final uri = harness.adapter.capturedRequests.single.uri;
-        expect(uri.path, '/v1/gToHCalendar/9/2026');
-      },
-    );
-  });
-
-  group('HijriCalendarService.hijriToGregorian', () {
-    test(
-      'hits /v1/hToG/<DD-MM-YYYY hijri> and parses data.gregorian into a DateTime',
-      () async {
-        final harness = _serviceWith([
-          () => _jsonResponse({
-            'data': {
-              'gregorian': {
-                'day': '15',
-                'month': {'number': 3},
-                'year': '2027',
-              },
-            },
-          }),
-        ]);
-
-        final result = await harness.service.hijriToGregorian(
-          day: 1,
-          month: 9,
-          year: 1449,
-        );
-
-        expect(result, DateTime(2027, 3, 15));
-
-        final uri = harness.adapter.capturedRequests.single.uri;
-        expect(uri.path, '/v1/hToG/01-09-1449');
-      },
-    );
-  });
-
-  group('model fromJson', () {
-    test('HijriDate.fromJson reads day/year as ints from string fields', () {
-      final date = HijriDate.fromJson({
-        'day': '05',
-        'month': {'number': 12, 'en': 'Dhu al-Hijjah'},
-        'year': '1446',
+    test('matches published dates in both directions', () {
+      published.forEach((date, hijri) {
+        expect(UmmAlQura.fromGregorian(date), hijri);
+        expect(UmmAlQura.toGregorian(hijri.year, hijri.month, hijri.day), date);
       });
-
-      expect(date.day, 5);
-      expect(date.month, 12);
-      expect(date.monthName, 'Dhu al-Hijjah');
-      expect(date.year, 1446);
     });
 
-    test(
-      'HijriCalendarDay.fromJson builds the gregorian DateTime from string parts',
-      () {
-        final day = HijriCalendarDay.fromJson({
-          'gregorian': {
-            'day': '07',
-            'month': {'number': 1},
-            'year': '2026',
-          },
-          'hijri': {
-            'day': '25',
-            'month': {'number': 6, 'en': 'Jumada al-Thani'},
-            'year': '1447',
-          },
-        });
+    test('an adjustment moves the Hijri date ahead and the month start '
+        'back', () {
+      expect(UmmAlQura.fromGregorian(DateTime(2027, 2, 7), adjustment: 1), (
+        year: 1448,
+        month: 9,
+        day: 1,
+      ));
+      expect(
+        UmmAlQura.toGregorian(1448, 9, 1, adjustment: 1),
+        DateTime(2027, 2, 7),
+      );
+    });
 
-        expect(day.gregorian, DateTime(2026, 1, 7));
-        expect(day.hijriDay, 25);
-        expect(day.hijriMonth, 6);
-        expect(day.hijriMonthName, 'Jumada al-Thani');
-        expect(day.hijriYear, 1447);
-      },
+    test('every day of the table converts back to itself', () {
+      for (
+        var date = DateTime.utc(2023, 7, 19);
+        date.year < 2077;
+        date = date.add(const Duration(days: 1))
+      ) {
+        final h = UmmAlQura.fromGregorian(date);
+        final back = UmmAlQura.toGregorian(h.year, h.month, h.day);
+        expect(daysBetween(date, back), 0);
+      }
+    });
+
+    test('dates outside the table do not throw', () {
+      UmmAlQura.fromGregorian(DateTime(1990));
+      UmmAlQura.fromGregorian(DateTime(2100));
+      UmmAlQura.toGregorian(1600, 1, 1);
+    });
+  });
+
+  test('month calendar covers the whole Gregorian month', () {
+    final days = const HijriCalendarService().monthCalendar(
+      gregorianMonth: 2,
+      gregorianYear: 2027,
     );
+    expect(days, hasLength(28));
+    expect(days[6].hijriDay, 30);
+    expect(days[7].hijriDay, 1);
+    expect(days[7].hijriMonth, 9);
+    expect(days[7].gregorian, DateTime(2027, 2, 8));
+  });
+
+  test('calendar opens on this month, lists upcoming occasions soonest first '
+      'and pages across years', () {
+    final notifier = HijriCalendarNotifier(const HijriCalendarService());
+    addTearDown(notifier.dispose);
+    final now = DateTime.now();
+    expect(notifier.state.viewMonth, now.month);
+    expect(notifier.state.todayHijri, isNotNull);
+    final remaining = notifier.state.upcoming.map((u) => u.daysRemaining);
+    expect(remaining, hasLength(8));
+    expect(remaining, everyElement(inInclusiveRange(0, 356)));
+    expect(remaining, [...remaining]..sort());
+
+    notifier.goToMonth(12);
+    expect(notifier.state.viewYear, now.year + 1);
+    expect(notifier.state.viewMonth, now.month);
   });
 }

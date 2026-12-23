@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite/sqflite.dart';
 
 import 'package:eslamy/core/localization/app_localizations.dart';
-import 'package:eslamy/core/network/request_controller.dart';
 import 'package:eslamy/core/notifications/prayer_alert_preferences.dart';
 import 'package:eslamy/features/prayer_times/presentation/controllers/prayer_times_providers.dart';
 import 'package:eslamy/features/prayer_times/presentation/pages/prayer_notifications_page.dart';
@@ -20,11 +18,7 @@ import '../../support/sqflite_ffi_setup.dart';
 
 /// Counts reschedule requests instead of touching the network or platform.
 class _FakeNotifier extends PrayerTimesNotifier {
-  _FakeNotifier()
-    : super(
-        PrayerTimesService(requests: RequestController(Dio())),
-        LocationService(),
-      );
+  _FakeNotifier() : super(PrayerTimesService(), LocationService());
 
   int reschedules = 0;
 

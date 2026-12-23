@@ -1,8 +1,7 @@
 import '../../../core/localization/app_localizations.dart';
 
-/// Fixed Hijri-calendar occasions. Deliberately not sourced from AlAdhan's
-/// per-day `holidays` field, which also lists minor/regional observances —
-/// this is a small curated list of the major ones apps commonly surface.
+/// Fixed Hijri-calendar occasions: a small curated list of the major ones
+/// apps commonly surface, leaving out minor and regional observances.
 class IslamicHoliday {
   final String nameEn;
   final String Function(AppLocalizations l10n) localizedName;
