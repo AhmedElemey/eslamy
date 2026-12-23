@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="eslamy_prayer_widget_label">Orari di preghiera</string>
+    <string name="eslamy_prayer_widget_description">Le cinque preghiere, la prossima con conto alla rovescia, la data e la tua città</string>
+    <string name="eslamy_widget_label">Versetto, dua e preghiera</string>
+    <string name="eslamy_widget_description">Alterna la prossima preghiera, il versetto e la dua del giorno e la data Hijri</string>
+    <string name="eslamy_widget_next">Avanti</string>
+    <string name="eslamy_widget_empty">Apri l\'app una volta per riempire il widget</string>
+</resources>

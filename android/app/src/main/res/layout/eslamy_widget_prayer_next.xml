@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The next prayer in the row. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_weight="1"
+    android:background="@drawable/eslamy_widget_pill_active"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingVertical="4dp">
+    <ImageView
+        android:id="@+id/eslamy_widget_prayer_icon"
+        android:layout_width="15dp"
+        android:layout_height="15dp"
+        android:layout_marginBottom="1dp"
+        android:importantForAccessibility="no"
+        android:tint="@color/eslamy_widget_on_gold" />
+    <TextView
+        android:id="@+id/eslamy_widget_prayer_name"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:textColor="@color/eslamy_widget_on_gold"
+        android:textSize="11sp" />
+    <TextView
+        android:id="@+id/eslamy_widget_prayer_time"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:textColor="@color/eslamy_widget_on_gold"
+        android:textSize="13sp"
+        android:fontFamily="sans-serif-medium" />
+</LinearLayout>

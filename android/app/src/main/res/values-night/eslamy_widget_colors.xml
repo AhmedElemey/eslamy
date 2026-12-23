@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home-screen widget in dark mode: near-black green (AppColors.bgDark), with
+     a faint edge so the card stays visible on a black wallpaper. -->
+<resources>
+    <color name="eslamy_widget_card_start">#182A24</color>
+    <color name="eslamy_widget_card_end">#0A1311</color>
+    <color name="eslamy_widget_edge">#1FFFFFFF</color>
+    <color name="eslamy_widget_ink">#F1F5F3</color>
+    <color name="eslamy_widget_muted">#9DB0A9</color>
+    <color name="eslamy_widget_band">#12FFFFFF</color>
+    <color name="eslamy_widget_glass">#1AFFFFFF</color>
+</resources>

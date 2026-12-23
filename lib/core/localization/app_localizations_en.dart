@@ -209,6 +209,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetNextPrayerTitle => 'NEXT PRAYER';
 
   @override
+  String widgetTimeLeft(String time) {
+    return '$time left';
+  }
+
+  @override
+  String get widgetAddToHomeScreen => 'Add to home screen';
+
+  @override
+  String get widgetAddPrayerTimes => 'Prayer times';
+
+  @override
+  String get widgetAddRotating => 'Rotating';
+
+  @override
   String get widgetHijriDateTitle => 'TODAY\'S HIJRI DATE';
 
   @override

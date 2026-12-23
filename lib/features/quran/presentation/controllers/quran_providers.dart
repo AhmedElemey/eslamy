@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../service/ayah_of_the_day_service.dart';
@@ -463,9 +462,7 @@ final ayahOfTheDayProvider = FutureProvider<AyahOfTheDay>((ref) async {
 
   try {
     final chapters = await apiService.getChapters();
-    final random = Random(int.parse(todayKey.replaceAll('-', '')));
-    final chapter = chapters[random.nextInt(chapters.length)];
-    final verseNumber = 1 + random.nextInt(chapter.numberOfAyahs);
+    final (chapter, verseNumber) = pickAyahForDay(chapters, todayKey);
 
     final verse = await apiService.getVerse(chapter.number, verseNumber);
     // The ayah itself is on the device; only its translation may need the

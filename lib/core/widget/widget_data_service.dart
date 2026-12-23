@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:flutter/services.dart';
 import 'package:home_widget/home_widget.dart';
 
 import 'widget_content.dart';
@@ -17,116 +20,124 @@ class WidgetDataService {
   /// Runner.entitlements and EslamyWidgetExtension.entitlements.
   static const String _appGroupId = 'group.com.eslamy.eslamy';
 
-  /// Must match EslamyWidgetProvider's class name (Android). Android has no
-  /// Lock Screen widget surface, so it only ever gets the one home-screen
-  /// widget regardless of content kind.
-  static const String _androidProviderName = 'EslamyWidgetProvider';
+  /// Class names of the two Android widgets: the one that rotates between the
+  /// content kinds, and the one with prayer times only.
+  static const String _androidRotating = 'EslamyWidgetProvider';
+  static const String _androidPrayer = 'EslamyPrayerWidgetProvider';
 
-  /// Every distinct iOS `kind:` string that reads `widget_<prefix>_*` keys —
-  /// the rotating home-screen widget (reads all prefixes) plus one
-  /// single-purpose Lock Screen widget per content kind (see
-  /// EslamyWidgetBundle.swift). All must be reloaded whenever that prefix's
-  /// data changes, since WidgetKit only reloads the exact kind you name.
-  static const Map<String, List<String>> _iosKindsByPrefix = {
-    'prayer': ['EslamyWidget', 'EslamyPrayerLockWidget'],
-    'ayah': ['EslamyWidget', 'EslamyAyahLockWidget'],
-    'dua': ['EslamyWidget', 'EslamyDuaLockWidget'],
-    'hijri': ['EslamyWidget', 'EslamyHijriLockWidget'],
+  static const _place = MethodChannel('com.eslamy.eslamy/place');
+
+  /// Extra iOS `kind:` strings that show one content kind on the Lock Screen
+  /// (see EslamyWidgetBundle.swift). WidgetKit only reloads the exact kind you
+  /// name.
+  static const Map<WidgetContentKind, String> _iosLockScreenKinds = {
+    WidgetContentKind.prayer: 'EslamyPrayerLockWidget',
+    WidgetContentKind.ayah: 'EslamyAyahLockWidget',
+    WidgetContentKind.dua: 'EslamyDuaLockWidget',
+    WidgetContentKind.hijri: 'EslamyHijriLockWidget',
   };
 
-  static Future<void> pushPrayer({
-    required String kicker,
-    required String primary,
-    required String secondary,
-  }) => _push('prayer', kicker: kicker, primary: primary, secondary: secondary);
+  /// What was last written, so that unchanged data doesn't redraw the widget.
+  static final Map<String, Object> _written = {};
 
-  static Future<void> pushAyah({
-    required String kicker,
-    required String primary,
-    required String secondary,
-  }) => _push('ayah', kicker: kicker, primary: primary, secondary: secondary);
+  /// The coming days' content for the Android widget, see WidgetTimeline.
+  static Future<void> pushTimeline(String timeline) async {
+    if (await _save({'widget_timeline': timeline})) await _update();
+  }
 
-  static Future<void> pushDua({
-    required String kicker,
-    required String primary,
-    required String secondary,
-  }) => _push('dua', kicker: kicker, primary: primary, secondary: secondary);
+  /// One content kind's current text, which is all the iOS widgets read.
+  static Future<void> pushIosContent(WidgetContent content) async {
+    final prefix = 'widget_${content.kind.storageKey}';
+    final changed = await _save({
+      '${prefix}_kicker': content.kicker,
+      '${prefix}_primary': content.primary,
+      '${prefix}_secondary': content.secondary,
+    });
+    if (!changed) return;
+    await _update();
+    await _update(iOSName: _iosLockScreenKinds[content.kind]!);
+  }
 
-  /// Today's Hijri date — feeds both the rotating home-screen widget and the
-  /// dedicated Hijri Lock Screen widget.
-  static Future<void> pushHijri({
-    required String kicker,
-    required String primary,
-    required String secondary,
-  }) => _push('hijri', kicker: kicker, primary: primary, secondary: secondary);
-
-  /// Feeds the Android home-screen widget's dedicated Prayer-kind layout
-  /// (eslamy_widget_prayer_layout.xml) — the 5-column "today's schedule"
-  /// row with the current/next prayer highlighted, plus [date] (today's
-  /// real Gregorian date, e.g. "Sat 22 Aug") shown in the header row. iOS
-  /// doesn't render any of this yet, but `EslamyWidget` is still reloaded
-  /// so it stays consistent with every other push in this class.
-  static Future<void> pushPrayerSchedule(
+  /// The iOS prayer card's 5-column schedule row, plus [date] for its header.
+  static Future<void> pushIosPrayerSchedule(
     List<PrayerScheduleEntry> entries, {
     required String date,
   }) async {
-    await HomeWidget.setAppGroupId(_appGroupId);
-    await HomeWidget.saveWidgetData<String>(
-      'widget_prayer_names',
-      entries.map((e) => e.name).join(','),
-    );
-    await HomeWidget.saveWidgetData<String>(
-      'widget_prayer_times',
-      entries.map((e) => e.time).join(','),
-    );
-    await HomeWidget.saveWidgetData<int>(
-      'widget_prayer_next_index',
-      entries.indexWhere((e) => e.isNext),
-    );
-    await HomeWidget.saveWidgetData<String>('widget_prayer_date', date);
-    await HomeWidget.updateWidget(
-      androidName: _androidProviderName,
-      iOSName: 'EslamyWidget',
-    );
+    final changed = await _save({
+      'widget_prayer_names': entries.map((e) => e.name).join(','),
+      'widget_prayer_times': entries.map((e) => e.time).join(','),
+      'widget_prayer_next_index': entries.indexWhere((e) => e.isNext),
+      'widget_prayer_date': date,
+    });
+    if (changed) await _update();
   }
 
   /// Tells the native rotating home-screen widget which kinds the user has
   /// switched on (see WidgetCustomizationPage) and their rotation order.
-  /// Only reloads `EslamyWidget` — the single-purpose Lock Screen widgets
-  /// each show one kind regardless of this setting, so they don't need it.
   static Future<void> pushEnabledKinds(List<WidgetContentKind> kinds) async {
-    await HomeWidget.setAppGroupId(_appGroupId);
-    await HomeWidget.saveWidgetData<String>(
-      'widget_enabled_kinds',
-      kinds.map((k) => k.storageKey).join(','),
-    );
-    await HomeWidget.updateWidget(
-      androidName: _androidProviderName,
-      iOSName: 'EslamyWidget',
-    );
+    final changed = await _save({
+      'widget_enabled_kinds': kinds.map((k) => k.storageKey).join(','),
+    });
+    if (changed) await _update();
   }
 
-  static Future<void> _push(
-    String prefix, {
-    required String kicker,
-    required String primary,
-    required String secondary,
-  }) async {
-    await HomeWidget.setAppGroupId(_appGroupId);
-    await HomeWidget.saveWidgetData<String>('widget_${prefix}_kicker', kicker);
-    await HomeWidget.saveWidgetData<String>(
-      'widget_${prefix}_primary',
-      primary,
-    );
-    await HomeWidget.saveWidgetData<String>(
-      'widget_${prefix}_secondary',
-      secondary,
-    );
-    for (final iosKind in _iosKindsByPrefix[prefix]!) {
-      await HomeWidget.updateWidget(
-        androidName: _androidProviderName,
-        iOSName: iosKind,
+  /// Whether the launcher lets the app offer its widget for the home screen.
+  static Future<bool> canAddToHomeScreen() async =>
+      Platform.isAndroid &&
+      (await HomeWidget.isRequestPinWidgetSupported() ?? false);
+
+  /// Opens the launcher's own "add this widget" dialog, for the widget with
+  /// prayer times only or for the rotating one.
+  static Future<void> addToHomeScreen({required bool prayerOnly}) =>
+      HomeWidget.requestPinWidget(
+        androidName: prayerOnly ? _androidPrayer : _androidRotating,
       );
+
+  /// Gives the Android widgets the name of the city the prayer times are for.
+  /// The phone's geocoder needs the internet, so a name that was found is kept
+  /// until the place or the [language] changes.
+  static Future<void> pushCity(
+    double latitude,
+    double longitude,
+    String language,
+  ) async {
+    final place =
+        '${latitude.toStringAsFixed(2)},${longitude.toStringAsFixed(2)},$language';
+    if (await HomeWidget.getWidgetData<String>('widget_city_place') == place) {
+      return;
+    }
+    final city = await _place.invokeMethod<String>('cityName', {
+      'latitude': latitude,
+      'longitude': longitude,
+      'language': language,
+    });
+    final changed = await _save({
+      'widget_city': city ?? '',
+      'widget_city_place': city == null ? '' : place,
+    });
+    if (changed) await _update();
+  }
+
+  /// Saves the [values] that changed and says whether any did.
+  static Future<bool> _save(Map<String, Object> values) async {
+    await HomeWidget.setAppGroupId(_appGroupId);
+    var changed = false;
+    for (final MapEntry(:key, :value) in values.entries) {
+      if (_written[key] == value) continue;
+      await HomeWidget.saveWidgetData<Object>(key, value);
+      _written[key] = value;
+      changed = true;
+    }
+    return changed;
+  }
+
+  static Future<void> _update({String iOSName = 'EslamyWidget'}) async {
+    if (!Platform.isAndroid) {
+      await HomeWidget.updateWidget(iOSName: iOSName);
+      return;
+    }
+    for (final name in const [_androidRotating, _androidPrayer]) {
+      await HomeWidget.updateWidget(androidName: name);
     }
   }
 }

@@ -211,6 +211,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get widgetNextPrayerTitle => 'الصلاة القادمة';
 
   @override
+  String widgetTimeLeft(String time) {
+    return 'باقي $time';
+  }
+
+  @override
+  String get widgetAddToHomeScreen => 'إضافة إلى الشاشة الرئيسية';
+
+  @override
+  String get widgetAddPrayerTimes => 'مواقيت الصلاة';
+
+  @override
+  String get widgetAddRotating => 'متنوّع';
+
+  @override
   String get widgetHijriDateTitle => 'التاريخ الهجري اليوم';
 
   @override
