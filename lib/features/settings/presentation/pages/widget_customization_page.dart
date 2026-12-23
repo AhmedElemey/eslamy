@@ -265,6 +265,7 @@ class _AddToHomeScreenButtonState extends State<_AddToHomeScreenButton> {
 
 /// Mirrors the Android widget (eslamy_widget_layout.xml and
 /// eslamy_widget_prayer_layout.xml): emerald card, gold for what is next.
+/// Like the widget, it follows the phone's dark mode, not the app's theme.
 class _WidgetPreview extends StatelessWidget {
   const _WidgetPreview({
     required this.content,
@@ -283,16 +284,22 @@ class _WidgetPreview extends StatelessWidget {
     final arabicText =
         content.kind == WidgetContentKind.ayah ||
         content.kind == WidgetContentKind.dua;
+    final dark =
+        MediaQuery.platformBrightnessOf(context) == Brightness.dark;
     return Container(
       width: double.infinity,
       constraints: const BoxConstraints(minHeight: 96),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(26),
-        gradient: const LinearGradient(
+        border: dark ? Border.all(color: const Color(0x1FFFFFFF)) : null,
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF0F6B54), Color(0xFF0A3B31)],
+          colors:
+              dark
+                  ? const [Color(0xFF182A24), Color(0xFF0A1311)]
+                  : const [Color(0xFF0F6B54), Color(0xFF0A3B31)],
         ),
       ),
       child: Column(
@@ -348,7 +355,7 @@ class _WidgetPreview extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(3),
               decoration: BoxDecoration(
-                color: const Color(0x38000000),
+                color: dark ? const Color(0x12FFFFFF) : const Color(0x38000000),
                 borderRadius: BorderRadius.circular(17),
               ),
               child: Row(

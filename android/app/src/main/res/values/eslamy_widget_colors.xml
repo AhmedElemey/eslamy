@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Home-screen widget: the app's emerald and gold (AppColors), the same in
-     light and dark mode because it sits on the user's wallpaper. -->
+<!-- Home-screen widget: the app's emerald and gold (AppColors). The dark-mode
+     set is in values-night. -->
 <resources>
     <color name="eslamy_widget_card_start">#0F6B54</color>
     <color name="eslamy_widget_card_end">#0A3B31</color>
+    <color name="eslamy_widget_edge">#00000000</color>
     <color name="eslamy_widget_ink">#FFFFFF</color>
     <color name="eslamy_widget_muted">#B7D5CA</color>
     <color name="eslamy_widget_gold">#E8C170</color>
