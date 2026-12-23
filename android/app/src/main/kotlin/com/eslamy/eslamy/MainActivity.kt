@@ -88,11 +88,24 @@ class MainActivity : AudioServiceActivity() {
                 Geocoder(applicationContext, locale)
                     .getFromLocation(latitude, longitude, 1)
                     ?.firstOrNull()
-                    ?.let { it.locality ?: it.subAdminArea ?: it.adminArea }
+                    ?.let { address ->
+                        val names = listOfNotNull(
+                            address.locality,
+                            address.subAdminArea,
+                            address.adminArea,
+                        )
+                        // Some places only have an Arabic name at the first level,
+                        // whatever language is asked for.
+                        val arabic = locale.language == "ar"
+                        names.firstOrNull { hasArabic(it) == arabic } ?: names.firstOrNull()
+                    }
             }.getOrNull()
             runOnUiThread { result.success(city) }
         }
     }
+
+    private fun hasArabic(text: String) =
+        text.any { Character.UnicodeBlock.of(it) == Character.UnicodeBlock.ARABIC }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
