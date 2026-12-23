@@ -38,6 +38,7 @@ def media(tag):
     print(f'--- {tag}:',state(),'| NOTIF','YES' if yes else 'no','|',re.findall(r'isForeground=\w+',s)[:1],flush=True)
 def launch(w): sh(f'monkey -p {P} -c android.intent.category.LAUNCHER 1'); time.sleep(w)
 def key(k): sh('cmd media_session dispatch '+k); time.sleep(3)
+# MAIN
 subprocess.run(['adb','install','-g','apk/app-release.apk'])
 sh(f'appops set {P} SCHEDULE_EXACT_ALARM allow'); sh('logcat -c'); launch(40)
 def openq(name):
