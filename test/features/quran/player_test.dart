@@ -14,6 +14,7 @@ import 'package:eslamy/features/home/presentation/widgets/continue_listening_car
 import 'package:eslamy/features/quran/models/listening_progress.dart';
 import 'package:eslamy/features/quran/models/quran_models.dart';
 import 'package:eslamy/features/quran/presentation/controllers/quran_providers.dart';
+import 'package:eslamy/features/quran/presentation/pages/quran_now_playing_page.dart';
 import 'package:eslamy/features/quran/presentation/widgets/quran_mini_player_bar.dart';
 import 'package:eslamy/features/quran/presentation/widgets/reciter_selection_widget.dart';
 import 'package:eslamy/features/quran/service/player_preferences_service.dart';
@@ -136,6 +137,18 @@ void main() {
     expect(handler.sleepTimer.value, isNull);
   });
 
+  test('repeating and sleeping at the end replace each other', () {
+    final handler = QuranAudioHandler();
+    handler.sleepAtEndOfTrack();
+    handler.setRepeatsLeft(2);
+    expect(handler.sleepTimer.value, isNull);
+    expect(handler.repeatsLeft.value, 2);
+
+    handler.sleepAtEndOfTrack();
+    expect(handler.repeatsLeft.value, 0);
+    expect(handler.sleepTimer.value, isNotNull);
+  });
+
   group('player UI', () {
     late QuranAudioHandler handler;
 
@@ -166,6 +179,36 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('الكهف'), findsOneWidget);
     });
+
+    for (final size in const [Size(320, 568), Size(360, 780)]) {
+      testWidgets('repeat is chosen from the player at $size', (tester) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          _app(handler, home: const QuranNowPlayingPage()),
+        );
+        await tester.pump(const Duration(seconds: 1));
+        Future<void> choose(String current, String option) async {
+          await tester.tap(find.text(current));
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 1));
+          await tester.tap(find.text(option));
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 1));
+        }
+
+        await choose('تكرار', 'مرتين');
+        expect(handler.repeatsLeft.value, 2);
+        await choose('مرتين', 'مرة واحدة');
+        expect(handler.repeatsLeft.value, 1);
+        await choose('مرة', 'تكرار على طول');
+        expect(handler.repeatsLeft.value, isNull);
+        await choose('على طول', 'بدون تكرار');
+        expect(handler.repeatsLeft.value, 0);
+        expect(find.text('تكرار'), findsOneWidget);
+      });
+    }
 
     testWidgets('picker finds a reciter typed without hamza and remembers '
         'the previous one', (tester) async {

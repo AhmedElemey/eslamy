@@ -4026,6 +4026,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove from favorite reciters'**
   String get removeFavoriteReciterTooltip;
+
+  /// No description provided for @repeatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get repeatLabel;
+
+  /// No description provided for @repeatSurahTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat the surah'**
+  String get repeatSurahTitle;
+
+  /// No description provided for @repeatRangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat the selected ayahs'**
+  String get repeatRangeTitle;
+
+  /// No description provided for @repeatOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t repeat'**
+  String get repeatOff;
+
+  /// No description provided for @repeatTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'{times, plural, =1{Once more} =2{Twice more} other{{times} more times}}'**
+  String repeatTimes(int times);
+
+  /// No description provided for @repeatTimesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{times}×'**
+  String repeatTimesShort(int times);
+
+  /// No description provided for @repeatForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep repeating'**
+  String get repeatForever;
+
+  /// No description provided for @repeatForeverShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Always'**
+  String get repeatForeverShort;
 }
 
 class _AppLocalizationsDelegate
