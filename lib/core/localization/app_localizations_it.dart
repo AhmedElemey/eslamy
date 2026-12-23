@@ -1978,7 +1978,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get backupSaveBody =>
-      'Preferiti, memorizzazione, costanza, tasbih, punto di lettura e impostazioni in un unico file. Conservalo fuori da questo telefono, ad esempio su Google Drive.';
+      'Preferiti, segnalibri, khatma, memorizzazione, registro delle preghiere, costanza, tasbih, punto di lettura e impostazioni in un unico file. Conservalo fuori da questo telefono, ad esempio su Google Drive.';
 
   @override
   String get backupSaveAction => 'Salva il file di backup';

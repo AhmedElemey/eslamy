@@ -1963,7 +1963,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backupSaveBody =>
-      'المفضلة والحفظ والمداومة والتسبيح وموضع القراءة والإعدادات في ملف واحد. احتفظ به خارج الموبايل، مثل Google Drive.';
+      'المفضلة والآيات المحفوظة والختمة والحفظ ومتابعة الصلوات والمداومة والتسبيح وموضع القراءة والإعدادات في ملف واحد. احتفظ به خارج الموبايل، مثل Google Drive.';
 
   @override
   String get backupSaveAction => 'حفظ ملف النسخة';

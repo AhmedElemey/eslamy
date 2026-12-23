@@ -1961,7 +1961,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupSaveBody =>
-      'Your favorites, memorization, streak, tasbih, reading position and settings go into one file. Keep it somewhere outside this phone, such as Google Drive.';
+      'Your favorites, bookmarks, khatma, memorization, prayer log, streak, tasbih, reading position and settings go into one file. Keep it somewhere outside this phone, such as Google Drive.';
 
   @override
   String get backupSaveAction => 'Save backup file';

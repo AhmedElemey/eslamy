@@ -3376,7 +3376,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupSaveBody.
   ///
   /// In en, this message translates to:
-  /// **'Your favorites, memorization, streak, tasbih, reading position and settings go into one file. Keep it somewhere outside this phone, such as Google Drive.'**
+  /// **'Your favorites, bookmarks, khatma, memorization, prayer log, streak, tasbih, reading position and settings go into one file. Keep it somewhere outside this phone, such as Google Drive.'**
   String get backupSaveBody;
 
   /// No description provided for @backupSaveAction.

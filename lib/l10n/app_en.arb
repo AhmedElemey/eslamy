@@ -668,7 +668,7 @@
   "backupTitle": "Backup",
   "backupSettingsDescription": "Save your data to a file or bring it back",
   "backupSaveTitle": "Save a copy",
-  "backupSaveBody": "Your favorites, memorization, streak, tasbih, reading position and settings go into one file. Keep it somewhere outside this phone, such as Google Drive.",
+  "backupSaveBody": "Your favorites, bookmarks, khatma, memorization, prayer log, streak, tasbih, reading position and settings go into one file. Keep it somewhere outside this phone, such as Google Drive.",
   "backupSaveAction": "Save backup file",
   "backupRestoreTitle": "Restore a copy",
   "backupRestoreBody": "Choose a backup file you saved earlier. Downloaded recitations are not in it and need to be downloaded again.",
