@@ -1,21 +1,46 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/context_l10n_extension.dart';
 import '../../../../core/localization/display_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../shared/widgets/app_background.dart';
+import '../../../../shared/widgets/islamic_pattern_painter.dart';
+import '../../../favorites/presentation/controllers/favorites_providers.dart';
+import '../../data/surah_names.dart';
+import '../../models/quran_models.dart';
 import '../../service/quran_audio_handler.dart';
 import '../controllers/quran_providers.dart';
+import '../widgets/playback_controls.dart';
+import '../widgets/playback_options.dart';
+import '../widgets/reciter_avatar.dart';
 import '../widgets/reciter_selection_widget.dart';
+
+const Color _onPlayer = AppColors.inkDark;
+const Color _onPlayerMuted = Color(0xB3E8EEEB);
 
 /// Full "Now Playing" surface — opened by tapping the persistent FAB (or the
 /// Android floating bubble, once it foregrounds the app). Reads/controls the
 /// single shared `QuranAudioHandler` so it always reflects whatever surah is
 /// actually playing, regardless of which screen started it.
-class QuranNowPlayingPage extends ConsumerWidget {
+class QuranNowPlayingPage extends ConsumerStatefulWidget {
   const QuranNowPlayingPage({super.key});
+
+  @override
+  ConsumerState<QuranNowPlayingPage> createState() =>
+      _QuranNowPlayingPageState();
+}
+
+class _QuranNowPlayingPageState extends ConsumerState<QuranNowPlayingPage> {
+  @override
+  void initState() {
+    super.initState();
+    // The heart only reflects saved favorites once they've been loaded.
+    Future.microtask(() {
+      if (mounted) ref.read(quranFavoritesProvider.notifier).loadFavorites();
+    });
+  }
 
   void _openReciterPicker(BuildContext context) {
     showModalBottomSheet(
@@ -26,25 +51,19 @@ class QuranNowPlayingPage extends ConsumerWidget {
     );
   }
 
-  String _formatDuration(Duration duration) {
-    String twoDigits(int n) => n.toString().padLeft(2, '0');
-    final minutes = twoDigits(duration.inMinutes.remainder(60));
-    final seconds = twoDigits(duration.inSeconds.remainder(60));
-    // Without this, any surah over 59 minutes (most of them) silently drops
-    // the hour and shows just the leftover minutes — e.g. Al-Baqara's ~2:05
-    // runtime rendered as "05:39" instead of "2:05:39".
-    return duration.inHours > 0
-        ? '${duration.inHours}:$minutes:$seconds'
-        : '$minutes:$seconds';
+  void _seekBy(QuranAudioHandler handler, int seconds) {
+    handler.seekTimeline(handler.timelinePosition + Duration(seconds: seconds));
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final handler = ref.watch(quranAudioHandlerProvider);
     final mediaItem = ref.watch(currentMediaItemProvider).valueOrNull;
     final playbackState = ref.watch(playbackStateProvider).valueOrNull;
-    final reciter = ref.watch(selectedReciterProvider);
+    // What is loaded, falling back to the saved choice before first playback.
+    final selectedReciter = ref.watch(selectedReciterProvider);
+    final reciter = handler.currentReciter ?? selectedReciter;
     final chaptersAsync = ref.watch(chaptersProvider);
 
     final chapterNumber =
@@ -65,226 +84,368 @@ class QuranNowPlayingPage extends ConsumerWidget {
       orElse: () => null,
     );
     final playing = playbackState?.playing ?? false;
+    final loading = isPlaybackLoading(playbackState);
+    final liked = ref.watch(
+      quranFavoritesProvider.select(
+        (s) => s.favorites.any((f) => f.chapterNumber == chapterNumber),
+      ),
+    );
     final rangeAyah = mediaItem?.extras?['ayahNumber'] as int?;
     final rangeStart = mediaItem?.extras?['rangeStart'] as int?;
     final rangeEnd = mediaItem?.extras?['rangeEnd'] as int?;
     final isRangeMode = rangeAyah != null;
 
-    return Scaffold(
-      body: AppBackground(
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    IconButton(
-                      onPressed: () => Navigator.of(context).maybePop(),
-                      icon: Icon(
-                        Icons.keyboard_arrow_down_rounded,
-                        color: AppColors.heading(context),
-                      ),
-                    ),
-                    Expanded(
-                      child: Text(
-                        l10n.nowPlayingTitle,
-                        textAlign: TextAlign.center,
-                        style:
-                            AppTypography.textTheme(
-                              Theme.of(context).colorScheme,
-                            ).titleMedium,
-                      ),
-                    ),
-                    const SizedBox(width: 48),
+    final artworkSize = (MediaQuery.sizeOf(context).height * 0.25).clamp(
+      110.0,
+      220.0,
+    );
+
+    // Always the deep-emerald look, in light mode too, so the page reads as
+    // the player rather than one more list screen.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: AppColors.bgDark,
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppColors.primaryDeep,
+                    AppColors.primaryDeepest,
+                    AppColors.bgDark,
                   ],
+                  stops: [0, 0.5, 1],
                 ),
-                const Spacer(),
-                Icon(
-                  Icons.menu_book_rounded,
-                  size: 96,
-                  color: AppColors.primaryOnBg(context),
-                ),
-                const SizedBox(height: 24),
-                Text(
-                  chapterName ?? mediaItem?.title ?? '',
-                  style:
-                      AppTypography.textTheme(
-                        Theme.of(context).colorScheme,
-                      ).headlineSmall,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 8),
-                GestureDetector(
-                  onTap: () => _openReciterPicker(context),
-                  child: Text(
-                    reciter?.name ?? '',
-                    style: TextStyle(
-                      color: AppColors.mutedText(context),
-                      fontSize: 15,
-                    ),
-                  ),
-                ),
-                if (isRangeMode) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    l10n.nowPlayingRangeSubtitle(
-                      rangeAyah,
-                      rangeStart ?? rangeAyah,
-                      rangeEnd ?? rangeAyah,
-                    ),
-                    style: TextStyle(
-                      color: AppColors.mutedText(context),
-                      fontSize: 13,
-                    ),
-                  ),
-                ],
-                const Spacer(),
-                StreamBuilder<Duration>(
-                  stream: handler.player.positionStream,
-                  builder: (context, snapshot) {
-                    final position =
-                        isRangeMode
-                            ? handler.rangeElapsedBeforeCurrent +
-                                (snapshot.data ?? Duration.zero)
-                            : (snapshot.data ?? Duration.zero);
-                    final rawDuration =
-                        isRangeMode
-                            ? handler.rangeTotalDuration
-                            : (handler.player.duration ?? Duration.zero);
-                    // The range total is a running estimate — never let it
-                    // show less than what's already elapsed.
-                    final duration =
-                        rawDuration < position ? position : rawDuration;
-                    final max =
-                        duration.inMilliseconds > 0
-                            ? duration.inMilliseconds.toDouble()
-                            : 1.0;
-                    final value =
-                        position.inMilliseconds
-                            .clamp(0, max.toInt())
-                            .toDouble();
-                    return Column(
+              ),
+            ),
+            const IslamicPatternOverlay(opacity: 0.05, tileSize: 64),
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                child: Column(
+                  children: [
+                    Row(
                       children: [
-                        Slider(
-                          value: value,
-                          max: max,
-                          activeColor: AppColors.primaryOnBg(context),
-                          onChanged:
-                              (v) =>
-                                  isRangeMode
-                                      ? handler.seekInRange(
-                                        Duration(milliseconds: v.toInt()),
-                                      )
-                                      : handler.seek(
-                                        Duration(milliseconds: v.toInt()),
-                                      ),
+                        IconButton(
+                          onPressed: () => Navigator.of(context).maybePop(),
+                          icon: const Icon(Icons.keyboard_arrow_down_rounded),
+                          iconSize: 30,
+                          color: _onPlayer,
                         ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                _formatDuration(position),
-                                style: TextStyle(
-                                  color: AppColors.mutedText(context),
-                                ),
+                        Expanded(
+                          child: Text(
+                            l10n.nowPlayingTitle,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: _onPlayerMuted,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          onPressed:
+                              () => ref
+                                  .read(quranFavoritesProvider.notifier)
+                                  .toggle(
+                                    chapterNumber: chapterNumber,
+                                    chapterName:
+                                        kSurahArabicNames[chapterNumber - 1],
+                                    chapterEnglishName:
+                                        kSurahEnglishNames[chapterNumber - 1],
+                                  ),
+                          icon: Icon(
+                            liked
+                                ? Icons.favorite_rounded
+                                : Icons.favorite_border_rounded,
+                          ),
+                          color: liked ? AppColors.gold : _onPlayer,
+                        ),
+                      ],
+                    ),
+                    const Spacer(),
+                    _Artwork(reciter: reciter, size: artworkSize),
+                    const Spacer(),
+                    Text(
+                      chapterName ?? mediaItem?.title ?? '',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.naskh(
+                        size: 34,
+                        weight: FontWeight.w700,
+                        color: _onPlayer,
+                        height: 1.5,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    if (isRangeMode)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Text(
+                          l10n.nowPlayingRangeSubtitle(
+                            rangeAyah,
+                            rangeStart ?? rangeAyah,
+                            rangeEnd ?? rangeAyah,
+                          ),
+                          style: const TextStyle(
+                            color: _onPlayerMuted,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                    const SizedBox(height: 8),
+                    _ReciterButton(
+                      name:
+                          reciter == null
+                              ? l10n.selectReciterPlaceholder
+                              : localizedReciterName(
+                                context: context,
+                                arabicName: reciter.arabicName,
+                                englishName: reciter.name,
                               ),
-                              Text(
-                                _formatDuration(duration),
-                                style: TextStyle(
-                                  color: AppColors.mutedText(context),
-                                ),
+                      onPressed: () => _openReciterPicker(context),
+                    ),
+                    const Spacer(),
+                    // Media timelines and transport buttons keep their
+                    // left-to-right order in Arabic too, like the phone's own
+                    // media controls; mirrored, "previous" pointed at "next".
+                    Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Column(
+                        children: [
+                          PlaybackSeekBar(
+                            handler: handler,
+                            activeColor: AppColors.gold,
+                            labelColor: _onPlayerMuted,
+                          ),
+                          const SizedBox(height: 16),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: [
+                              _TransportButton(
+                                icon: Icons.replay_10_rounded,
+                                size: 30,
+                                tooltip: l10n.rewindTenSecondsTooltip,
+                                onPressed: () => _seekBy(handler, -10),
+                              ),
+                              _TransportButton(
+                                icon: Icons.skip_previous_rounded,
+                                size: 38,
+                                tooltip:
+                                    isRangeMode
+                                        ? l10n.nowPlayingPreviousAyahTooltip
+                                        : l10n.nowPlayingPreviousSurahTooltip,
+                                onPressed:
+                                    (isRangeMode
+                                            ? handler.hasPreviousInRange
+                                            : chapterNumber > kFirstSurahNumber)
+                                        ? handler.skipToPrevious
+                                        : null,
+                              ),
+                              PlayPauseButton(
+                                playing: playing,
+                                loading: loading,
+                                onPressed:
+                                    playing ? handler.pause : handler.play,
+                                color: AppColors.gold,
+                                iconColor: AppColors.primaryDeepest,
+                                size: 72,
+                              ),
+                              _TransportButton(
+                                icon: Icons.skip_next_rounded,
+                                size: 38,
+                                tooltip:
+                                    isRangeMode
+                                        ? l10n.nowPlayingNextAyahTooltip
+                                        : l10n.nowPlayingNextSurahTooltip,
+                                onPressed:
+                                    (isRangeMode
+                                            ? handler.hasNextInRange
+                                            : chapterNumber < kLastSurahNumber)
+                                        ? handler.skipToNext
+                                        : null,
+                              ),
+                              _TransportButton(
+                                icon: Icons.forward_10_rounded,
+                                size: 30,
+                                tooltip: l10n.forwardTenSecondsTooltip,
+                                onPressed: () => _seekBy(handler, 10),
                               ),
                             ],
                           ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        PlaybackSpeedButton(
+                          handler: handler,
+                          color: _onPlayerMuted,
+                        ),
+                        SleepTimerButton(
+                          handler: handler,
+                          color: _onPlayerMuted,
+                        ),
+                        TextButton.icon(
+                          onPressed: () async {
+                            await handler.stop();
+                            if (context.mounted) {
+                              Navigator.of(context).maybePop();
+                            }
+                          },
+                          style: TextButton.styleFrom(
+                            foregroundColor: _onPlayerMuted,
+                          ),
+                          icon: const Icon(Icons.stop_rounded, size: 20),
+                          label: Text(l10n.nowPlayingStopTooltip),
                         ),
                       ],
-                    );
-                  },
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    IconButton(
-                      iconSize: 36,
-                      tooltip:
-                          isRangeMode
-                              ? l10n.nowPlayingPreviousAyahTooltip
-                              : l10n.nowPlayingPreviousSurahTooltip,
-                      onPressed:
-                          (isRangeMode
-                                  ? handler.hasPreviousInRange
-                                  : chapterNumber > kFirstSurahNumber)
-                              ? handler.skipToPrevious
-                              : null,
-                      icon: Icon(
-                        Icons.skip_previous_rounded,
-                        color: AppColors.heading(context),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Material(
-                      color: AppColors.primaryOnBg(context),
-                      shape: const CircleBorder(),
-                      child: InkWell(
-                        customBorder: const CircleBorder(),
-                        onTap: playing ? handler.pause : handler.play,
-                        child: Padding(
-                          padding: const EdgeInsets.all(18),
-                          child: Icon(
-                            playing
-                                ? Icons.pause_rounded
-                                : Icons.play_arrow_rounded,
-                            size: 36,
-                            color: AppColors.white,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    IconButton(
-                      iconSize: 36,
-                      tooltip:
-                          isRangeMode
-                              ? l10n.nowPlayingNextAyahTooltip
-                              : l10n.nowPlayingNextSurahTooltip,
-                      onPressed:
-                          (isRangeMode
-                                  ? handler.hasNextInRange
-                                  : chapterNumber < kLastSurahNumber)
-                              ? handler.skipToNext
-                              : null,
-                      icon: Icon(
-                        Icons.skip_next_rounded,
-                        color: AppColors.heading(context),
-                      ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 24),
-                TextButton.icon(
-                  onPressed: () async {
-                    await handler.stop();
-                    if (context.mounted) Navigator.of(context).maybePop();
-                  },
-                  icon: Icon(
-                    Icons.stop_rounded,
-                    color: AppColors.mutedText(context),
-                  ),
-                  label: Text(
-                    l10n.nowPlayingStopTooltip,
-                    style: TextStyle(color: AppColors.mutedText(context)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Reciter portrait inside two thin gold rings.
+class _Artwork extends StatelessWidget {
+  const _Artwork({required this.reciter, required this.size});
+
+  final Reciter? reciter;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final reciter = this.reciter;
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: AppColors.gold.withValues(alpha: 0.35)),
+        boxShadow: const [
+          BoxShadow(color: Color(0x66000000), blurRadius: 40, spreadRadius: 2),
+        ],
+        color: AppColors.primaryDeepest,
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: AppColors.gold, width: 2),
+        ),
+        child:
+            reciter != null
+                ? ReciterAvatar(
+                  reciterId: reciter.id,
+                  name: reciter.name,
+                  size: size,
+                )
+                : SizedBox.square(
+                  dimension: size,
+                  child: Icon(
+                    Icons.menu_book_rounded,
+                    size: size * 0.45,
+                    color: AppColors.gold,
                   ),
                 ),
-                const Spacer(),
+      ),
+    );
+  }
+}
+
+/// The reciter's name as a button, so it is clear that it can be changed.
+class _ReciterButton extends StatelessWidget {
+  const _ReciterButton({required this.name, required this.onPressed});
+
+  final String name;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: context.l10n.changeReciterLabel,
+      child: Material(
+        color: Colors.white.withValues(alpha: 0.08),
+        shape: StadiumBorder(
+          side: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onPressed,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: _onPlayer,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  context.l10n.changeReciterLabel,
+                  style: const TextStyle(
+                    color: AppColors.gold,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const Icon(
+                  Icons.expand_more_rounded,
+                  size: 20,
+                  color: AppColors.gold,
+                ),
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+class _TransportButton extends StatelessWidget {
+  const _TransportButton({
+    required this.icon,
+    required this.size,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final double size;
+  final String tooltip;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      iconSize: size,
+      tooltip: tooltip,
+      onPressed: onPressed,
+      color: _onPlayer,
+      disabledColor: Colors.white24,
+      icon: Icon(icon),
     );
   }
 }

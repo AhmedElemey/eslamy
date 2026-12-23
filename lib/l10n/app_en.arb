@@ -16,6 +16,7 @@
 
   "noNetworkTitle": "No Internet Connection",
   "noNetworkMessage": "Please connect to the internet and try again.",
+  "noNetworkContinueOffline": "Continue offline",
 
   "settingsTitle": "Settings",
   "sectionAppearance": "Appearance",
@@ -608,5 +609,32 @@
   "prayerReminderNotificationBody": "Adhan at {time}",
   "@prayerReminderNotificationBody": {"placeholders": {"time": {"type": "String"}}},
   "exactAlarmsDisabledMessage": "Alerts may arrive late and reminders are off, because the app isn't allowed to set exact alarms.",
-  "allowButton": "Allow"
+  "allowButton": "Allow",
+  "changeReciterLabel": "Change reciter",
+  "recentRecitersLabel": "Recently used",
+  "allRecitersLabel": "All reciters",
+  "rewindTenSecondsTooltip": "Back 10 seconds",
+  "forwardTenSecondsTooltip": "Forward 10 seconds",
+  "continueListeningTitle": "Continue listening",
+  "continueListeningAyah": "Ayah {ayah}",
+  "@continueListeningAyah": {
+    "placeholders": { "ayah": { "type": "int" } }
+  },
+  "sleepTimerTitle": "Sleep timer",
+  "sleepTimerMinutes": "{minutes} minutes",
+  "@sleepTimerMinutes": {
+    "placeholders": { "minutes": { "type": "int" } }
+  },
+  "sleepTimerMinutesShort": "{minutes} min",
+  "@sleepTimerMinutesShort": {
+    "placeholders": { "minutes": { "type": "int" } }
+  },
+  "sleepTimerEndOfSurah": "At the end of the surah",
+  "sleepTimerEndOfRange": "At the end of the selected ayahs",
+  "sleepTimerEndShort": "At the end",
+  "sleepTimerOff": "Turn off timer",
+  "playbackSpeedTitle": "Recitation speed",
+  "playbackSpeedNormal": "Normal",
+  "addFavoriteReciterTooltip": "Add to favorite reciters",
+  "removeFavoriteReciterTooltip": "Remove from favorite reciters"
 }

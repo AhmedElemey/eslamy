@@ -166,6 +166,12 @@ abstract class AppLocalizations {
   /// **'Please connect to the internet and try again.'**
   String get noNetworkMessage;
 
+  /// No description provided for @noNetworkContinueOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue offline'**
+  String get noNetworkContinueOffline;
+
   /// No description provided for @settingsTitle.
   ///
   /// In en, this message translates to:
@@ -3039,6 +3045,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Allow'**
   String get allowButton;
+
+  /// No description provided for @changeReciterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Change reciter'**
+  String get changeReciterLabel;
+
+  /// No description provided for @recentRecitersLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently used'**
+  String get recentRecitersLabel;
+
+  /// No description provided for @allRecitersLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'All reciters'**
+  String get allRecitersLabel;
+
+  /// No description provided for @rewindTenSecondsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Back 10 seconds'**
+  String get rewindTenSecondsTooltip;
+
+  /// No description provided for @forwardTenSecondsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward 10 seconds'**
+  String get forwardTenSecondsTooltip;
+
+  /// No description provided for @continueListeningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue listening'**
+  String get continueListeningTitle;
+
+  /// No description provided for @continueListeningAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayah {ayah}'**
+  String continueListeningAyah(int ayah);
+
+  /// No description provided for @sleepTimerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep timer'**
+  String get sleepTimerTitle;
+
+  /// No description provided for @sleepTimerMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} minutes'**
+  String sleepTimerMinutes(int minutes);
+
+  /// No description provided for @sleepTimerMinutesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String sleepTimerMinutesShort(int minutes);
+
+  /// No description provided for @sleepTimerEndOfSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'At the end of the surah'**
+  String get sleepTimerEndOfSurah;
+
+  /// No description provided for @sleepTimerEndOfRange.
+  ///
+  /// In en, this message translates to:
+  /// **'At the end of the selected ayahs'**
+  String get sleepTimerEndOfRange;
+
+  /// No description provided for @sleepTimerEndShort.
+  ///
+  /// In en, this message translates to:
+  /// **'At the end'**
+  String get sleepTimerEndShort;
+
+  /// No description provided for @sleepTimerOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off timer'**
+  String get sleepTimerOff;
+
+  /// No description provided for @playbackSpeedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recitation speed'**
+  String get playbackSpeedTitle;
+
+  /// No description provided for @playbackSpeedNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get playbackSpeedNormal;
+
+  /// No description provided for @addFavoriteReciterTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favorite reciters'**
+  String get addFavoriteReciterTooltip;
+
+  /// No description provided for @removeFavoriteReciterTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favorite reciters'**
+  String get removeFavoriteReciterTooltip;
 }
 
 class _AppLocalizationsDelegate

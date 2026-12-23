@@ -16,6 +16,7 @@ import 'dart:async';
 import 'dart:ui' show PlatformDispatcher;
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'core/localization/app_localizations.dart';
+import 'core/localization/context_l10n_extension.dart';
 import 'core/theme/app_theme.dart';
 import 'core/notifications/notification_service.dart';
 import 'core/notifications/adhan_reschedule_task.dart';
@@ -81,6 +82,8 @@ Future<void> main() async {
         openNowPlayingPage();
       });
       BubbleOverlayChannel.setOpenNowPlayingHandler(openNowPlayingPage);
+      unawaited(_audioHandler.restoreSpeed());
+      _audioHandler.playbackFailures.listen((_) => _showPlaybackFailure());
 
       await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,
@@ -206,6 +209,25 @@ void _navigateToError(Object error, StackTrace? stack) {
       arguments: {'error': error},
     );
   });
+}
+
+/// Offers a retry when playback started without a page waiting on it fails.
+void _showPlaybackFailure() {
+  final messenger = rootScaffoldMessengerKey.currentState;
+  final context = rootNavigatorKey.currentContext;
+  if (messenger == null || context == null) return;
+  final l10n = context.l10n;
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(l10n.failedToPlayAudioRetry),
+        action: SnackBarAction(
+          label: l10n.retryAction,
+          onPressed: _audioHandler.play,
+        ),
+      ),
+    );
 }
 
 const String _kNoNetworkRoute = '/no-network';
@@ -335,6 +357,9 @@ class MyApp extends ConsumerWidget {
       }
     });
 
+    // Keeps saving the listening position on every screen, not just home.
+    ref.listen(listeningProgressProvider, (_, _) {});
+
     // App-wide "no network" redirect — pushes/pops '/no-network' as
     // connectivity drops/returns, wherever the user currently is.
     ref.listen<AsyncValue<bool>>(connectivityProvider, (previous, next) {
@@ -390,6 +415,7 @@ class MyApp extends ConsumerWidget {
       title: lookupAppLocalizations(language.locale).appTitle,
       debugShowCheckedModeBanner: false,
       navigatorKey: rootNavigatorKey,
+      scaffoldMessengerKey: rootScaffoldMessengerKey,
       navigatorObservers: [RootRouteTracker.instance],
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,

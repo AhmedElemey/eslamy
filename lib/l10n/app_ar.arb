@@ -15,6 +15,7 @@
 
   "noNetworkTitle": "لا يوجد اتصال بالإنترنت",
   "noNetworkMessage": "يُرجى الاتصال بالإنترنت والمحاولة مرة أخرى.",
+  "noNetworkContinueOffline": "متابعة بدون إنترنت",
 
   "settingsTitle": "الإعدادات",
   "sectionAppearance": "المظهر",
@@ -539,5 +540,23 @@
   "prayerReminderNotificationTitle": "اقترب وقت صلاة {name}",
   "prayerReminderNotificationBody": "الأذان الساعة {time}",
   "exactAlarmsDisabledMessage": "التنبيهات قد تتأخر والتذكير متوقف، لأن التطبيق غير مسموح له بضبط منبّهات دقيقة.",
-  "allowButton": "السماح"
+  "allowButton": "السماح",
+  "changeReciterLabel": "تغيير القارئ",
+  "recentRecitersLabel": "المستخدمون مؤخرًا",
+  "allRecitersLabel": "كل القراء",
+  "rewindTenSecondsTooltip": "رجوع ١٠ ثوانٍ",
+  "forwardTenSecondsTooltip": "تقديم ١٠ ثوانٍ",
+  "continueListeningTitle": "كمّل الاستماع",
+  "continueListeningAyah": "الآية {ayah}",
+  "sleepTimerTitle": "مؤقت النوم",
+  "sleepTimerMinutes": "بعد {minutes} دقيقة",
+  "sleepTimerMinutesShort": "{minutes} د",
+  "sleepTimerEndOfSurah": "مع نهاية السورة",
+  "sleepTimerEndOfRange": "مع نهاية الآيات المحددة",
+  "sleepTimerEndShort": "مع النهاية",
+  "sleepTimerOff": "إلغاء المؤقت",
+  "playbackSpeedTitle": "سرعة التلاوة",
+  "playbackSpeedNormal": "عادية",
+  "addFavoriteReciterTooltip": "إضافة إلى القراء المفضلين",
+  "removeFavoriteReciterTooltip": "إزالة من القراء المفضلين"
 }

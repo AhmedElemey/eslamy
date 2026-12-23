@@ -19,6 +19,7 @@ import android.view.WindowManager
 import android.widget.ImageView
 import androidx.core.app.NotificationCompat
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /**
  * The Quran-playback floating bubble: a plain native `WindowManager` overlay
@@ -36,6 +37,9 @@ import kotlin.math.abs
  * `QuranAudioHandler.customAction`) plus bringing MainActivity to front. Drag
  * to the bottom edge -> a standard `stop()` transport command, exactly what
  * the notification's own stop button already sends.
+ *
+ * Only visible over *other* apps: inside the app the mini player already does
+ * the same job, and the bubble would just cover the page (see [appVisible]).
  */
 class BubbleOverlayService : Service() {
 
@@ -52,10 +56,19 @@ class BubbleOverlayService : Service() {
     private var initialParamY = 0
     private var isDragging = false
 
+    // Sized in dp so the bubble looks the same on every screen density.
+    private val bubbleSize by lazy { dp(BUBBLE_SIZE_DP) }
+    private val tapSlop by lazy { dp(TAP_SLOP_DP) }
+    private val closeZone by lazy { dp(CLOSE_ZONE_DP) }
+
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).roundToInt()
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
         super.onCreate()
+        instance = this
         windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
         connectMediaBrowser()
     }
@@ -67,6 +80,7 @@ class BubbleOverlayService : Service() {
     }
 
     override fun onDestroy() {
+        instance = null
         removeBubble()
         mediaController = null
         mediaBrowser?.disconnect()
@@ -93,11 +107,12 @@ class BubbleOverlayService : Service() {
         val icon = ImageView(this).apply {
             setImageResource(resources.getIdentifier("ic_launcher", "mipmap", packageName))
             setPadding(0, 0, 0, 0)
+            visibility = if (appVisible) View.GONE else View.VISIBLE
         }
 
         val params = WindowManager.LayoutParams(
-            BUBBLE_SIZE_PX,
-            BUBBLE_SIZE_PX,
+            bubbleSize,
+            bubbleSize,
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
             else
@@ -107,7 +122,7 @@ class BubbleOverlayService : Service() {
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            x = resources.displayMetrics.widthPixels - BUBBLE_SIZE_PX
+            x = resources.displayMetrics.widthPixels - bubbleSize
             y = resources.displayMetrics.heightPixels / 3
         }
 
@@ -124,7 +139,7 @@ class BubbleOverlayService : Service() {
                 MotionEvent.ACTION_MOVE -> {
                     val dx = event.rawX - initialTouchX
                     val dy = event.rawY - initialTouchY
-                    if (!isDragging && (abs(dx) > TAP_SLOP_PX || abs(dy) > TAP_SLOP_PX)) {
+                    if (!isDragging && (abs(dx) > tapSlop || abs(dy) > tapSlop)) {
                         isDragging = true
                     }
                     if (isDragging) {
@@ -137,8 +152,8 @@ class BubbleOverlayService : Service() {
                 MotionEvent.ACTION_UP -> {
                     if (isDragging) {
                         val screenHeight = resources.displayMetrics.heightPixels
-                        val droppedNearBottom = params.y + BUBBLE_SIZE_PX >
-                            screenHeight - CLOSE_ZONE_PX
+                        val droppedNearBottom = params.y + bubbleSize >
+                            screenHeight - closeZone
                         if (droppedNearBottom) {
                             mediaController?.transportControls?.stop()
                             stopSelf()
@@ -201,10 +216,20 @@ class BubbleOverlayService : Service() {
     }
 
     companion object {
+        // Both only touched on the main thread (activity/service callbacks).
+        private var instance: BubbleOverlayService? = null
+
+        /** Set by MainActivity's onStart/onStop; hides the bubble in-app. */
+        var appVisible = false
+            set(value) {
+                field = value
+                instance?.bubbleView?.visibility = if (value) View.GONE else View.VISIBLE
+            }
+
         private const val NOTIFICATION_ID = 4821
         private const val CHANNEL_ID = "quran_bubble_channel"
-        private const val BUBBLE_SIZE_PX = 150
-        private const val TAP_SLOP_PX = 12
-        private const val CLOSE_ZONE_PX = 220
+        private const val BUBBLE_SIZE_DP = 52
+        private const val TAP_SLOP_DP = 6
+        private const val CLOSE_ZONE_DP = 76
     }
 }
