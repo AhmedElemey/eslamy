@@ -187,6 +187,14 @@ class EslamyWidgetProvider : HomeWidgetProvider() {
             )
         }
         show(R.id.eslamy_widget_secondary, roomy)
+        if (height < HEADER_FROM) {
+            // Two rows only just fit here.
+            setTextViewTextSize(R.id.eslamy_widget_primary, TypedValue.COMPLEX_UNIT_SP, 16f)
+            val density = context.resources.displayMetrics.density
+            val side = (14 * density).toInt()
+            val edge = (6 * density).toInt()
+            setViewPadding(R.id.eslamy_widget_root, side, edge, side, edge)
+        }
 
         show(R.id.eslamy_widget_countdown, width >= 220)
         setChronometerCountDown(R.id.eslamy_widget_countdown, true)
