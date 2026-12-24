@@ -178,6 +178,7 @@ def arrows(rtl=True,n=''):
         for i,back in enumerate((False,False,True,True,True)):
             tapb(at(w,back if rtl else back,rtl)); shot(f'{n}w{w+1}-{i}-'+('back' if back else 'next')); print('##',n,'widget',w+1,'back' if back else 'next',flush=True); prefs()
 def gallery(n=''):
+    app(); time.sleep(12)
     for p in range(3):
         sh(f'am start -S -n {P}/.TmpGallery --ei page {p}'); time.sleep(3); shot(f'{n}gallery-{p}')
     home()
@@ -186,8 +187,10 @@ def live():
 def eng():
     english(); arrows(False,'en-'); gallery('en-dark-')
     print('SIZES',sh("dumpsys appwidget | grep -iE 'appWidgetMaxHeight|options' | head")[:600])
+def en2():
+    english(); gallery('en-dark-')
 t0=time.time()
-for f in {'ar':(add,live,gallery),'en':(add,live,gallery,eng)}[mode]: step(f)
+for f in {'ar':(add,live,gallery),'en':(gallery,en2)}[mode]: step(f)
 print('CRASHES:', sh('logcat -d | grep -E "FATAL EXCEPTION|E flutter|Uncaught error|Widget sync failed|Couldn.t add widget|RemoteViews|ActionException|refresh failed" | cut -c1-300 | tail -30') or 'none',flush=True)
 print('TRACES',sh('logcat -d -b crash | cut -c1-240 | head -120'),flush=True)
 print('ANRS',sh('logcat -d | grep -A12 "ANR in" | cut -c1-240 | head -60'),flush=True)
