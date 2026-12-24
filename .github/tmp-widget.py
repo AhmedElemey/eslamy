@@ -162,7 +162,7 @@ def toggles():
     for i in range(3): tapb(px(CHEV)); shot(f'9-next-{i}'); prefs()
 def upnew():
     print('OLD',sh(f'dumpsys package {P} | grep versionCode').strip()); inst('apk/app-release.apk','-r'); print('NEW',sh(f'dumpsys package {P} | grep versionCode').strip(),flush=True)
-    time.sleep(4); home(); shot('upgraded')
+    time.sleep(4); shot('upgraded')
     app(); time.sleep(8)
     tap('علامة التبويب 4 من 4',last=True); stap('الإعدادات'); stap('أداة الشاشة الرئيسية'); time.sleep(2)
 t0=time.time()

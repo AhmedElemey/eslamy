@@ -14,8 +14,6 @@ jobs:
       matrix:
         include:
           - {api: 34, locale: ar-EG, mode: up}
-          - {api: 34, locale: en-US, mode: open}
-          - {api: 29, locale: en-US, mode: new}
     steps:
       - uses: actions/checkout@v4
       - env: {GH_TOKEN: "${{ github.token }}"}
