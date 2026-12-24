@@ -35,7 +35,7 @@ print(subprocess.run('java -jar bundletool.jar build-apks --bundle=aab/app-relea
 print('INSTALLED FROM BUNDLE:',sh('pm path '+P).split(),sh(f'dumpsys package {P} | grep -E "versionCode|splits="'),flush=True)
 for x in ('ACCESS_FINE_LOCATION','ACCESS_COARSE_LOCATION','POST_NOTIFICATIONS'): sh(f'pm grant {P} android.permission.{x}')
 sh(f'appops set {P} SCHEDULE_EXACT_ALARM allow; appops set {P} SYSTEM_ALERT_WINDOW ignore'); subprocess.run(['adb','emu','geo','fix','31.2357','30.0444'])
-sh('settings put global sysui_demo_allowed 1')
+sh('settings put global sysui_demo_allowed 1; settings put global hide_error_dialogs 1')
 for c in ('enter','clock -e hhmm 0930','battery -e level 100 -e plugged false','network -e wifi show -e level 4 -e fully true -e mobile hide','notifications -e visible false'): sh('am broadcast -a com.android.systemui.demo -e command '+c)
 if not sh('pm path '+P): sys.exit('NOT INSTALLED')
 sh('logcat -c'); launch(45)
@@ -56,6 +56,8 @@ def quran():
     sh('cmd media_session dispatch pause'); time.sleep(2); big('mini')
     tap('الفاتحة' if L=='ar' else 'Al-Faatiha',last=True); time.sleep(3); big('player'); media('player'); sh('cmd media_session dispatch pause')
 def tafsir(): more(T('quranTafseerTitle')); big('tafsir')
+def privacy():
+    more(T('settingsTitle')); [swipe(.85,.2) for _ in range(4)]; big('privacy-row'); tap(T('privacyPolicyTitle')); time.sleep(8); big('privacy-open'); print('PRIVACY LINK OPENED:',sh('dumpsys activity activities | grep -m3 -E "topResumedActivity|dat=https"'),flush=True); launch(4)
 def settings():
     more(T('settingsTitle')); big('settings'); [swipe(.85,.2) for _ in range(4)]; big('settings-end'); tap(T('privacyPolicyTitle')); time.sleep(6)
     print('PRIVACY LINK OPENED:',sh('dumpsys activity activities | grep -m2 -E "topResumedActivity|dat=https"'),sh('logcat -d | grep -m3 "PRIVACY.md\\|dat=https://github"'),flush=True); launch(4)
@@ -71,5 +73,5 @@ def video():
     sh('input keyevent HOME'); time.sleep(4); sh('cmd statusbar expand-notifications'); time.sleep(5); media('shade'); sh('cmd statusbar collapse'); time.sleep(3)
     sh('input tap 1006 713'); time.sleep(6); sh('input keyevent HOME'); time.sleep(4); big('bubble'); sh('input swipe 1006 713 540 1880 1500'); time.sleep(4); media('after bubble dragged to the bottom (expect stopped)')
     r.wait(); subprocess.run(['adb','pull','/sdcard/v.mp4','v.mp4']); print('VIDEO '+base64.b64encode(open('v.mp4','rb').read()).decode(),flush=True)
-for f in (video,) if 'video' in which else (home,prayer,tracker,ramadan,azkar,names,zakat,khatma,quran,tafsir,settings): step(f.__name__,f)
+for f in (privacy,video) if 'video' in which else (home,prayer,tracker,ramadan,azkar,names,zakat,khatma,quran,tafsir,settings): step(f.__name__,f)
 print('CRASHES:', sh('logcat -d | grep -E "FATAL EXCEPTION|E flutter|Uncaught error|overflowed|ANR in com.eslamy" | cut -c1-300 | tail -30') or 'none',flush=True)

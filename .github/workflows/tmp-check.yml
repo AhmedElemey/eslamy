@@ -13,10 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {part: media, run: "python3 .github/tmp-media.py media"}
-          - {part: store-ar, run: "python3 .github/tmp-store.py store-ar", profile: pixel_5}
           - {part: video-en, run: "python3 .github/tmp-store.py video-en", profile: pixel_5}
-          - {part: store-en, run: "python3 .github/tmp-store.py store-en", profile: pixel_5}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
