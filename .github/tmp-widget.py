@@ -201,19 +201,31 @@ def frames(n,count,gap):
         subprocess.run(f"convert f{i:02}.png -crop {W}x{int(H*.56)}+0+{int(H*.05)} +repage -resize 300x -gravity south -background white -splice 0x18 -pointsize 14 -annotate +0+1 '{at:.1f}s' f{i:02}.jpg",shell=True)
     j=subprocess.run('montage f??.jpg -tile 6x -geometry +4+4 -quality 75 jpg:-; rm -f f??.*',shell=True,capture_output=True).stdout
     print(f'SHOT-{tag}-{n} '+base64.b64encode(j).decode(),flush=True)
-def turning():
-    sh(f'am kill {P}'); print('killed ['+sh(f'pidof {P}').strip()+']')
-    frames('turning',18,4); print('pid afterwards ['+sh(f'pidof {P}').strip()+']'); prefs()
+def choose(label,n):
+    app(); time.sleep(1)
+    for _ in range(3): sh(f'input swipe {W//2} {int(H*.35)} {W//2} {int(H*.85)} 250')
+    time.sleep(1.5); ok=tap(label); shot('chosen-'+n)
+    print('  saved',re.findall(r'widget_turn_seconds">([^<]*)',sh(f'cat /data/data/{P}/shared_prefs/HomeWidgetPreferences.xml')))
+    sh('input keyevent HOME'); time.sleep(1)
+def default30(): frames('default30',10,8)
+def ten():
+    choose('10 ثوانٍ','10'); sh(f'am kill {P}'); print('killed ['+sh(f'pidof {P}').strip()+']')
+    frames('ten',18,3); print('pid afterwards ['+sh(f'pidof {P}').strip()+']'); prefs()
 def arrow_then_turn():
     # after it has turned by itself: next and back must start from what is on screen
-    time.sleep(17); shot('before-next'); tapb(at(0,False)); shot('after-next'); prefs()
-    time.sleep(17); shot('before-back'); tapb(at(0,True)); prefs(); frames('after-back',8,3)
+    for back in (False,True):
+        n='back' if back else 'next'
+        time.sleep(12); shot('before-'+n); tapb(at(0,back)); prefs(); frames('after-'+n,8,2)
 def screen_off():
     sh('input keyevent SLEEP'); time.sleep(40); sh('input keyevent WAKEUP; wm dismiss-keyguard'); time.sleep(3); frames('after-sleep',8,4)
+def off():
+    choose('إيقاف','off'); frames('off',9,5); tapb(at(0,False)); prefs(); frames('off-after-next',6,4)
+def minute(): choose('دقيقة','60'); frames('minute',10,8)
 def single():
+    choose('10 ثوانٍ','10b')
     app(); time.sleep(3)
     for k in ('prayer','dua','hijri'): switch(k); time.sleep(2)
-    home(); prefs(); frames('single',12,3)
+    home(); prefs(); frames('single',12,2)
     app(); switch('dua'); time.sleep(1); home(); prefs(); frames('two',12,3)
 def tapping():
     time.sleep(1); tapb(px([ROOT[0]+.3,ROOT[1]+.1,ROOT[2]-.3,ROOT[3]-.05])); time.sleep(8); shot('opened'); home()
@@ -222,7 +234,7 @@ def redraw():
 def darkmode():
     sh('cmd uimode night yes'); time.sleep(4); frames('dark',9,8)
 t0=time.time()
-for f in (add,turning,arrow_then_turn,screen_off,redraw,darkmode,tapping,single): step(f)
+for f in (add,default30,ten,arrow_then_turn,screen_off,redraw,darkmode,tapping,off,minute,single): step(f)
 print('CRASHES:', sh('logcat -d | grep -E "FATAL EXCEPTION|E flutter|Uncaught error|Widget sync failed|Couldn.t add widget|RemoteViews|ActionException|refresh failed" | cut -c1-300 | tail -30') or 'none',flush=True)
 print('TRACES',sh('logcat -d -b crash | cut -c1-240 | head -120'),flush=True)
 print('ANRS',sh('logcat -d | grep -A12 "ANR in" | cut -c1-240 | head -60'),flush=True)
