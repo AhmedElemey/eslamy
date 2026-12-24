@@ -150,4 +150,12 @@ class SettingsDatabase {
     'widget_enabled_kinds',
     kinds.map((k) => k.storageKey).join(','),
   );
+
+  /// Seconds after which the rotating home-screen widget moves on by itself,
+  /// 0 for never.
+  Future<int> getWidgetTurnSeconds() async =>
+      int.tryParse(await getValue('widget_turn_seconds') ?? '') ?? 30;
+
+  Future<void> setWidgetTurnSeconds(int seconds) =>
+      setValue('widget_turn_seconds', '$seconds');
 }

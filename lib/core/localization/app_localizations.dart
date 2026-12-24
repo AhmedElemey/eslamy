@@ -472,8 +472,38 @@ abstract class AppLocalizations {
   /// No description provided for @widgetAddNote.
   ///
   /// In en, this message translates to:
-  /// **'Tap the arrows on either widget to go through what you turn on below. “Prayer times” always starts with the prayers, and “Rotating” also moves by itself every few seconds.'**
+  /// **'Tap the arrows on either widget to go through what you turn on below. “Prayer times” always starts with the prayers, and “Rotating” also moves by itself as often as you choose below.'**
   String get widgetAddNote;
+
+  /// No description provided for @widgetTurnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move by itself'**
+  String get widgetTurnTitle;
+
+  /// No description provided for @widgetTurnDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'How long each item stays on the “Rotating” widget before the next one.'**
+  String get widgetTurnDescription;
+
+  /// No description provided for @widgetTurnSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} sec'**
+  String widgetTurnSeconds(int count);
+
+  /// No description provided for @widgetTurnMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'1 min'**
+  String get widgetTurnMinute;
+
+  /// No description provided for @widgetTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get widgetTurnOff;
 
   /// No description provided for @widgetHijriDateTitle.
   ///

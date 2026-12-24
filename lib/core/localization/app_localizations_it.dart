@@ -227,7 +227,25 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get widgetAddNote =>
-      'Tocca le frecce su ciascun widget per scorrere ciò che attivi qui sotto. «Orari di preghiera» parte sempre dalle preghiere, «A rotazione» si muove anche da solo ogni pochi secondi.';
+      'Tocca le frecce su ciascun widget per scorrere ciò che attivi qui sotto. «Orari di preghiera» parte sempre dalle preghiere, «A rotazione» si muove anche da solo con la frequenza che scegli qui sotto.';
+
+  @override
+  String get widgetTurnTitle => 'Rotazione automatica';
+
+  @override
+  String get widgetTurnDescription =>
+      'Quanto resta ogni elemento nel widget «A rotazione» prima del successivo.';
+
+  @override
+  String widgetTurnSeconds(int count) {
+    return '$count s';
+  }
+
+  @override
+  String get widgetTurnMinute => '1 min';
+
+  @override
+  String get widgetTurnOff => 'No';
 
   @override
   String get widgetHijriDateTitle => 'DATA ISLAMICA DI OGGI';

@@ -136,11 +136,15 @@ open class EslamyWidgetProvider : HomeWidgetProvider() {
         val first = kinds.indexOf(shownKind(context, id, kinds))
         val arrows = kinds.size > 1
         fun page(kind: Kind) = page(context, manager, id, kind, data, timeline, arrows, now)
-        if (prayerFirst || !arrows) return card(context, timeline.rtl, page(kinds[first]))
+        val seconds = data.getString("widget_turn_seconds", null)?.toIntOrNull() ?: TURN_SECONDS
+        if (prayerFirst || !arrows || seconds <= 0) {
+            return card(context, timeline.rtl, page(kinds[first]))
+        }
 
         // A new flipper every time, so a page that was just chosen with the
         // arrows gets its full turn.
         val flipper = RemoteViews(context.packageName, R.layout.eslamy_widget_flipper)
+        flipper.setInt(R.id.eslamy_widget_flipper, "setFlipInterval", seconds * 1000)
         (kinds.drop(first) + kinds.take(first)).forEach {
             flipper.addView(R.id.eslamy_widget_flipper, page(it))
         }
@@ -550,6 +554,9 @@ open class EslamyWidgetProvider : HomeWidgetProvider() {
             R.drawable.eslamy_widget_maghrib,
             R.drawable.eslamy_widget_isha,
         )
+
+        /** Until the app has said, the same as SettingsDatabase.getWidgetTurnSeconds. */
+        const val TURN_SECONDS = 30
 
         /** Just under the system's 30-minute update period, which can drift. */
         const val BACK_AFTER_MS = 25 * 60 * 1000L
