@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Behind the two arrows. The arrows reach up to the widget's edge, to be easy
+     to tap, and this only fills the part level with the title. An inset is
+     also a padding, so the view has to set its own. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetTop="11dp">
+    <shape android:shape="rectangle">
+        <corners android:radius="16dp" />
+        <solid android:color="@color/eslamy_widget_glass" />
+    </shape>
+</inset>

@@ -105,7 +105,7 @@
                 android:resource="@xml/eslamy_widget_info" />
         </receiver>
 
-        <!-- The same widget with prayer times only. -->
+        <!-- The same widget, staying on the prayer times. -->
         <receiver
             android:name=".EslamyPrayerWidgetProvider"
             android:exported="true"

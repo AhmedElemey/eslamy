@@ -227,7 +227,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get widgetAddNote =>
-      '«Orari di preghiera» mostra sempre le preghiere. «A rotazione» mostra ciò che attivi qui sotto e cambia subito sullo schermo.';
+      'Tocca le frecce su ciascun widget per scorrere ciò che attivi qui sotto. «Orari di preghiera» parte sempre dalle preghiere, «A rotazione» si muove anche da solo.';
 
   @override
   String get widgetHijriDateTitle => 'DATA ISLAMICA DI OGGI';

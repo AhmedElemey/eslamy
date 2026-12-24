@@ -68,7 +68,7 @@
   "widgetAddToHomeScreen": "Aggiungi alla schermata Home",
   "widgetAddPrayerTimes": "Orari di preghiera",
   "widgetAddRotating": "A rotazione",
-  "widgetAddNote": "«Orari di preghiera» mostra sempre le preghiere. «A rotazione» mostra ciò che attivi qui sotto e cambia subito sullo schermo.",
+  "widgetAddNote": "Tocca le frecce su ciascun widget per scorrere ciò che attivi qui sotto. «Orari di preghiera» parte sempre dalle preghiere, «A rotazione» si muove anche da solo.",
   "widgetHijriDateTitle": "DATA ISLAMICA DI OGGI",
   "sectionHomeWidget": "Widget Home",
   "homeWidgetDescription": "Scegli cosa mostrare nel widget della schermata Home",
