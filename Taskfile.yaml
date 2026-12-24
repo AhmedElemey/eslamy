@@ -1,10 +1,17 @@
 version: 3
 
 tasks:
+  # One small APK per phone type, like the release workflow. Each build writes
+  # app-release.apk, so it is renamed before the next one.
   build-obfuscate-apk:
+    vars:
+      OUT: build/app/outputs/flutter-apk
     cmds:
       - task clean
-      - flutter build apk --obfuscate --split-debug-info=build/debug-info  --target-platform android-arm64,android-arm
+      - flutter build apk --release --obfuscate --split-debug-info=build/debug-info --target-platform android-arm
+      - mv {{.OUT}}/app-release.apk {{.OUT}}/eslamy-old-phones.apk
+      - flutter build apk --release --obfuscate --split-debug-info=build/debug-info --target-platform android-arm64
+      - mv {{.OUT}}/app-release.apk {{.OUT}}/eslamy.apk
   build-obfuscate-bundle:
     cmds:
       - task clean

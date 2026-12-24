@@ -3,7 +3,7 @@
 # =============================================================================
 #
 # Mirrors AhmedElemey/xstore's build-and-release-apk.yml: auto version bump,
-# release-signed APK, a GitHub Release with the APK and the AAB (the file
+# release-signed APKs, a GitHub Release with the APKs and the AAB (the file
 # Google Play takes) attached, and an email
 # notification — minus xstore's dev/prod flavor split, which eslamy doesn't
 # have (single build variant).
@@ -50,7 +50,13 @@
 #   `version:` line) and commits that change back to the branch before
 #   building, so each release has a unique, traceable build number. Pull
 #   before your next push to main to pick up that bump.
-# - Both files are obfuscated: --obfuscate renames the Dart code, and R8 (on by
+# - Two APKs, each with the native code of one phone type, so neither carries
+#   code its phone can't use: the main one is for 64-bit phones and
+#   "-old-phones" is for 32-bit ones. They are separate builds, not
+#   --split-per-abi, because that gives each APK a different version code.
+#   Neither runs on an x86_64 emulator without ARM translation. The AAB still
+#   holds every type; Google Play sends each phone only its own.
+# - All files are obfuscated: --obfuscate renames the Dart code, and R8 (on by
 #   default for Flutter release builds) renames the Kotlin/Java code. The files
 #   that turn a crash report back into readable names are kept as the
 #   "symbols-…" workflow artifact for 90 days. Download it for every build that
@@ -169,13 +175,20 @@ jobs:
             echo "storeFile=app/release.keystore"
           } > android/key.properties
 
-      - name: Build release APK
-        run: flutter build apk --release --obfuscate --split-debug-info=build/symbols/dart-apk
+      - name: Build release APKs
+        run: |
+          mkdir -p build/symbols build/apks
+          build_apk() { # <target platform> <output name>
+            flutter build apk --release --obfuscate \
+              --split-debug-info=build/symbols/dart-apk --target-platform "$1"
+            cp build/app/outputs/flutter-apk/app-release.apk "build/apks/$2.apk"
+            cp build/app/outputs/mapping/release/mapping.txt "build/symbols/r8-mapping-apk-$2.txt"
+          }
+          build_apk android-arm old-phones
+          build_apk android-arm64 phones
 
       - name: Build release AAB for Google Play
         run: |
-          mkdir -p build/symbols
-          cp build/app/outputs/mapping/release/mapping.txt build/symbols/r8-mapping-apk.txt
           flutter build appbundle --release --obfuscate --split-debug-info=build/symbols/dart-aab
           cp build/app/outputs/mapping/release/mapping.txt build/symbols/r8-mapping-aab.txt
 
@@ -183,13 +196,15 @@ jobs:
         if: always()
         run: rm -f android/app/release.keystore android/key.properties
 
-      - name: Rename APK and AAB
+      - name: Rename APKs and AAB
         run: |
           NAME="eslamy-v${APP_VERSION}-${BUILD_RUN_NUMBER}"
-          cp build/app/outputs/flutter-apk/app-release.apk "${NAME}.apk"
+          cp build/apks/phones.apk "${NAME}.apk"
+          cp build/apks/old-phones.apk "${NAME}-old-phones.apk"
           cp build/app/outputs/bundle/release/app-release.aab "${NAME}.aab"
           {
             echo "APK_PATH=${NAME}.apk"
+            echo "OLD_APK_PATH=${NAME}-old-phones.apk"
             echo "AAB_PATH=${NAME}.aab"
           } >> "$GITHUB_ENV"
 
@@ -198,6 +213,12 @@ jobs:
         with:
           name: ${{ env.APK_PATH }}
           path: ${{ env.APK_PATH }}
+
+      - name: Upload the APK for old phones as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.OLD_APK_PATH }}
+          path: ${{ env.OLD_APK_PATH }}
 
       - name: Upload AAB as workflow artifact
         uses: actions/upload-artifact@v4
@@ -218,13 +239,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="v${APP_VERSION}-${BUILD_RUN_NUMBER}"
-          gh release create "$TAG" "$APK_PATH" "$AAB_PATH" --title "Eslamy build #${BUILD_RUN_NUMBER}" --generate-notes
+          gh release create "$TAG" "$APK_PATH" "$OLD_APK_PATH" "$AAB_PATH" --title "Eslamy build #${BUILD_RUN_NUMBER}" --generate-notes
           echo "RELEASE_URL=${RELEASE_HOST}/${RELEASE_REPO}/releases/tag/${TAG}" >> "$GITHUB_ENV"
 
       - name: Send email notification
         # Same recipient list as xstore's build-and-release-apk.yml: MAIL_TO
         # plus a fixed set of teammates notified on every release. Link-only
-        # (no APK attachment) like xstore — the signed APK is ~36MB, over
+        # (no APK attachment) like xstore — the signed APK is ~30MB, over
         # Gmail's 25MB attachment limit, so it stays a GitHub Release link.
         # Non-fatal: the release itself (signed APK + GitHub Release) is
         # already published by this point, so a missing/misconfigured mail
@@ -276,7 +297,8 @@ jobs:
 
           GitHub Release: ${RELEASE_URL}
 
-          Download the APK from the release assets on the page above."
+          Download ${APK_PATH} from the release assets on the page above.
+          If your phone says it can't install it, use ${OLD_APK_PATH}."
           {
             echo "From: ${MAIL_USERNAME}"
             echo "To: ${TO_HEADER}"
