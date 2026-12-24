@@ -103,7 +103,7 @@ def darkall():
 def light():
     sh('cmd uimode night no'); time.sleep(5); widget('light-again')
 def english():
-    sh(f'monkey -p {P} -c android.intent.category.LAUNCHER 1'); time.sleep(5); sh('input keyevent BACK'); time.sleep(2)
+    sh(f'monkey -p {P} -c android.intent.category.LAUNCHER 1'); time.sleep(5); tap('علامة التبويب 4 من 4',last=True); stap('الإعدادات'); time.sleep(2)
     for _ in range(4): sh(f'input swipe {W//2} {int(H*.35)} {W//2} {int(H*.8)} 300'); time.sleep(1)
     stap('الإنجليزية'); time.sleep(8); shot('en-settings')
     print('RTL',(timeline() or {}).get('rtl'),'CITY',re.findall(r'name="widget_city[^<]*',sh(f'cat /data/data/{P}/shared_prefs/HomeWidgetPreferences.xml')))
@@ -163,9 +163,12 @@ def upnew():
     time.sleep(4); shot('upgraded')
     app(); time.sleep(8)
     tap('علامة التبويب 4 من 4',last=True); stap('الإعدادات'); stap('أداة الشاشة الرئيسية'); time.sleep(2)
-D2=.26 if NEW else .277
+D2=.267 if NEW else .277
 def at(second,back,rtl=True):
     top=ROOT[1]*H+(D2*H if second else 0); y=top+24*2.75
+    if second and NEW: # one row high: the arrows are on the two sides
+        x=ROOT[0]*W+13*2.75 if back!=rtl else ROOT[2]*W-13*2.75
+        return [int(x),int(top+45*2.75)]*2
     d=13+15+(30 if back==rtl else 0)
     x=ROOT[0]*W+d*2.75 if rtl else ROOT[2]*W-(13+15+(0 if back==rtl else 30))*2.75
     return [int(x),int(y),int(x),int(y)]
