@@ -1971,6 +1971,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Save your data to a file or bring it back';
 
   @override
+  String get privacyPolicyTitle => 'Privacy policy';
+
+  @override
+  String get privacyPolicyDescription =>
+      'What the app uses, and what stays on your phone';
+
+  @override
   String get backupSaveTitle => 'Save a copy';
 
   @override

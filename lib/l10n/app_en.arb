@@ -672,6 +672,8 @@
   "zakatClear": "Clear all",
   "backupTitle": "Backup",
   "backupSettingsDescription": "Save your data to a file or bring it back",
+  "privacyPolicyTitle": "Privacy policy",
+  "privacyPolicyDescription": "What the app uses, and what stays on your phone",
   "backupSaveTitle": "Save a copy",
   "backupSaveBody": "Your favorites, bookmarks, khatma, memorization, prayer log, streak, tasbih, reading position and settings go into one file. Keep it somewhere outside this phone, such as Google Drive.",
   "backupSaveAction": "Save backup file",

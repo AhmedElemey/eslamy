@@ -3391,6 +3391,18 @@ abstract class AppLocalizations {
   /// **'Save your data to a file or bring it back'**
   String get backupSettingsDescription;
 
+  /// No description provided for @privacyPolicyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicyTitle;
+
+  /// No description provided for @privacyPolicyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'What the app uses, and what stays on your phone'**
+  String get privacyPolicyDescription;
+
   /// No description provided for @backupSaveTitle.
   ///
   /// In en, this message translates to:

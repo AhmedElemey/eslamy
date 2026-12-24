@@ -1973,6 +1973,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get backupSettingsDescription => 'احفظ بياناتك في ملف أو استرجعها';
 
   @override
+  String get privacyPolicyTitle => 'سياسة الخصوصية';
+
+  @override
+  String get privacyPolicyDescription =>
+      'ما يستخدمه التطبيق وما يبقى على هاتفك';
+
+  @override
   String get backupSaveTitle => 'حفظ نسخة';
 
   @override
