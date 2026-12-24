@@ -595,6 +595,8 @@
   "zakatClear": "Cancella tutto",
   "backupTitle": "Backup",
   "backupSettingsDescription": "Salva i tuoi dati in un file o ripristinali",
+  "privacyPolicyTitle": "Informativa sulla privacy",
+  "privacyPolicyDescription": "Cosa usa l'app e cosa resta sul telefono",
   "backupSaveTitle": "Salva una copia",
   "backupSaveBody": "Preferiti, segnalibri, khatma, memorizzazione, registro delle preghiere, costanza, tasbih, punto di lettura e impostazioni in un unico file. Conservalo fuori da questo telefono, ad esempio su Google Drive.",
   "backupSaveAction": "Salva il file di backup",

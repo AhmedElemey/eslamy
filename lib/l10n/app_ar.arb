@@ -598,6 +598,8 @@
   "zakatClear": "مسح الكل",
   "backupTitle": "النسخة الاحتياطية",
   "backupSettingsDescription": "احفظ بياناتك في ملف أو استرجعها",
+  "privacyPolicyTitle": "سياسة الخصوصية",
+  "privacyPolicyDescription": "ما يستخدمه التطبيق وما يبقى على هاتفك",
   "backupSaveTitle": "حفظ نسخة",
   "backupSaveBody": "المفضلة والآيات المحفوظة والختمة والحفظ ومتابعة الصلوات والمداومة والتسبيح وموضع القراءة والإعدادات في ملف واحد. احتفظ به خارج الموبايل، مثل Google Drive.",
   "backupSaveAction": "حفظ ملف النسخة",

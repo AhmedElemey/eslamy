@@ -1,84 +1,193 @@
-# Privacy Policy — Eslamy
+# Privacy policy for Eslamy
 
-_Last updated: [fill in date before publishing]_
+_Last updated: 24 December 2026_ · [العربية](#سياسة-الخصوصية-لتطبيق-eslamy)
 
-This is a starting-point draft based on what the app actually does as of
-this commit. **It has not been reviewed by a lawyer** — read it against the
-real data flows before publishing it, and update it any time a new
-data-collecting feature (e.g. analytics, accounts, cloud sync) is added.
-
-## Who this covers
-
-Eslamy ("the app") is developed by [your name / company]. Contact:
+This policy covers the Eslamy app for Android (`com.eslamy.eslamy`), offered
+by its developer. For any privacy question or request, write to
 ahmedtahaelelemy@gmail.com.
 
-## Data the app collects
+**In short:** there is no account, there are no ads, and nothing is sold. What
+you do in the app stays on your phone. The app sends out your location only
+when you look for nearby mosques, and it sends crash reports so that problems
+can be fixed.
+
+## What the app uses
 
 ### Location
-Used to calculate prayer times, the Qibla direction, and nearby mosques.
-Prayer times and the Qibla are worked out on the device. Your coordinates
-are only sent when you search for nearby mosques, to:
-- [Overpass API](https://overpass-api.de) / OpenStreetMap (nearby mosques)
+With your permission, the app uses your location (precise or approximate,
+whichever you allow) while you are using it.
 
-Location is not stored on any server the app controls. On-device, the last
-known position and the last successful mosque search are cached locally
-(see "Local storage") so the app still has something to show if a lookup
-fails.
+- **Prayer times, Qibla and Ramadan times** are worked out on your phone. Your
+  location isn't sent anywhere for them.
+- **Nearby mosques:** when you use this feature, your coordinates are sent over
+  an encrypted connection to the [Overpass API](https://overpass-api.de), a
+  public OpenStreetMap service, to find mosques around you.
 
-### Push notification token
-The app registers a Firebase Cloud Messaging token with Firebase so it can
-receive push notifications. This token identifies the device/app install,
-not a named individual.
+Your last location and the last mosque results are saved on your phone, so that
+prayer times and alerts keep working. The app doesn't read your location in the
+background. You can refuse location access; prayer times then use Cairo.
 
-### Crash and error reports
-The app uses Firebase Crashlytics to send crash reports and non-fatal
-error details (stack traces, device model, OS version, app version) when
-something goes wrong, so issues can be fixed. This is disabled in debug
-builds.
+### Crash reports and device identifiers
+The app uses Google Firebase:
 
-### Local storage (stays on your device)
-The following never leaves your device unless you explicitly export/share
-it: favorited hadiths, Hifz (memorization) progress, streak history,
-recorded and missed prayers, and app settings (theme, language, text size, selected reciter, notification
-preferences).
+- **Firebase Crashlytics** receives crash and error reports: what went wrong in
+  the app, the device model, the Android version, the app version, basic
+  information about when the app was opened, and a random identifier for this
+  installation.
+- **Firebase Cloud Messaging** gives this installation a random identifier
+  (a token), so that notifications can be sent to it.
 
-## Third-party services
+These identifiers are not linked to your name, email address or phone number.
+See [Privacy and Security in Firebase](https://firebase.google.com/support/privacy).
 
-| Service | Purpose | Data sent |
-|---|---|---|
-| Overpass API (OpenStreetMap) | Nearby mosque search | Latitude/longitude |
-| hadithapi.com | Hadith content | None (read-only content fetch) |
-| Firebase Cloud Messaging | Push notifications | Device push token |
-| Firebase Crashlytics | Crash/error reporting | Crash reports, device/app metadata |
+### What stays on your phone
+Favorites, saved ayahs, khatma and memorization progress, the prayer log, your
+streak, tasbih counts, downloaded recitations and your settings are stored on
+your phone. The developer can't see them. They leave the phone only if:
 
-Each of these is a separate service with its own privacy policy; the app
-does not control how they handle data once it's sent.
+- you save or share a backup file or an image yourself, or
+- Android's own backup is turned on, in which case Google may keep a copy of
+  the app's data in your Google account.
 
-## What the app does not do
+## Services the app connects to
 
-- No account creation or sign-in.
-- No sale of personal data.
-- No advertising SDKs.
-- No analytics beyond crash/error reporting.
+To load content, the app connects to the services below. As with any website,
+they can see your internet (IP) address. The app doesn't send them your
+location or anything you have saved.
 
-## Permissions requested
+| Service | Used for |
+|---|---|
+| alquran.cloud | Translations, tafsir and Quran content |
+| mp3quran.net, everyayah.com | Recitations |
+| cdn.jsdelivr.net | Hadith books |
+| ummahapi.com | Duas and adhkar |
 
-- **Location (while using the app)** — prayer times, Qibla, mosque
-  locator.
-- **Notifications** — Adhan (prayer time) alerts.
-- **"Display over other apps" (Android only)** — the floating Quran
-  playback bubble; only requested the first time you start audio playback,
-  and only if you allow it.
+Two services receive the data described above: overpass-api.de (your location,
+when you search for mosques) and Google Firebase (crash reports and
+identifiers). Each service has its own privacy policy.
 
-## Your choices
+## Permissions
 
-- Location, notification, and overlay permissions can be revoked at any
-  time from your device's system settings; the relevant features degrade
-  gracefully (e.g. a manual-location fallback for prayer times) rather
-  than crashing.
-- Favorites and Hifz progress can be cleared from within the app.
+- **Location:** prayer times, Qibla and nearby mosques.
+- **Notifications:** prayer alerts and reminders.
+- **Alarms and reminders:** giving the adhan at its exact time.
+- **Display over other apps:** the floating player button, only if you allow it.
+- **Running during playback:** keeps a recitation playing when you leave the app.
 
-## Changes to this policy
+You can turn any permission off in your phone's settings.
 
-This file will be updated when data collection changes; check the
-"Last updated" date above.
+## Keeping and deleting data
+
+- Clearing the app's data or uninstalling the app deletes everything it saved
+  on your phone.
+- Firebase starts deleting crash reports after 90 days. It keeps the random
+  installation identifier until its deletion is requested.
+- Data is sent over encrypted connections.
+- To ask for deletion of data linked to your installation, write to the address
+  above.
+
+## Children
+
+The app has no ads and doesn't ask for personal details. It isn't directed at
+children under 13.
+
+## Changes
+
+If the app starts to use data differently, this page and its date will be
+updated.
+
+---
+
+<div dir="rtl">
+
+# سياسة الخصوصية لتطبيق Eslamy
+
+_آخر تحديث: 24 ديسمبر 2026_
+
+تخص هذه السياسة تطبيق Eslamy على أندرويد (`com.eslamy.eslamy`) الذي يقدمه
+مطوّره. لأي سؤال أو طلب يخص الخصوصية: ahmedtahaelelemy@gmail.com.
+
+**باختصار:** لا يوجد حساب ولا إعلانات ولا بيع لأي بيانات. ما تفعله في التطبيق
+يبقى على هاتفك. لا يرسل التطبيق موقعك إلا عند البحث عن المساجد القريبة، ويرسل
+تقارير الأعطال حتى يمكن إصلاحها.
+
+## ما يستخدمه التطبيق
+
+### الموقع
+بعد إذنك، يستخدم التطبيق موقعك (الدقيق أو التقريبي حسب اختيارك) أثناء استخدامه.
+
+- **مواقيت الصلاة والقبلة ومواقيت رمضان** تُحسب على هاتفك، ولا يُرسل موقعك إلى
+  أي جهة من أجلها.
+- **المساجد القريبة:** عند استخدام هذه الميزة تُرسل إحداثياتك عبر اتصال مشفّر
+  إلى [Overpass API](https://overpass-api.de)، وهي خدمة عامة من OpenStreetMap،
+  للعثور على المساجد حولك.
+
+يُحفظ آخر موقع وآخر نتائج المساجد على هاتفك حتى تستمر المواقيت والتنبيهات. لا
+يقرأ التطبيق موقعك في الخلفية. يمكنك رفض إذن الموقع، وعندها تُعرض مواقيت
+القاهرة.
+
+### تقارير الأعطال ومعرّفات الجهاز
+يستخدم التطبيق خدمات Google Firebase:
+
+- **Firebase Crashlytics** تستقبل تقارير الأعطال والأخطاء: ما حدث داخل التطبيق،
+  وطراز الجهاز، وإصدار أندرويد، وإصدار التطبيق، ومعلومات أساسية عن وقت فتح
+  التطبيق، ومعرّفًا عشوائيًا لهذه النسخة المثبّتة.
+- **Firebase Cloud Messaging** تعطي هذه النسخة معرّفًا عشوائيًا حتى يمكن إرسال
+  الإشعارات إليها.
+
+لا ترتبط هذه المعرّفات باسمك أو بريدك أو رقم هاتفك. راجع
+[الخصوصية والأمان في Firebase](https://firebase.google.com/support/privacy).
+
+### ما يبقى على هاتفك
+المفضلة والآيات المحفوظة والختمة والحفظ وسجل الصلوات والمداومة والتسبيح
+والتلاوات المحمّلة والإعدادات كلها محفوظة على هاتفك ولا يراها المطوّر. ولا تخرج
+من الهاتف إلا إذا:
+
+- حفظت أو شاركت بنفسك ملف نسخة احتياطية أو صورة، أو
+- كان النسخ الاحتياطي في أندرويد مفعّلًا، وعندها قد تحتفظ Google بنسخة من بيانات
+  التطبيق في حسابك.
+
+## الخدمات التي يتصل بها التطبيق
+
+يتصل التطبيق بالخدمات التالية لتحميل المحتوى. ومثل أي موقع، يمكنها رؤية عنوان
+الإنترنت (IP) الخاص بك. لا يرسل إليها التطبيق موقعك ولا أي شيء حفظته.
+
+| الخدمة | الغرض |
+|---|---|
+| alquran.cloud | الترجمات والتفسير ومحتوى القرآن |
+| mp3quran.net وeveryayah.com | التلاوات |
+| cdn.jsdelivr.net | كتب الحديث |
+| ummahapi.com | الأدعية والأذكار |
+
+وتستقبل خدمتان البيانات المذكورة أعلاه: overpass-api.de (موقعك عند البحث عن
+المساجد) وGoogle Firebase (تقارير الأعطال والمعرّفات). ولكل خدمة سياسة خصوصية
+خاصة بها.
+
+## الأذونات
+
+- **الموقع:** المواقيت والقبلة والمساجد القريبة.
+- **الإشعارات:** تنبيهات الصلاة والتذكيرات.
+- **المنبّهات والتذكيرات:** إطلاق الأذان في وقته بالضبط.
+- **الظهور فوق التطبيقات الأخرى:** زر المشغّل العائم، إذا سمحت به فقط.
+- **العمل أثناء التشغيل:** استمرار التلاوة عند الخروج من التطبيق.
+
+يمكنك إيقاف أي إذن من إعدادات هاتفك.
+
+## الاحتفاظ بالبيانات وحذفها
+
+- مسح بيانات التطبيق أو إزالته يحذف كل ما حفظه على هاتفك.
+- تبدأ Firebase حذف تقارير الأعطال بعد 90 يومًا، وتحتفظ بالمعرّف العشوائي للنسخة
+  المثبّتة إلى أن يُطلب حذفه.
+- تُرسل البيانات عبر اتصالات مشفّرة.
+- لطلب حذف بيانات مرتبطة بالنسخة المثبّتة لديك، راسل العنوان أعلاه.
+
+## الأطفال
+
+لا يحتوي التطبيق على إعلانات ولا يطلب بيانات شخصية، وهو غير موجّه للأطفال دون
+13 عامًا.
+
+## التغييرات
+
+إذا تغيّر استخدام التطبيق للبيانات فسنحدّث هذه الصفحة وتاريخها.
+
+</div>

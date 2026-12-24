@@ -1988,6 +1988,13 @@ class AppLocalizationsIt extends AppLocalizations {
       'Salva i tuoi dati in un file o ripristinali';
 
   @override
+  String get privacyPolicyTitle => 'Informativa sulla privacy';
+
+  @override
+  String get privacyPolicyDescription =>
+      'Cosa usa l\'app e cosa resta sul telefono';
+
+  @override
   String get backupSaveTitle => 'Salva una copia';
 
   @override
