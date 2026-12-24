@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import '../localization/app_localizations.dart';
 import 'adhan_delivery.dart';
+import 'adhan_sound.dart';
 import 'prayer_alert_preferences.dart';
 
 class NotificationService {
@@ -17,7 +18,6 @@ class NotificationService {
       FlutterLocalNotificationsPlugin();
   bool _initialized = false;
   static const _dailyChannelId = 'daily_werd_v2';
-  static const _adhanChannelId = 'adhan_calls_v3';
   // Separate channels because Android ties the sound to the channel: these two
   // use the device's normal notification sound instead of the adhan.
   static const _prayerChannelId = 'prayer_time_v1';
@@ -32,11 +32,12 @@ class NotificationService {
   String _reminderChannelName = 'Prayer reminders';
   String _reminderChannelDescription = 'Reminder shortly before each prayer';
 
-  // Android plays the *full* adhan recording (android/app/src/main/res/raw/
-  // adhan_full.mp3 — a native-resource copy of assets/audio/adhan_alafasy.mp3,
-  // which is also played in-app via just_audio for the Settings preview
-  // button), like a dedicated athan app (e.g. Nusuk) rather than a short
-  // notification blip. The channel is also given AudioAttributesUsage.alarm
+  // Android can play the *full* adhan recording, like a dedicated athan app
+  // (e.g. Nusuk) rather than a short notification blip. Each AdhanSound is a
+  // recording, bundled in android/app/src/main/res/raw or downloaded once by
+  // AdhanDownloads, with a channel of its own
+  // (adhan_full.mp3 is a copy of assets/audio/adhan_alafasy.mp3, which iOS
+  // uses for the Settings preview button). The channels are also given AudioAttributesUsage.alarm
   // (see below) so it plays through the device's Alarm volume/DND exemption
   // instead of the Notification stream — otherwise a multi-minute sound on a
   // channel with normal notification audio attributes would be cut short the
@@ -48,9 +49,10 @@ class NotificationService {
   // Critical Alert, which carries the same length ceiling) can play audio
   // that long, and neither fires unattended at a scheduled background time
   // the way a plain local notification does. iOS keeps the existing 18s trim
-  // (ios/Runner/adhan_call.caf) until/unless that bigger redesign happens.
+  // (ios/Runner/adhan_call.caf) until/unless that bigger redesign happens, so
+  // the choice of adhan has no effect there.
   //
-  // Channel id carries a version suffix because Android locks a channel's
+  // Channel ids carry a version suffix because Android locks a channel's
   // sound *and* audio attributes at creation time; bump it again if either
   // ever changes, or existing installs keep the old channel's behavior.
   static const _adhanPrayerNames = PrayerAlertPreferences.prayerNames;
@@ -131,17 +133,6 @@ class NotificationService {
           _dailyChannelName,
           description: _dailyChannelDescription,
           importance: Importance.high,
-        ),
-      );
-      await androidImpl.createNotificationChannel(
-        AndroidNotificationChannel(
-          _adhanChannelId,
-          _adhanChannelName,
-          description: _adhanChannelDescription,
-          importance: Importance.max,
-          playSound: true,
-          sound: const RawResourceAndroidNotificationSound('adhan_full'),
-          audioAttributesUsage: AudioAttributesUsage.alarm,
         ),
       );
       await androidImpl.createNotificationChannel(
@@ -395,10 +386,18 @@ class NotificationService {
       await _plugin.cancel(id);
     }
 
+    if (androidImpl != null) {
+      await _syncAdhanChannels(
+        androidImpl,
+        preferences,
+        l10n,
+        adhanShowing: activeIds.any(_isAdhanId),
+      );
+    }
     await _scheduleReminders(upcoming, l10n);
     for (final MapEntry(key: notificationId, value: (name, time))
         in alerts.entries) {
-      final details = _prayerDetails(preferences.modeFor(name));
+      final details = _prayerDetails(name, preferences, l10n);
       switch (adhanDeliveryFor(time, now)) {
         case AdhanDelivery.skip:
           continue;
@@ -436,6 +435,48 @@ class NotificationService {
           }
       }
     }
+  }
+
+  /// Makes the system settings list the adhans in use and no others. Removing
+  /// a channel also removes its notification, so while an adhan may still be
+  /// sounding that is left for the next time.
+  Future<void> _syncAdhanChannels(
+    AndroidFlutterLocalNotificationsPlugin android,
+    PrayerAlertPreferences preferences,
+    AppLocalizations? l10n, {
+    required bool adhanShowing,
+  }) async {
+    final used = {
+      for (final name in _adhanPrayerNames)
+        if (preferences.modeFor(name) == PrayerAlertMode.adhan)
+          preferences.soundFor(name),
+    };
+    for (final sound in AdhanSound.all) {
+      if (used.contains(sound)) {
+        await android.createNotificationChannel(
+          AndroidNotificationChannel(
+            sound.channelId,
+            _adhanSoundChannelName(sound, l10n),
+            description: _adhanChannelDescription,
+            importance: Importance.max,
+            playSound: true,
+            sound: sound.androidSound,
+            audioAttributesUsage: AudioAttributesUsage.alarm,
+          ),
+        );
+      } else if (!adhanShowing) {
+        await android.deleteNotificationChannel(sound.channelId);
+      }
+    }
+  }
+
+  String _adhanSoundChannelName(AdhanSound sound, AppLocalizations? l10n) {
+    final voice = sound.voice.displayName(l10n?.localeName ?? 'en');
+    final length = switch (sound.length) {
+      AdhanLength.full => l10n?.adhanLengthFull ?? 'Full adhan',
+      AdhanLength.takbeer => l10n?.adhanLengthTakbeer ?? 'Takbeer only',
+    };
+    return '$_adhanChannelName · $voice · $length';
   }
 
   bool _isWithinDays(DateTime time, DateTime now, int days) =>
@@ -550,8 +591,9 @@ class NotificationService {
 
     for (final name in _adhanPrayerNames) {
       final time = times[name];
-      final mode = preferences.modeFor(name);
-      if (time == null || mode == PrayerAlertMode.off) continue;
+      if (time == null || preferences.modeFor(name) == PrayerAlertMode.off) {
+        continue;
+      }
       if (adhanDeliveryFor(time, now) != AdhanDelivery.showNow) continue;
       final key = _adhanFiredKey(name, time);
       final id = _alertId(_adhanBaseId, date, name);
@@ -564,7 +606,7 @@ class NotificationService {
         id,
         _adhanTitle(name, l10n),
         _adhanBody(name, time, l10n),
-        _prayerDetails(mode),
+        _prayerDetails(name, preferences, l10n),
       );
       if (kDebugMode) {
         debugPrint('Adhan shown for $name (prayer time == current minute)');
@@ -650,8 +692,14 @@ class NotificationService {
     return '$hour:$minute $period';
   }
 
-  NotificationDetails _prayerDetails(PrayerAlertMode mode) =>
-      mode == PrayerAlertMode.adhan ? _adhanDetails() : _plainPrayerDetails();
+  NotificationDetails _prayerDetails(
+    String prayer,
+    PrayerAlertPreferences preferences,
+    AppLocalizations? l10n,
+  ) =>
+      preferences.modeFor(prayer) == PrayerAlertMode.adhan
+          ? _adhanDetails(preferences.soundFor(prayer), l10n)
+          : _plainPrayerDetails();
 
   NotificationDetails _plainPrayerDetails() {
     return NotificationDetails(
@@ -700,18 +748,18 @@ class NotificationService {
     );
   }
 
-  NotificationDetails _adhanDetails() {
+  NotificationDetails _adhanDetails(AdhanSound sound, AppLocalizations? l10n) {
     return NotificationDetails(
       android: AndroidNotificationDetails(
-        _adhanChannelId,
-        _adhanChannelName,
+        sound.channelId,
+        _adhanSoundChannelName(sound, l10n),
         channelDescription: _adhanChannelDescription,
         importance: Importance.max,
         priority: Priority.max,
         // Only takes effect on Android <8 (no notification channels, so sound
         // isn't locked at channel-creation time there) — kept in sync with the
         // channel's own sound/audioAttributesUsage above for those devices.
-        sound: const RawResourceAndroidNotificationSound('adhan_full'),
+        sound: sound.androidSound,
         audioAttributesUsage: AudioAttributesUsage.alarm,
         category: AndroidNotificationCategory.alarm,
         visibility: NotificationVisibility.public,

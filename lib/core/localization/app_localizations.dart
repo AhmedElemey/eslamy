@@ -3889,6 +3889,66 @@ abstract class AppLocalizations {
   /// **'No alert'**
   String get prayerAlertModeOff;
 
+  /// No description provided for @adhanSoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Adhan sound'**
+  String get adhanSoundTitle;
+
+  /// No description provided for @adhanSoundDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Used for every prayer. You can choose a different one for any prayer below. A caller\'s voice is downloaded once, then works without internet.'**
+  String get adhanSoundDescription;
+
+  /// No description provided for @adhanDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t download the adhan. Check your connection and try again.'**
+  String get adhanDownloadFailed;
+
+  /// No description provided for @adhanLengthFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full adhan'**
+  String get adhanLengthFull;
+
+  /// No description provided for @adhanLengthTakbeer.
+  ///
+  /// In en, this message translates to:
+  /// **'Takbeer only'**
+  String get adhanLengthTakbeer;
+
+  /// No description provided for @adhanSoundSameAsOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as the other prayers'**
+  String get adhanSoundSameAsOthers;
+
+  /// No description provided for @adhanSoundForPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer} adhan'**
+  String adhanSoundForPrayer(String prayer);
+
+  /// No description provided for @adhanDownloadPromptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Adhan voices'**
+  String get adhanDownloadPromptTitle;
+
+  /// No description provided for @adhanDownloadPromptBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the callers\' adhans, so you can choose between them and they play without internet? It\'s about {size} MB.'**
+  String adhanDownloadPromptBody(int size);
+
+  /// No description provided for @adhanDownloadPromptAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get adhanDownloadPromptAccept;
+
   /// No description provided for @notificationChannelPrayer.
   ///
   /// In en, this message translates to:
