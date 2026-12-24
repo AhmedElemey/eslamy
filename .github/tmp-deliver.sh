@@ -29,8 +29,10 @@ shot(){ adb shell cmd statusbar expand-notifications; sleep 2; adb exec-out scre
 adb shell date $T
 sleep 35; show reminder; shot reminder
 grep -q "android.title=.*اقترب وقت" evidence/n.txt && echo "RESULT reminder: DELIVERED" || { echo "RESULT reminder: NOT DELIVERED"; F=1; }
-sleep 60; show adhan; shot adhan
-echo "AUDIO $(adb shell dumpsys audio | grep -E "state:started" | grep -c USAGE_ALARM) alarm players playing"
+sleep 60
+echo "AUDIO"; adb shell dumpsys audio | grep -iE "state:started|USAGE_ALARM" | cut -c1-260 | head -12
+adb logcat -d | grep -iE "MediaPlayer|NuMediaExtractor|Ringtone" | tail -12 | cut -c1-200
+show adhan; shot adhan
 grep -q "android.title=.*أذان —" evidence/n.txt && echo "RESULT adhan: DELIVERED" || { echo "RESULT adhan: NOT DELIVERED"; F=1; }
 grep -q "NotificationRecord.*pkg=$P.*id=310" evidence/n.txt && echo "reminder still showing" || echo "reminder gone"
 exit $F
