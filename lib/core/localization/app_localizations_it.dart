@@ -2294,6 +2294,42 @@ class AppLocalizationsIt extends AppLocalizations {
   String get prayerAlertModeOff => 'Nessun avviso';
 
   @override
+  String get adhanSoundTitle => 'Suono dell\'adhan';
+
+  @override
+  String get adhanSoundDescription =>
+      'Usato per ogni preghiera. Qui sotto puoi sceglierne uno diverso per ciascuna. La voce si scarica una sola volta, poi funziona senza internet.';
+
+  @override
+  String get adhanDownloadFailed =>
+      'Impossibile scaricare l\'adhan. Controlla la connessione e riprova.';
+
+  @override
+  String get adhanLengthFull => 'Adhan completo';
+
+  @override
+  String get adhanLengthTakbeer => 'Solo takbir';
+
+  @override
+  String get adhanSoundSameAsOthers => 'Come le altre preghiere';
+
+  @override
+  String adhanSoundForPrayer(String prayer) {
+    return 'Adhan di $prayer';
+  }
+
+  @override
+  String get adhanDownloadPromptTitle => 'Voci dell\'adhan';
+
+  @override
+  String adhanDownloadPromptBody(int size) {
+    return 'Scaricare gli adhan dei muezzin, per sceglierli e ascoltarli senza internet? Sono circa $size MB.';
+  }
+
+  @override
+  String get adhanDownloadPromptAccept => 'Scarica';
+
+  @override
   String get notificationChannelPrayer => 'Orari di preghiera';
 
   @override

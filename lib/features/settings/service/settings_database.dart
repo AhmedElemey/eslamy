@@ -2,6 +2,7 @@ import 'package:sqflite/sqflite.dart';
 import 'package:flutter/material.dart';
 import 'package:path/path.dart';
 
+import '../../../core/notifications/adhan_sound.dart';
 import '../../../core/notifications/prayer_alert_preferences.dart';
 import '../../../core/widget/widget_content_kind.dart';
 
@@ -85,6 +86,12 @@ class SettingsDatabase {
   Future<void> setAdhanEnabled(bool enabled) =>
       setValue('adhan_enabled', enabled ? '1' : '0');
 
+  /// Whether the user agreed to download the other callers' adhans.
+  Future<bool> getAdhanDownloadsAccepted() async =>
+      await getValue('adhan_downloads') == '1';
+
+  Future<void> setAdhanDownloadsAccepted() => setValue('adhan_downloads', '1');
+
   Future<PrayerAlertPreferences> getPrayerAlertPreferences() async {
     final minutes = int.tryParse(
       await getValue('prayer_reminder_minutes') ?? '',
@@ -94,12 +101,20 @@ class SettingsDatabase {
         await getValue('prayer_alert_modes'),
       ),
       reminderMinutes: minutes ?? PrayerAlertPreferences.defaultReminderMinutes,
+      sound:
+          AdhanSound.tryDecode(await getValue('adhan_sound')) ??
+          const AdhanSound(),
+      prayerSounds: PrayerAlertPreferences.decodePrayerSounds(
+        await getValue('adhan_prayer_sounds'),
+      ),
     );
   }
 
   Future<void> setPrayerAlertPreferences(PrayerAlertPreferences prefs) async {
     await setValue('prayer_alert_modes', prefs.encodeModes());
     await setValue('prayer_reminder_minutes', '${prefs.reminderMinutes}');
+    await setValue('adhan_sound', prefs.sound.encode());
+    await setValue('adhan_prayer_sounds', prefs.encodePrayerSounds());
   }
 
   /// Days added to the Umm al-Qura date where the month starts on another day.

@@ -9,6 +9,7 @@ import '../../service/prayer_times_service.dart';
 import '../../../settings/service/settings_database.dart';
 import '../../../settings/presentation/controllers/hijri_adjustment_provider.dart';
 import '../../../settings/presentation/controllers/language_providers.dart';
+import '../../../../core/notifications/adhan_downloads.dart';
 import '../../../../core/notifications/notification_service.dart';
 
 final locationServiceProvider = Provider((ref) => LocationService());
@@ -298,6 +299,7 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState>
         preferences: preferences,
         l10n: l10n,
       );
+      unawaited(AdhanDownloads.ensureFor(preferences));
     } catch (e, st) {
       // Adhan scheduling is a side effect — never block or fail the main
       // flow. Still surface it (Crashlytics is release-only, gated in

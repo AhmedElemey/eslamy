@@ -1,11 +1,12 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:just_audio/just_audio.dart';
 
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/localization/context_l10n_extension.dart';
+import '../../../../core/notifications/adhan_sound.dart';
 import '../../../../core/notifications/notification_service.dart';
 import '../../../../core/notifications/prayer_alert_preferences.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -13,6 +14,7 @@ import '../../../../shared/widgets/app_background.dart';
 import '../../../../shared/widgets/glass_card.dart';
 import '../../../settings/service/settings_database.dart';
 import '../controllers/prayer_times_providers.dart';
+import '../widgets/adhan_sound_picker.dart';
 import '../widgets/prayer_name_localizer.dart';
 
 /// Every prayer alert setting in one place: the master switch, the reminder
@@ -31,6 +33,9 @@ class _PrayerNotificationsPageState
   PrayerAlertPreferences? _preferences;
   bool _enabled = true;
   bool _exactAlarms = true;
+
+  // iOS cuts notification sounds at 30 seconds, so it has a single adhan.
+  bool get _canChooseSound => defaultTargetPlatform == TargetPlatform.android;
 
   @override
   void initState() {
@@ -90,6 +95,24 @@ class _PrayerNotificationsPageState
     await ref.read(prayerTimesProvider.notifier).applyAlertPreferencesChange();
   }
 
+  Future<void> _chooseSound([String? prayer]) => showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    builder:
+        (_) => _AdhanSoundSheet(
+          prayer: prayer,
+          initial: _preferences!,
+          onChanged:
+              (sound) => _update(
+                prayer == null
+                    ? _preferences!.withSound(sound!)
+                    : _preferences!.withPrayerSound(prayer, sound),
+              ),
+        ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -121,6 +144,7 @@ class _PrayerNotificationsPageState
                               style: theme.textTheme.bodySmall,
                             ),
                             _AdhanToggleRow(
+                              showPreview: !_canChooseSound,
                               onChanged:
                                   (value) => setState(() => _enabled = value),
                             ),
@@ -141,11 +165,19 @@ class _PrayerNotificationsPageState
                               ),
                         ),
                         const SizedBox(height: 14),
+                        if (_canChooseSound) ...[
+                          _AdhanSoundCard(
+                            sound: preferences.sound,
+                            onTap: _chooseSound,
+                          ),
+                          const SizedBox(height: 14),
+                        ],
                         _PrayerModesCard(
                           preferences: preferences,
                           onChanged:
                               (prayer, mode) =>
                                   _update(preferences.withMode(prayer, mode)),
+                          onSoundTap: _canChooseSound ? _chooseSound : null,
                         ),
                       ],
                     ],
@@ -223,11 +255,117 @@ class _ReminderCard extends StatelessWidget {
   }
 }
 
+class _AdhanSoundCard extends StatelessWidget {
+  const _AdhanSoundCard({required this.sound, required this.onTap});
+
+  final AdhanSound sound;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return GlassCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.adhanSoundTitle, style: theme.textTheme.titleMedium),
+          Text(l10n.adhanSoundDescription, style: theme.textTheme.bodySmall),
+          // Its own Material, or GlassCard's background hides the ink splash.
+          Material(
+            type: MaterialType.transparency,
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.volume_up_outlined),
+              title: Text(adhanSoundLabel(context, sound)),
+              trailing: const Icon(Icons.expand_more),
+              onTap: onTap,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Chooses the general adhan, or with a [prayer] that prayer's own, which can
+/// also go back to the general one.
+class _AdhanSoundSheet extends StatefulWidget {
+  const _AdhanSoundSheet({
+    required this.prayer,
+    required this.initial,
+    required this.onChanged,
+  });
+
+  final String? prayer;
+  final PrayerAlertPreferences initial;
+
+  /// Gets null when the prayer goes back to the general adhan.
+  final ValueChanged<AdhanSound?> onChanged;
+
+  @override
+  State<_AdhanSoundSheet> createState() => _AdhanSoundSheetState();
+}
+
+class _AdhanSoundSheetState extends State<_AdhanSoundSheet> {
+  late AdhanSound? _sound =
+      widget.prayer == null
+          ? widget.initial.sound
+          : widget.initial.prayerSounds[widget.prayer];
+
+  void _change(AdhanSound? sound) {
+    setState(() => _sound = sound);
+    widget.onChanged(sound);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final prayer = widget.prayer;
+    final general = widget.initial.sound;
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              prayer == null
+                  ? l10n.adhanSoundTitle
+                  : l10n.adhanSoundForPrayer(localizedPrayerName(l10n, prayer)),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 10),
+            if (prayer != null)
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.adhanSoundSameAsOthers),
+                subtitle: Text(adhanSoundLabel(context, general)),
+                value: _sound == null,
+                onChanged: (same) => _change(same ? null : general),
+              ),
+            if (_sound case final sound?)
+              AdhanSoundPicker(sound: sound, onChanged: _change),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _PrayerModesCard extends StatelessWidget {
-  const _PrayerModesCard({required this.preferences, required this.onChanged});
+  const _PrayerModesCard({
+    required this.preferences,
+    required this.onChanged,
+    required this.onSoundTap,
+  });
 
   final PrayerAlertPreferences preferences;
   final void Function(String prayer, PrayerAlertMode mode) onChanged;
+
+  /// Opens the choice of a prayer's adhan; null where there is only one.
+  final ValueChanged<String>? onSoundTap;
 
   static const _icons = {
     PrayerAlertMode.adhan: Icons.volume_up_outlined,
@@ -267,12 +405,23 @@ class _PrayerModesCard extends StatelessWidget {
                           localizedPrayerName(l10n, prayer),
                           style: theme.textTheme.bodyLarge,
                         ),
-                        Text(
-                          _label(l10n, preferences.modeFor(prayer)),
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: AppColors.mutedText(context),
+                        if (onSoundTap != null &&
+                            preferences.modeFor(prayer) ==
+                                PrayerAlertMode.adhan)
+                          _PrayerSoundLink(
+                            label: adhanSoundLabel(
+                              context,
+                              preferences.soundFor(prayer),
+                            ),
+                            onTap: () => onSoundTap!(prayer),
+                          )
+                        else
+                          Text(
+                            _label(l10n, preferences.modeFor(prayer)),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: AppColors.mutedText(context),
+                            ),
                           ),
-                        ),
                       ],
                     ),
                   ),
@@ -299,9 +448,46 @@ class _PrayerModesCard extends StatelessWidget {
   }
 }
 
-class _AdhanToggleRow extends ConsumerStatefulWidget {
-  const _AdhanToggleRow({required this.onChanged});
+class _PrayerSoundLink extends StatelessWidget {
+  const _PrayerSoundLink({required this.label, required this.onTap});
 
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.primary;
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  label,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: color),
+                ),
+              ),
+              Icon(Icons.expand_more, size: 18, color: color),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AdhanToggleRow extends ConsumerStatefulWidget {
+  const _AdhanToggleRow({required this.showPreview, required this.onChanged});
+
+  final bool showPreview;
   final ValueChanged<bool> onChanged;
 
   @override
@@ -368,66 +554,8 @@ class _AdhanToggleRowState extends ConsumerState<_AdhanToggleRow> {
             ),
           ),
         ),
-        const _AdhanPreviewButton(),
+        if (widget.showPreview) const AdhanPreviewButton(sound: AdhanSound()),
       ],
-    );
-  }
-}
-
-/// Plays a short preview of the bundled adhan recording using its own
-/// AudioPlayer instance (kept separate from the Quran feature's shared
-/// player) so it doesn't interfere with any Quran playback in progress.
-class _AdhanPreviewButton extends StatefulWidget {
-  const _AdhanPreviewButton();
-
-  @override
-  State<_AdhanPreviewButton> createState() => _AdhanPreviewButtonState();
-}
-
-class _AdhanPreviewButtonState extends State<_AdhanPreviewButton> {
-  final _player = AudioPlayer();
-  StreamSubscription<PlayerState>? _stateSubscription;
-  bool _playing = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _stateSubscription = _player.playerStateStream.listen((state) {
-      if (!mounted) return;
-      if (state.processingState == ProcessingState.completed) {
-        setState(() => _playing = false);
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _stateSubscription?.cancel();
-    _player.dispose();
-    super.dispose();
-  }
-
-  Future<void> _toggle() async {
-    if (_playing) {
-      await _player.stop();
-      if (!mounted) return;
-      setState(() => _playing = false);
-      return;
-    }
-    setState(() => _playing = true);
-    await _player.setAsset('assets/audio/adhan_alafasy.mp3');
-    await _player.play();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return IconButton(
-      tooltip:
-          _playing ? context.l10n.stopTooltip : context.l10n.previewTooltip,
-      icon: Icon(
-        _playing ? Icons.stop_circle_outlined : Icons.play_circle_outline,
-      ),
-      onPressed: _toggle,
     );
   }
 }

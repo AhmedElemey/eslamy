@@ -2281,6 +2281,42 @@ class AppLocalizationsAr extends AppLocalizations {
   String get prayerAlertModeOff => 'بدون تنبيه';
 
   @override
+  String get adhanSoundTitle => 'صوت الأذان';
+
+  @override
+  String get adhanSoundDescription =>
+      'يُستخدم لكل الصلوات، ويمكنك اختيار أذان مختلف لأي صلاة من الأسفل. يُنزَّل صوت المؤذن مرة واحدة ثم يعمل بدون إنترنت.';
+
+  @override
+  String get adhanDownloadFailed =>
+      'تعذّر تنزيل الأذان. تحقق من الاتصال وحاول مرة أخرى.';
+
+  @override
+  String get adhanLengthFull => 'أذان كامل';
+
+  @override
+  String get adhanLengthTakbeer => 'تكبير فقط';
+
+  @override
+  String get adhanSoundSameAsOthers => 'مثل باقي الصلوات';
+
+  @override
+  String adhanSoundForPrayer(String prayer) {
+    return 'أذان $prayer';
+  }
+
+  @override
+  String get adhanDownloadPromptTitle => 'أصوات المؤذنين';
+
+  @override
+  String adhanDownloadPromptBody(int size) {
+    return 'هل تريد تنزيل أصوات المؤذنين لتختار منها وتعمل بدون إنترنت؟ الحجم حوالي $size ميجابايت.';
+  }
+
+  @override
+  String get adhanDownloadPromptAccept => 'تنزيل';
+
+  @override
   String get notificationChannelPrayer => 'مواقيت الصلاة';
 
   @override

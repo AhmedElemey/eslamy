@@ -2275,6 +2275,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prayerAlertModeOff => 'No alert';
 
   @override
+  String get adhanSoundTitle => 'Adhan sound';
+
+  @override
+  String get adhanSoundDescription =>
+      'Used for every prayer. You can choose a different one for any prayer below. A caller\'s voice is downloaded once, then works without internet.';
+
+  @override
+  String get adhanDownloadFailed =>
+      'Couldn\'t download the adhan. Check your connection and try again.';
+
+  @override
+  String get adhanLengthFull => 'Full adhan';
+
+  @override
+  String get adhanLengthTakbeer => 'Takbeer only';
+
+  @override
+  String get adhanSoundSameAsOthers => 'Same as the other prayers';
+
+  @override
+  String adhanSoundForPrayer(String prayer) {
+    return '$prayer adhan';
+  }
+
+  @override
+  String get adhanDownloadPromptTitle => 'Adhan voices';
+
+  @override
+  String adhanDownloadPromptBody(int size) {
+    return 'Download the callers\' adhans, so you can choose between them and they play without internet? It\'s about $size MB.';
+  }
+
+  @override
+  String get adhanDownloadPromptAccept => 'Download';
+
+  @override
   String get notificationChannelPrayer => 'Prayer times';
 
   @override
