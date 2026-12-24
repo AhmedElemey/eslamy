@@ -13,15 +13,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Emulator images that translate ARM code, so each APK runs as shipped
-          - {name: phones-deliver, apk: eslamy-v1.0.0-0.apk, api: 34, arch: x86_64, run: "bash .github/tmp-deliver.sh"}
-          - {name: old-deliver, apk: eslamy-v1.0.0-0-old-phones.apk, api: 30, arch: x86, run: "bash .github/tmp-deliver.sh"}
+          - {name: old-new, apk: eslamy-v1.0.0-0-old-phones.apk, api: 30, arch: x86, run: "bash .github/tmp-deliver.sh"}
+          - {name: old-47, apk: "", api: 30, arch: x86, run: "bash .github/tmp-deliver.sh"}
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: {name: apks, path: dl, run-id: 51668956036, github-token: "${{ github.token }}"}
-      - run: mkdir apk && cp dl/${{ matrix.apk }} apk/app-release.apk
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          mkdir apk
+          if [ -n "${{ matrix.apk }}" ]; then cp "dl/${{ matrix.apk }}" apk/app-release.apk
+          else gh release download v1.0.0-47 -p '*.apk' -O apk/app-release.apk; fi
+          ls -l apk
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
