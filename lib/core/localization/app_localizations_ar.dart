@@ -226,7 +226,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get widgetAddNote =>
-      '«مواقيت الصلاة» تعرض الصلوات دائمًا. «متنوّع» تعرض ما تفعّله بالأسفل، وتتغيّر على شاشتك فورًا.';
+      'اضغط على السهمين في أي أداة للتنقل بين ما تفعّله بالأسفل. «مواقيت الصلاة» تبدأ دائمًا بالصلوات، و«متنوّع» تتنقل وحدها أيضًا.';
 
   @override
   String get widgetHijriDateTitle => 'التاريخ الهجري اليوم';
