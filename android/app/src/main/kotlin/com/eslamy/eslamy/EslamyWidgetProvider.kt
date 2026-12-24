@@ -223,7 +223,8 @@ open class EslamyWidgetProvider : HomeWidgetProvider() {
             setContentDescription(R.id.eslamy_widget_text, text.getString(1))
         } else {
             // The hint to open the app is smaller, in the same view.
-            setTextViewTextSize(R.id.eslamy_widget_primary, TypedValue.COMPLEX_UNIT_SP, 26f)
+            val size = if (height >= 80) 26f else 20f
+            setTextViewTextSize(R.id.eslamy_widget_primary, TypedValue.COMPLEX_UNIT_SP, size)
             setTextViewText(R.id.eslamy_widget_primary, timeline.digits(text.getString(1)))
         }
     }
@@ -254,12 +255,20 @@ open class EslamyWidgetProvider : HomeWidgetProvider() {
                 val time = timeline.clock(next.time, period = true)
                 setTextViewText(R.id.eslamy_widget_time, time.smallerAfter(time.indexOf(' ')))
             }
-            val both = !arrows || width >= 320
-            setTextViewText(R.id.eslamy_widget_title, if (both) "$date · $hijri" else date)
-            show(R.id.eslamy_widget_title, tall || !arrows || width >= 230)
+            // Between the arrows of a small widget the five times would be cut
+            // off, so it has the next one only.
+            val nextOnly = !tall && arrows && width < 230
+            setTextViewText(
+                R.id.eslamy_widget_title,
+                when {
+                    nextOnly -> timeline.clock(next.time, period = true)
+                    arrows && width < 320 -> date
+                    else -> "$date · $hijri"
+                },
+            )
             setTextViewText(R.id.eslamy_widget_city, city)
             val twoLines = tall || height >= 78
-            show(R.id.eslamy_widget_place, city.isNotEmpty() && twoLines && width >= 220)
+            show(R.id.eslamy_widget_place, city.isNotEmpty() && twoLines && !nextOnly && width >= 220)
 
             show(R.id.eslamy_widget_countdown, twoLines && (!tall || width >= 220))
             setChronometerCountDown(R.id.eslamy_widget_countdown, true)
@@ -271,8 +280,8 @@ open class EslamyWidgetProvider : HomeWidgetProvider() {
             )
 
             // Too short for both rows: the five prayers already mark the next one.
-            show(R.id.eslamy_widget_summary, twoLines || height < 60)
-            show(R.id.eslamy_widget_schedule, height >= 60)
+            show(R.id.eslamy_widget_summary, twoLines || nextOnly || height < 60)
+            show(R.id.eslamy_widget_schedule, height >= 60 && !nextOnly)
             removeAllViews(R.id.eslamy_widget_schedule)
             val times = next.day.getJSONArray("times")
             for (i in 0 until times.length()) {
