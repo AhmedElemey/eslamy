@@ -60,6 +60,7 @@
                 android:layout_marginStart="8dp"
                 android:background="@drawable/eslamy_widget_nav"
                 android:orientation="horizontal"
+                android:padding="0dp"
                 android:visibility="gone">
                 <ImageView
                     android:id="@+id/eslamy_widget_back"

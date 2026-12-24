@@ -256,6 +256,7 @@ open class EslamyWidgetProvider : HomeWidgetProvider() {
             }
             val both = !arrows || width >= 320
             setTextViewText(R.id.eslamy_widget_title, if (both) "$date · $hijri" else date)
+            show(R.id.eslamy_widget_title, tall || !arrows || width >= 230)
             setTextViewText(R.id.eslamy_widget_city, city)
             val twoLines = tall || height >= 78
             show(R.id.eslamy_widget_place, city.isNotEmpty() && twoLines && width >= 220)
@@ -269,6 +270,8 @@ open class EslamyWidgetProvider : HomeWidgetProvider() {
                 true,
             )
 
+            // Too short for both rows: the five prayers already mark the next one.
+            show(R.id.eslamy_widget_summary, twoLines || height < 60)
             show(R.id.eslamy_widget_schedule, height >= 60)
             removeAllViews(R.id.eslamy_widget_schedule)
             val times = next.day.getJSONArray("times")
