@@ -1,14 +1,20 @@
 version: 3
 
 tasks:
+  # The same commands as the release workflow
   build-obfuscate-apk:
     cmds:
-      - task clean
-      - flutter build apk --obfuscate --split-debug-info=build/debug-info  --target-platform android-arm64,android-arm
+      - task: fresh
+      - flutter build apk --release --obfuscate --split-debug-info=build/debug-info --target-platform android-arm64,android-arm
   build-obfuscate-bundle:
     cmds:
-      - task clean
-      - flutter build appbundle --obfuscate --split-debug-info=build/debug-info
+      - task: fresh
+      - flutter build appbundle --release --obfuscate --split-debug-info=build/debug-info
+  fresh:
+    internal: true
+    cmds:
+      - flutter clean
+      - flutter pub get
   generate-build:
     cmds:
       - flutter pub run build_runner build --delete-conflicting-outputs

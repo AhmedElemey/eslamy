@@ -107,7 +107,10 @@ flutter:
     - assets/images/
     - assets/images/reciters/
     - assets/data/
-    - assets/audio/
+    # The adhan for the iOS preview button. Android has the same recording in
+    # android/app/src/main/res/raw, so bundling it there too would add 4 MB.
+    - path: assets/audio/
+      platforms: [ios]
 
   fonts:
     - family: SourceSans3
