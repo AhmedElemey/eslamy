@@ -34,11 +34,14 @@ jobs:
           for a in eslamy-*.apk; do
             echo "== $a"; $BT/aapt2 dump badging $a | grep -E '^package|native-code'
             unzip -l $a | grep -E '\.so$|\.mp3$'
+            [ $(unzip -l $a | grep -o 'lib/[^/]*/' | sort -u | wc -l) = 1 ] || { echo "MORE THAN ONE ABI"; bad=1; }
             $BT/zipalign -c -P 16 4 $a && echo aligned
             rm -rf x; unzip -q $a -d x
             for s in QuranAudioHandler PrayerTimesService KhatmaPage BackupService prayer_times_service.dart; do echo "NAME $s: $(cat x/lib/*/libapp.so | strings | grep -c $s)"; done
             echo "ArabicTextImage: $(strings x/classes*.dex | grep -c ArabicTextImage)"
           done
+          unzip -l eslamy-*.aab | grep -E 'base/lib/'
+          exit ${bad:-0}
       - uses: actions/upload-artifact@v4
         with: {name: apks, path: "eslamy-*.apk"}
   check:
