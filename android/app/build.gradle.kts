@@ -126,6 +126,12 @@ android {
     if (builtPlatforms != null) {
         packaging.jniLibs.excludes +=
             abis.filterKeys { it !in builtPlatforms }.values.map { "lib/$it/**" }
+        // An APK for one processor type is one people download directly, so
+        // compress its native libraries: 11 MB less to download, but the phone
+        // unpacks them on install and uses that much more storage. Google Play
+        // compresses downloads itself, so the AAB, built for every type, keeps
+        // the default.
+        packaging.jniLibs.useLegacyPackaging = builtPlatforms.size == 1
     }
 
     buildTypes {
