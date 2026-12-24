@@ -82,12 +82,6 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState>
   bool _awaitingSettingsReturn = false;
   bool _enableInFlight = false;
 
-  final _permissionsAsked = Completer<void>();
-
-  /// Completes once the user has answered the system's location and
-  /// notification prompts, now or in the past.
-  Future<void> get permissionsAsked => _permissionsAsked.future;
-
   @override
   void dispose() {
     _adhanTick?.cancel();
@@ -296,7 +290,6 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState>
       // once the OS has recorded a decision, requesting again is a no-op
       // that doesn't re-show any dialog.
       await NotificationService().requestPermissions();
-      if (!_permissionsAsked.isCompleted) _permissionsAsked.complete();
       final preferences = await SettingsDatabase().getPrayerAlertPreferences();
       final l10n = await loadStoredLocalizations();
       // A newer change (or switching alerts off) has taken over meanwhile.

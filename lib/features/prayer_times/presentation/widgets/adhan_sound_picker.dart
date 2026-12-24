@@ -8,6 +8,7 @@ import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/localization/context_l10n_extension.dart';
 import '../../../../core/notifications/adhan_downloads.dart';
 import '../../../../core/notifications/adhan_sound.dart';
+import '../../../settings/service/settings_database.dart';
 
 String _lengthLabel(AppLocalizations l10n, AdhanLength length) =>
     switch (length) {
@@ -43,16 +44,19 @@ class _AdhanSoundPickerState extends State<AdhanSoundPicker> {
   AdhanVoice? _lastTapped;
   AdhanVoice? _failed;
 
-  /// Whether [voice] is on the phone, after downloading it if needed.
+  /// Whether [voice] is on the phone, after downloading it if needed. The
+  /// first time, that asks the user; a yes also brings the other voices, in
+  /// the background.
   Future<bool> _prepare(AdhanVoice voice) async {
     if (await AdhanDownloads.isReady(voice)) return true;
-    if (!mounted) return false;
+    if (!await _downloadsAllowed() || !mounted) return false;
     setState(() {
       _downloading.add(voice);
       _failed = null;
     });
     try {
       await AdhanDownloads.ensure(voice);
+      unawaited(AdhanDownloads.ensureAll());
       return true;
     } catch (e) {
       debugPrint('Adhan download failed: $e');
@@ -61,6 +65,36 @@ class _AdhanSoundPickerState extends State<AdhanSoundPicker> {
     } finally {
       if (mounted) setState(() => _downloading.remove(voice));
     }
+  }
+
+  Future<bool> _downloadsAllowed() async {
+    if (await SettingsDatabase().getAdhanDownloadsAccepted()) return true;
+    if (!mounted) return false;
+    final accepted = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        final l10n = context.l10n;
+        return AlertDialog(
+          title: Text(l10n.adhanDownloadPromptTitle),
+          content: Text(
+            l10n.adhanDownloadPromptBody(AdhanDownloads.totalMegabytes),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l10n.overlayPermissionNotNow),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l10n.adhanDownloadPromptAccept),
+            ),
+          ],
+        );
+      },
+    );
+    if (accepted != true) return false;
+    await SettingsDatabase().setAdhanDownloadsAccepted();
+    return true;
   }
 
   Future<void> _choose(AdhanVoice voice) async {

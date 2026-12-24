@@ -86,17 +86,11 @@ class SettingsDatabase {
   Future<void> setAdhanEnabled(bool enabled) =>
       setValue('adhan_enabled', enabled ? '1' : '0');
 
-  /// The answer to downloading every adhan, or null before it was given.
-  Future<bool?> getAdhanDownloadsAccepted() async => switch (await getValue(
-    'adhan_downloads',
-  )) {
-    '1' => true,
-    '0' => false,
-    _ => null,
-  };
+  /// Whether the user agreed to download the other callers' adhans.
+  Future<bool> getAdhanDownloadsAccepted() async =>
+      await getValue('adhan_downloads') == '1';
 
-  Future<void> setAdhanDownloadsAccepted(bool accepted) =>
-      setValue('adhan_downloads', accepted ? '1' : '0');
+  Future<void> setAdhanDownloadsAccepted() => setValue('adhan_downloads', '1');
 
   Future<PrayerAlertPreferences> getPrayerAlertPreferences() async {
     final minutes = int.tryParse(
