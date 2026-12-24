@@ -261,7 +261,7 @@ open class EslamyWidgetProvider : HomeWidgetProvider() {
             setTextViewText(
                 R.id.eslamy_widget_title,
                 when {
-                    nextOnly -> timeline.clock(next.time, period = true)
+                    nextOnly -> timeline.clock(next.time)
                     arrows && width < 320 -> date
                     else -> "$date · $hijri"
                 },
