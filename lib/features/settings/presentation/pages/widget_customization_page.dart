@@ -173,6 +173,8 @@ class _TurnCard extends ConsumerWidget {
                     60 => l10n.widgetTurnMinute,
                     _ => l10n.widgetTurnSeconds(seconds),
                   }),
+                  // Without it all four fit on one line.
+                  showCheckmark: false,
                   selected: seconds == chosen,
                   onSelected:
                       (_) => ref
