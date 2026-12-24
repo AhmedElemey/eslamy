@@ -51,7 +51,7 @@ def key(k): sh('cmd media_session dispatch '+k); time.sleep(3)
 subprocess.run(['adb','install','-g','apk/app-release.apk'])
 sh(f'appops set {P} SCHEDULE_EXACT_ALARM allow'); sh('locksettings set-disabled false'); sh('logcat -c'); launch(40)
 def openq(name):
-    tap('القرآن'); tap(name,tries=1) or (tap('إعادة المحاولة',tries=1),time.sleep(10),tap(name)); time.sleep(8)
+    tap('القرآن',last=True); time.sleep(3); tap(name,tries=1) or (tap('إعادة المحاولة',tries=1),time.sleep(10),tap(name)); time.sleep(8)
 if which=='timer':
     openq('Al-Baqara'); tap('تشغيل صوت السورة'); time.sleep(10); launch(3); tap('البقرة',last=True); tap('مؤقت النوم'); shot('sheet'); tap('بعد 15'); shot('on'); media('timer started'); sh('input keyevent SLEEP')
     time.sleep(13*60); media('~13.5 min (expect playing)'); time.sleep(150); media('~16 min (expect paused)'); sys.exit()
