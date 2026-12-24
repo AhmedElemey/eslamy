@@ -28,8 +28,8 @@ show(){ adb shell dumpsys notification --noredact > evidence/n.txt; echo "--- $1
 shot(){ adb shell cmd statusbar expand-notifications; sleep 2; adb exec-out screencap -p > evidence/$1.png; adb shell cmd statusbar collapse; echo "SHOT-$1 $(convert evidence/$1.png -resize 540x -quality 60 jpg:- | base64 -w0)"; }
 adb shell date $T
 sleep 35; show reminder; shot reminder
-grep -q "id=310" evidence/n.txt && echo "RESULT reminder: DELIVERED" || { echo "RESULT reminder: NOT DELIVERED"; F=1; }
+grep -q "android.title=.*اقترب وقت" evidence/n.txt && echo "RESULT reminder: DELIVERED" || { echo "RESULT reminder: NOT DELIVERED"; F=1; }
 sleep 60; show adhan; shot adhan
-grep -q "NotificationRecord.*pkg=$P.*id=300" evidence/n.txt && echo "RESULT adhan: DELIVERED" || { echo "RESULT adhan: NOT DELIVERED"; F=1; }
+grep -q "android.title=.*أذان —" evidence/n.txt && echo "RESULT adhan: DELIVERED" || { echo "RESULT adhan: NOT DELIVERED"; F=1; }
 grep -q "NotificationRecord.*pkg=$P.*id=310" evidence/n.txt && echo "reminder still showing" || echo "reminder gone"
 exit $F
