@@ -49,6 +49,120 @@ void _showOptions(
   );
 }
 
+/// One of the options under the transport buttons: an icon with its current
+/// value below it, so four of them fit side by side on a narrow phone.
+class PlayerOptionButton extends StatelessWidget {
+  const PlayerOptionButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onPressed,
+    this.tooltip,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onPressed;
+  final String? tooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    final button = TextButton(
+      onPressed: onPressed,
+      style: TextButton.styleFrom(
+        foregroundColor: color,
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 22),
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(label, maxLines: 1, softWrap: false),
+          ),
+        ],
+      ),
+    );
+    final tooltip = this.tooltip;
+    return tooltip == null ? button : Tooltip(message: tooltip, child: button);
+  }
+}
+
+/// Chooses how many more times the current surah (or ayah range) plays, and
+/// shows how many are left.
+class RepeatButton extends StatelessWidget {
+  const RepeatButton({super.key, required this.handler, required this.color});
+
+  static const List<int?> _choices = [0, 1, 2, null];
+
+  final QuranAudioHandler handler;
+  final Color color;
+
+  void _open(BuildContext context) {
+    final l10n = context.l10n;
+    _showOptions(
+      context,
+      title:
+          handler.isRangeMode ? l10n.repeatRangeTitle : l10n.repeatSurahTitle,
+      options:
+          (sheetContext) => [
+            for (final times in _choices)
+              ListTile(
+                leading: Icon(switch (times) {
+                  0 => Icons.arrow_forward_rounded,
+                  1 => Icons.repeat_one_rounded,
+                  null => Icons.all_inclusive_rounded,
+                  _ => Icons.repeat_rounded,
+                }),
+                title: Text(switch (times) {
+                  0 => l10n.repeatOff,
+                  null => l10n.repeatForever,
+                  _ => l10n.repeatTimes(times),
+                }),
+                trailing:
+                    handler.repeatsLeft.value == times
+                        ? Icon(
+                          Icons.check_rounded,
+                          color: AppColors.primaryOnBg(context),
+                        )
+                        : null,
+                onTap: () {
+                  handler.setRepeatsLeft(times);
+                  Navigator.of(sheetContext).pop();
+                },
+              ),
+          ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return ValueListenableBuilder<int?>(
+      valueListenable: handler.repeatsLeft,
+      builder:
+          (context, left, _) => PlayerOptionButton(
+            icon:
+                left == null
+                    ? Icons.all_inclusive_rounded
+                    : Icons.repeat_rounded,
+            label: switch (left) {
+              0 => l10n.repeatLabel,
+              null => l10n.repeatForeverShort,
+              _ => l10n.repeatTimesShort(left),
+            },
+            color: left == 0 ? color : AppColors.gold,
+            tooltip: l10n.repeatLabel,
+            onPressed: () => _open(context),
+          ),
+    );
+  }
+}
+
 class PlaybackSpeedButton extends StatelessWidget {
   const PlaybackSpeedButton({
     super.key,
@@ -96,16 +210,12 @@ class PlaybackSpeedButton extends StatelessWidget {
       initialData: handler.player.speed,
       builder: (context, snapshot) {
         final speed = snapshot.data ?? 1;
-        return Tooltip(
-          message: context.l10n.playbackSpeedTitle,
-          child: TextButton.icon(
-            onPressed: () => _open(context),
-            style: TextButton.styleFrom(
-              foregroundColor: speed == 1 ? color : AppColors.gold,
-            ),
-            icon: const Icon(Icons.speed_rounded, size: 20),
-            label: Text(formatPlaybackSpeed(speed)),
-          ),
+        return PlayerOptionButton(
+          icon: Icons.speed_rounded,
+          label: formatPlaybackSpeed(speed),
+          color: speed == 1 ? color : AppColors.gold,
+          tooltip: context.l10n.playbackSpeedTitle,
+          onPressed: () => _open(context),
         );
       },
     );
@@ -212,13 +322,11 @@ class _SleepTimerButtonState extends State<SleepTimerButton> {
       final seconds = endsAt.difference(DateTime.now()).inSeconds;
       label = l10n.sleepTimerMinutesShort((seconds / 60).ceil().clamp(1, 60));
     }
-    return TextButton.icon(
+    return PlayerOptionButton(
+      icon: Icons.bedtime_rounded,
+      label: label,
+      color: timer == null ? widget.color : AppColors.gold,
       onPressed: _open,
-      style: TextButton.styleFrom(
-        foregroundColor: timer == null ? widget.color : AppColors.gold,
-      ),
-      icon: const Icon(Icons.bedtime_rounded, size: 20),
-      label: Text(label),
     );
   }
 }

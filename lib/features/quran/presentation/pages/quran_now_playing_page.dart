@@ -95,10 +95,10 @@ class _QuranNowPlayingPageState extends ConsumerState<QuranNowPlayingPage> {
     final rangeEnd = mediaItem?.extras?['rangeEnd'] as int?;
     final isRangeMode = rangeAyah != null;
 
-    final artworkSize = (MediaQuery.sizeOf(context).height * 0.25).clamp(
-      110.0,
-      220.0,
-    );
+    // Short phones give up some of the artwork so the controls still fit.
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    final artworkSize = (screenHeight * (screenHeight < 640 ? 0.2 : 0.25))
+        .clamp(110.0, 220.0);
 
     // Always the deep-emerald look, in light mode too, so the page reads as
     // the player rather than one more list screen.
@@ -283,28 +283,37 @@ class _QuranNowPlayingPageState extends ConsumerState<QuranNowPlayingPage> {
                     ),
                     const SizedBox(height: 12),
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        PlaybackSpeedButton(
-                          handler: handler,
-                          color: _onPlayerMuted,
-                        ),
-                        SleepTimerButton(
-                          handler: handler,
-                          color: _onPlayerMuted,
-                        ),
-                        TextButton.icon(
-                          onPressed: () async {
-                            await handler.stop();
-                            if (context.mounted) {
-                              Navigator.of(context).maybePop();
-                            }
-                          },
-                          style: TextButton.styleFrom(
-                            foregroundColor: _onPlayerMuted,
+                        Expanded(
+                          child: RepeatButton(
+                            handler: handler,
+                            color: _onPlayerMuted,
                           ),
-                          icon: const Icon(Icons.stop_rounded, size: 20),
-                          label: Text(l10n.nowPlayingStopTooltip),
+                        ),
+                        Expanded(
+                          child: PlaybackSpeedButton(
+                            handler: handler,
+                            color: _onPlayerMuted,
+                          ),
+                        ),
+                        Expanded(
+                          child: SleepTimerButton(
+                            handler: handler,
+                            color: _onPlayerMuted,
+                          ),
+                        ),
+                        Expanded(
+                          child: PlayerOptionButton(
+                            icon: Icons.stop_rounded,
+                            label: l10n.nowPlayingStopTooltip,
+                            color: _onPlayerMuted,
+                            onPressed: () async {
+                              await handler.stop();
+                              if (context.mounted) {
+                                Navigator.of(context).maybePop();
+                              }
+                            },
+                          ),
                         ),
                       ],
                     ),

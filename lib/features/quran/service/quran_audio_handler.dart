@@ -44,6 +44,17 @@ bool shouldReplayRange({
   return repeatTarget == null || completedPlays + 1 < repeatTarget;
 }
 
+/// How many more times a range starts over after the pass now playing. Null
+/// repeats until the user stops.
+int? rangeRepeatsLeft({
+  required int? repeatTarget,
+  required int completedPlays,
+}) {
+  if (repeatTarget == null) return null;
+  final left = repeatTarget - completedPlays - 1;
+  return left < 0 ? 0 : left;
+}
+
 /// Loop mode for an ayah range while [completedPlays] passes are done.
 /// Looping natively (instead of seeking back once the range completes) lets
 /// the player queue the next pass before this one ends, so a repeat doesn't
@@ -200,6 +211,13 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
           unawaited(_handleRangeFinished());
           return;
         }
+        if (_intent == _PlayIntent.surah && _surahRepeatsLeft != 0) {
+          // The previous source ending while a new one loads is not a pass
+          // of the surah on screen.
+          if (!_sourceReady || _replayingSurah) return;
+          unawaited(_replaySurah());
+          return;
+        }
         final sleepNow = sleepTimer.value != null && _sleepsAtEnd;
         if (sleepNow) cancelSleepTimer();
         if (_intent == _PlayIntent.surah && _currentSurah < kLastSurahNumber) {
@@ -282,6 +300,19 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
   bool _rangeEndArmed = true;
   final RangePassTracker _passTracker = RangePassTracker();
   bool _finishingRange = false;
+
+  // Same idea for whole-surah playback: how many more times the current surah
+  // starts over before continuing with the next one. Null repeats until the
+  // user stops.
+  int? _surahRepeatsLeft = 0;
+
+  /// The surah is being rewound for its next pass. A completion reported
+  /// before that seek lands is not another pass.
+  bool _replayingSurah = false;
+
+  /// How many more times the current surah or range starts over once this pass
+  /// ends: 0 is no repeat, null repeats until the user stops.
+  final ValueNotifier<int?> repeatsLeft = ValueNotifier(0);
 
   // Non-null while playing a specific ayah range (from `playAyahRange`);
   // null while playing a whole surah (from `playSurah`). Holds the ordered
@@ -391,7 +422,34 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
   /// including a range that's already playing.
   void setRepeatTarget(int? target) {
     _repeatTarget = target;
+    _publishRepeatsLeft();
     unawaited(_syncRangeLoopMode());
+  }
+
+  /// Plays the current surah or range [times] more times after this pass
+  /// ends; null repeats until the user stops. Applies to what is loaded now:
+  /// another surah starts without repeating.
+  void setRepeatsLeft(int? times) {
+    // A sleep timer set for the end of this pass contradicts repeating it.
+    if (times != 0 && sleepTimer.value != null && _sleepsAtEnd) {
+      cancelSleepTimer();
+    }
+    if (isRangeMode) {
+      setRepeatTarget(times == null ? null : _completedPlays + 1 + times);
+      return;
+    }
+    _surahRepeatsLeft = times;
+    _publishRepeatsLeft();
+  }
+
+  void _publishRepeatsLeft() {
+    repeatsLeft.value =
+        isRangeMode
+            ? rangeRepeatsLeft(
+              repeatTarget: _repeatTarget,
+              completedPlays: _completedPlays,
+            )
+            : _surahRepeatsLeft;
   }
 
   /// Sum of the durations of range ayahs already finished — the offset to
@@ -522,10 +580,13 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
   /// Plays [chapterNumber] (clamped 1..114) with [reciter] (falls back to the
   /// last-used reciter). Notification title is always the real surah name.
   /// [startFraction] (0..1) starts partway through (reciter changes).
+  /// [repeats] is how many more times it plays before the next surah; null
+  /// repeats until the user stops.
   Future<void> playSurah(
     int chapterNumber, {
     Reciter? reciter,
     double startFraction = 0,
+    int? repeats = 0,
   }) async {
     final clamped = chapterNumber.clamp(kFirstSurahNumber, kLastSurahNumber);
     final token = ++_playToken;
@@ -539,6 +600,8 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
     _rangeUrls = [];
     _repeatTarget = 1;
     _completedPlays = 0;
+    _surahRepeatsLeft = repeats;
+    _publishRepeatsLeft();
     if (reciter != null) _currentReciter = reciter;
 
     final currentReciter = _currentReciter;
@@ -734,6 +797,8 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
     if (reciter != null) _currentReciter = reciter;
     _rangeAyahs = ayahs;
     _rangeIndex = index;
+    _surahRepeatsLeft = 0;
+    _publishRepeatsLeft();
     _rangeDurations = List<Duration>.filled(ayahs.length, Duration.zero);
     // Cleared until this request's URLs arrive, so a stale load still
     // inside `_runExclusive` bails instead of playing the previous range.
@@ -974,6 +1039,7 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
 
   void _bumpCompletedPlays() {
     _completedPlays++;
+    _publishRepeatsLeft();
     unawaited(_syncRangeLoopMode());
   }
 
@@ -1011,6 +1077,7 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
       _passTracker.reset();
       if (repeat) {
         _completedPlays++;
+        _publishRepeatsLeft();
         await _syncRangeLoopMode();
         await _player.seek(Duration.zero, index: 0);
         if (token != _playToken || _intent != _PlayIntent.range) return;
@@ -1018,6 +1085,7 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
         return;
       }
       _completedPlays = 0;
+      _publishRepeatsLeft();
       if (_sleepsAtEnd) cancelSleepTimer();
       if (_rangeAyahs!.length > 1) _progressController.add(null);
       await _player.pause();
@@ -1029,6 +1097,26 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
       debugPrint('Quran range finished with error: $e');
     } finally {
       _finishingRange = false;
+    }
+  }
+
+  /// The surah ended with repeats left: starts it over in place.
+  Future<void> _replaySurah() async {
+    _replayingSurah = true;
+    final token = _playToken;
+    final left = _surahRepeatsLeft;
+    if (left != null) {
+      _surahRepeatsLeft = left - 1;
+      _publishRepeatsLeft();
+    }
+    try {
+      await _player.seek(Duration.zero);
+      if (token != _playToken || _intent != _PlayIntent.surah) return;
+      if (_playWhenReady) _startPlayback();
+    } catch (e) {
+      debugPrint('Quran surah repeat failed: $e');
+    } finally {
+      _replayingSurah = false;
     }
   }
 
@@ -1163,11 +1251,12 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
     });
   }
 
-  /// Pauses when the current surah, or the current pass of the range, ends.
+  /// Pauses when the current pass of the surah or range ends, so any repeats
+  /// still to come are dropped.
   void sleepAtEndOfTrack() {
     _sleepCountdown?.cancel();
     sleepTimer.value = const SleepTimer.endOfTrack();
-    if (isRangeMode) setRepeatTarget(_completedPlays + 1);
+    setRepeatsLeft(0);
   }
 
   void cancelSleepTimer() {
@@ -1219,7 +1308,11 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
         repeatTarget: _repeatTarget,
       );
     }
-    return playSurah(_currentSurah, startFraction: _resumeFraction);
+    return playSurah(
+      _currentSurah,
+      startFraction: _resumeFraction,
+      repeats: _surahRepeatsLeft,
+    );
   }
 
   /// Reciters read at different speeds, so the same share of the surah is the
@@ -1289,6 +1382,8 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
     _rangeIndex = 0;
     _rangeDurations = [];
     _rangeUrls = [];
+    _surahRepeatsLeft = 0;
+    _publishRepeatsLeft();
     await _player.stop();
     await _player.setLoopMode(LoopMode.off);
     mediaItem.add(null);

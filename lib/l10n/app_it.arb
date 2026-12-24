@@ -701,5 +701,13 @@
   "playbackSpeedTitle": "Velocità di recitazione",
   "playbackSpeedNormal": "Normale",
   "addFavoriteReciterTooltip": "Aggiungi ai recitatori preferiti",
-  "removeFavoriteReciterTooltip": "Rimuovi dai recitatori preferiti"
+  "removeFavoriteReciterTooltip": "Rimuovi dai recitatori preferiti",
+  "repeatLabel": "Ripeti",
+  "repeatSurahTitle": "Ripeti la sura",
+  "repeatRangeTitle": "Ripeti i versetti selezionati",
+  "repeatOff": "Non ripetere",
+  "repeatTimes": "{times, plural, =1{Un'altra volta} =2{Altre due volte} other{Altre {times} volte}}",
+  "repeatTimesShort": "{times}×",
+  "repeatForever": "Ripeti sempre",
+  "repeatForeverShort": "Sempre"
 }
