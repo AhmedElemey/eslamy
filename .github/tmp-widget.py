@@ -25,7 +25,7 @@ def tapb(b): sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); time.sleep(3)
 def tap(*labels,tries=3,last=False):
     ns=[]
     for _ in range(tries):
-        ns=nodes(); m=[b for t,b,_ in ns if any(l in t for l in labels)]
+        ns=nodes(); m=[b for t,b,_ in ns if any(l in t if '|' not in l else t.strip('|')==l.strip('|') for l in labels)]
         if m: tapb(m[-1] if last else m[0]); print('tapped',labels,flush=True); return True
         time.sleep(3)
     print('NOT FOUND',labels,[t.replace('\n','/') for t,_,_ in ns if len(t)>1][:40],flush=True); return False
@@ -71,8 +71,8 @@ def add():
     sh(f'monkey -p {P} -c android.intent.category.LAUNCHER 1'); time.sleep(40); tap('متابعة بدون إنترنت',tries=2); shot('launched'); print('TOP',sh('dumpsys activity activities | grep -m3 ResumedActivity'),flush=True)
     tap('علامة التبويب 4 من 4',last=True); stap('الإعدادات'); stap('أداة الشاشة الرئيسية'); time.sleep(2); shot('settings')
     ADD=('Add automatically','Add to home','إضافة تلقائي','إضافة إلى الشاشة')
-    tap('متنوّع'); shot('pin-dialog'); tap(*ADD,tries=2,last=True); time.sleep(3)
-    tap('مواقيت الصلاة'); shot('pin-dialog-prayer'); tap(*ADD,tries=2,last=True); time.sleep(3)
+    tap('متنوّع|','|متنوّع'); shot('pin-dialog'); tap(*ADD,tries=2,last=True); time.sleep(3)
+    tap('مواقيت الصلاة|','|مواقيت الصلاة'); shot('pin-dialog-prayer'); tap(*ADD,tries=2,last=True); time.sleep(3)
     print('CITY',re.findall(r'name="widget_city[^<]*',sh(f'cat /data/data/{P}/shared_prefs/HomeWidgetPreferences.xml')))
     home(); widget('home')
 def nexts(pre=''):
@@ -148,16 +148,18 @@ def switch(k):
                 y=(bb(n)[1]+bb(n)[3])//2
                 for b in sw:
                     if abs((b[1]+b[3])//2-y)<45 and b[1]<H*.88:
-                        sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); print('switched',k,flush=True); return True
+                        sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); print('switched',k,b,flush=True); return True
         sh(f'input swipe {W//2} {int(H*.65)} {W//2} {int(H*.4)} 500'); time.sleep(1.2)
     print('NO SWITCH',k,[(n.get('content-desc'),n.get('class'),n.get('checkable')) for n in ns][:40],flush=True); shot('noswitch-'+k)
 def prefs(): 
     print('  prefs',re.findall(r'widget_enabled_kinds">([^<]*)',sh(f'cat /data/data/{P}/shared_prefs/HomeWidgetPreferences.xml')),re.findall(r'name="([^"]*)"[^>]*>([^<]*)<',sh(f'cat /data/data/{P}/shared_prefs/eslamy_widget_rotation.xml')),flush=True)
-def change(n,k):
-    app(); switch(k); sh('input keyevent HOME'); time.sleep(2.5); shot(n); print('##',n,flush=True); prefs()
+def change(n,k,wait=1.2):
+    app(); switch(k); time.sleep(wait)
+    if wait: shot(n+'-app'); print('  switches',[(n_.get('checked')) for n_ in raw() if 'Switch' in (n_.get('class') or '') or n_.get('checkable')=='true'],flush=True)
+    sh('input keyevent HOME'); time.sleep(2.5); shot(n); print('##',n,flush=True); prefs()
 def toggles():
     change('1-prayer-off','prayer'); change('2-ayah-off','ayah'); change('3-dua-off','dua'); change('4-last-kept','hijri')
-    change('5-ayah-on','ayah'); change('6-prayer-on','prayer'); change('7-hijri-off','hijri'); change('8-dua-on','dua')
+    change('5-ayah-on','ayah'); change('6-prayer-on','prayer'); change('7-hijri-off','hijri'); change('8-dua-on','dua'); change('8b-quick','dua',0)
     app(); shot('settings-now'); sh('input keyevent HOME'); time.sleep(2); sh(f'am kill {P}'); print('killed',sh(f'pidof {P}'))
     for i in range(3): tapb(px(CHEV)); shot(f'9-next-{i}'); prefs()
 t0=time.time()
