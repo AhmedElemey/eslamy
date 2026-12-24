@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Required so flutter_local_notifications can re-register AlarmManager
@@ -23,6 +24,14 @@
          (native WindowManager overlay, not a second Flutter engine). -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+
+    <!-- Added by the workmanager plugin for foreground jobs, which this app
+         doesn't run (see adhan_reschedule_task.dart). Google Play asks for a
+         declaration and a video for every foreground service type an app
+         requests, so leave the unused one out. -->
+    <uses-permission
+        android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"
+        tools:node="remove" />
 
     <application
         android:label="eslamy"
@@ -138,6 +147,12 @@
                 <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
             </intent-filter>
         </receiver>
+
+        <!-- Drops the dataSync type along with its permission above. -->
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="shortService"
+            tools:replace="android:foregroundServiceType" />
 
         <!-- Icon for push notifications that Firebase shows by itself while
              the app is in the background. -->

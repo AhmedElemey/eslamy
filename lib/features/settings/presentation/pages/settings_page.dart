@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../controllers/language_providers.dart';
 import '../controllers/settings_providers.dart';
 import '../controllers/theme_mode_providers.dart';
@@ -14,6 +15,12 @@ import '../../../prayer_times/presentation/pages/prayer_notifications_page.dart'
 import '../../../../shared/widgets/app_background.dart';
 import '../../../../shared/widgets/glass_card.dart';
 import '../../../../shared/widgets/number_seal.dart';
+
+/// Google Play requires the privacy policy to be reachable from inside the app
+/// as well as from the store page. Both use this address.
+final privacyPolicyUri = Uri.parse(
+  'https://github.com/AhmedElemey/eslamy/blob/main/PRIVACY.md',
+);
 
 /// Icon-badge + title used at the top of every settings card, matching the
 /// icon-in-rounded-box language used in the drawer and quick-access tiles.
@@ -485,6 +492,52 @@ class SettingsPage extends ConsumerWidget {
                           ),
                           Text(
                             l10n.backupSettingsDescription,
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      chevronFor(context),
+                      color: AppColors.mutedText(context),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+              GlassCard(
+                onTap:
+                    () => launchUrl(
+                      privacyPolicyUri,
+                      mode: LaunchMode.externalApplication,
+                    ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 32,
+                      height: 32,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: AppColors.primary.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(
+                        Icons.privacy_tip_outlined,
+                        color: AppColors.primary,
+                        size: 17,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.privacyPolicyTitle,
+                            style: theme.textTheme.titleMedium,
+                          ),
+                          Text(
+                            l10n.privacyPolicyDescription,
                             style: theme.textTheme.bodySmall,
                           ),
                         ],

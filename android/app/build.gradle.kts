@@ -104,6 +104,15 @@ android {
         }
     }
 
+    bundle {
+        // Google Play normally installs only the phone's own languages. The
+        // app has its own language setting, and the home-screen widget reads
+        // its text from Android resources, so every language must be there.
+        language {
+            enableSplit = false
+        }
+    }
+
     buildTypes {
         release {
             // requireReleaseSigningProperties() above already throws with a
