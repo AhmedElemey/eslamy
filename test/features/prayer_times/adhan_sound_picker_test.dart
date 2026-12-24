@@ -70,14 +70,19 @@ void main() {
         ),
       ),
     );
-    Future<void> tap(String text) async {
-      await tester.tap(find.text(text));
-      for (var i = 0; i < 40; i++) {
+    // Each step of the file work needs a real wait and a pump.
+    Future<void> settle(int steps) async {
+      for (var i = 0; i < steps; i++) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 20)),
         );
         await tester.pump(const Duration(milliseconds: 50));
       }
+    }
+
+    Future<void> tap(String text) async {
+      await tester.tap(find.text(text));
+      await settle(15);
     }
 
     // The one that comes with the app needs no question.
@@ -104,10 +109,14 @@ void main() {
     expect(find.byType(AlertDialog), findsNothing);
     expect(chosen.last, AdhanVoice.nafees);
     expect(cdn.requests.first, AdhanVoice.nafees.url);
+    final downloads = AdhanVoice.values.length - 1;
+    for (var i = 0; i < 20 && cdn.requests.length < downloads; i++) {
+      await settle(5);
+    }
     expect(cdn.requests.toSet(), {
       for (final voice in AdhanVoice.values)
         if (!voice.isBundled) voice.url,
     });
-    expect(cdn.requests, hasLength(AdhanVoice.values.length - 1));
+    expect(cdn.requests, hasLength(downloads));
   });
 }
