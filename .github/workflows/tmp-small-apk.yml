@@ -22,7 +22,7 @@ jobs:
           python3 - <<'P'
           import yaml
           steps=yaml.safe_load(open('.github/workflows/build-and-release-apk.yml'))['jobs']['build-and-release']['steps']
-          want=['Build release APKs','Build release AAB for Google Play','Rename APKs and AAB']
+          want=['Build release APK','Build release AAB for Google Play','Rename APK and AAB']
           runs=[s['run'] for s in steps if s.get('name') in want]; assert len(runs)==3
           open('/tmp/b.sh','w').write('set -e\n'+'\n'.join(runs))
           P
@@ -34,7 +34,7 @@ jobs:
           for a in eslamy-*.apk; do
             echo "== $a"; $BT/aapt2 dump badging $a | grep -E '^package|native-code'
             unzip -l $a | grep -E '\.so$|\.mp3$'
-            [ $(unzip -l $a | grep -o 'lib/[^/]*/' | sort -u | wc -l) = 1 ] || { echo "MORE THAN ONE ABI"; bad=1; }
+            [ $(unzip -l $a | grep -o 'lib/[^/]*/' | sort -u | tr -d '\n') = lib/arm64-v8a/lib/armeabi-v7a/ ] || { echo "WRONG ABIS"; bad=1; }
             $BT/zipalign -c -P 16 4 $a && echo aligned
             rm -rf x; unzip -q $a -d x
             for s in QuranAudioHandler PrayerTimesService KhatmaPage BackupService prayer_times_service.dart; do echo "NAME $s: $(cat x/lib/*/libapp.so | strings | grep -c $s)"; done
@@ -56,8 +56,8 @@ jobs:
           - {name: phones-deliver, apk: eslamy-v1.0.0-0.apk, api: 34, arch: x86_64, run: "bash .github/tmp-deliver.sh"}
           - {name: phones-media, apk: eslamy-v1.0.0-0.apk, api: 34, arch: x86_64, run: "python3 .github/tmp-media.py media"}
           - {name: phones-tour, apk: eslamy-v1.0.0-0.apk, api: 34, arch: x86_64, run: "python3 .github/tmp-tour.py tour1"}
-          - {name: old-deliver, apk: eslamy-v1.0.0-0-old-phones.apk, api: 30, arch: x86, run: "bash .github/tmp-deliver.sh"}
-          - {name: old-tour, apk: eslamy-v1.0.0-0-old-phones.apk, api: 30, arch: x86, run: "python3 .github/tmp-tour.py tour1"}
+          - {name: old-deliver, apk: eslamy-v1.0.0-0.apk, api: 30, arch: x86, run: "bash .github/tmp-deliver.sh"}
+          - {name: old-tour, apk: eslamy-v1.0.0-0.apk, api: 30, arch: x86, run: "python3 .github/tmp-tour.py tour1"}
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
