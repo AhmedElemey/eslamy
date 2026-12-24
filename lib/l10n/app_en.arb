@@ -75,6 +75,7 @@
   "widgetAddToHomeScreen": "Add to home screen",
   "widgetAddPrayerTimes": "Prayer times",
   "widgetAddRotating": "Rotating",
+  "widgetAddNote": "“Prayer times” always shows the prayers. “Rotating” shows what you turn on below, and changes on your screen right away.",
   "widgetHijriDateTitle": "TODAY'S HIJRI DATE",
   "sectionHomeWidget": "Home Widget",
   "homeWidgetDescription": "Choose what shows on your home screen widget",

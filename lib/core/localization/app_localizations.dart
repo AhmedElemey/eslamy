@@ -469,6 +469,12 @@ abstract class AppLocalizations {
   /// **'Rotating'**
   String get widgetAddRotating;
 
+  /// No description provided for @widgetAddNote.
+  ///
+  /// In en, this message translates to:
+  /// **'“Prayer times” always shows the prayers. “Rotating” shows what you turn on below, and changes on your screen right away.'**
+  String get widgetAddNote;
+
   /// No description provided for @widgetHijriDateTitle.
   ///
   /// In en, this message translates to:

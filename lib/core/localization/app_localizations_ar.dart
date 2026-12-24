@@ -225,6 +225,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get widgetAddRotating => 'متنوّع';
 
   @override
+  String get widgetAddNote =>
+      '«مواقيت الصلاة» تعرض الصلوات دائمًا. «متنوّع» تعرض ما تفعّله بالأسفل، وتتغيّر على شاشتك فورًا.';
+
+  @override
   String get widgetHijriDateTitle => 'التاريخ الهجري اليوم';
 
   @override
