@@ -31,7 +31,8 @@ import org.json.JSONObject
 /**
  * Home-screen widget that rotates between the content kinds the user has
  * switched on in-app (WidgetCustomizationPage): next prayer, ayah of the day,
- * dua of the day and Hijri date.
+ * dua of the day and Hijri date. All of them are handed to the home screen
+ * together, which turns the pages by itself (eslamy_widget_flipper.xml).
  *
  * The app writes the coming weeks' content in one go (WidgetTimeline on the
  * Flutter side). This class picks what applies right now and sets an alarm for
@@ -60,15 +61,18 @@ open class EslamyWidgetProvider : HomeWidgetProvider() {
             ACTION_NEXT, ACTION_BACK -> {
                 val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0)
                 if (id !in allIds(context)) return
-                advance(context, id, if (intent.action == ACTION_NEXT) 1 else -1)
+                // The page the arrow is on: the home screen turns them without
+                // telling us which one it has reached.
+                val from = Kind.entries.find { it.key == intent.data?.lastPathSegment }
+                advance(context, id, from, if (intent.action == ACTION_NEXT) 1 else -1)
                 draw(context, intArrayOf(id))
             }
             AppWidgetManager.ACTION_APPWIDGET_UPDATE -> {
-                // Only the system's own periodic update moves on to the next
-                // kind. New data from the app must not: it arrives in bursts.
-                if (!intent.hasExtra(HomeWidgetPlugin.TRIGGERED_FROM_HOME_WIDGET)) {
+                // Only the system's own periodic update goes back to the prayers.
+                // New data from the app must not: it arrives in bursts.
+                if (prayerFirst && !intent.hasExtra(HomeWidgetPlugin.TRIGGERED_FROM_HOME_WIDGET)) {
                     intent.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS)
-                        ?.forEach { rotateIfDue(context, it) }
+                        ?.forEach { backToPrayersIfDue(context, it) }
                 }
                 super.onReceive(context, intent)
             }
@@ -126,54 +130,88 @@ open class EslamyWidgetProvider : HomeWidgetProvider() {
         now: Long,
     ): RemoteViews {
         val kinds = kinds(data, timeline)
-        if (timeline == null || kinds.isEmpty()) {
-            return RemoteViews(context.packageName, R.layout.eslamy_widget_short_layout).apply {
-                show(R.id.eslamy_widget_back, false)
-                show(R.id.eslamy_widget_next, false)
-                show(R.id.eslamy_widget_text, false)
-                show(R.id.eslamy_widget_primary, true)
-                setTextViewTextSize(R.id.eslamy_widget_primary, TypedValue.COMPLEX_UNIT_SP, 16f)
-                setTextViewText(
-                    R.id.eslamy_widget_primary,
-                    context.getString(R.string.eslamy_widget_empty),
-                )
-                setViewVisibility(R.id.eslamy_widget_secondary, View.GONE)
-                setOnClickPendingIntent(R.id.eslamy_widget_root, launchIntent(context, null))
-            }
-        }
+        if (timeline == null || kinds.isEmpty()) return card(context, false, emptyPage(context))
 
         if (!prayerFirst) showNewlyChosen(context, id, enabledKinds(data), kinds)
-        val kind = shownKind(context, id, kinds)
-        val (width, height) = size(context, manager, id)
+        val first = kinds.indexOf(shownKind(context, id, kinds))
         val arrows = kinds.size > 1
+        fun page(kind: Kind) = page(context, manager, id, kind, data, timeline, arrows, now)
+        if (prayerFirst || !arrows) return card(context, timeline.rtl, page(kinds[first]))
+
+        // A new flipper every time, so a page that was just chosen with the
+        // arrows gets its full turn.
+        val flipper = RemoteViews(context.packageName, R.layout.eslamy_widget_flipper)
+        (kinds.drop(first) + kinds.take(first)).forEach {
+            flipper.addView(R.id.eslamy_widget_flipper, page(it))
+        }
+        return card(context, timeline.rtl, flipper)
+    }
+
+    private fun card(context: Context, rtl: Boolean, content: RemoteViews) =
+        RemoteViews(context.packageName, R.layout.eslamy_widget_card).apply {
+            direction(R.id.eslamy_widget_card, rtl)
+            // Not autoMirrored: a widget that is already on screen keeps the old
+            // direction when the app's language changes.
+            setImageViewResource(
+                R.id.eslamy_widget_pattern,
+                if (rtl) R.drawable.eslamy_widget_pattern_rtl else R.drawable.eslamy_widget_pattern,
+            )
+            removeAllViews(R.id.eslamy_widget_pages)
+            addView(R.id.eslamy_widget_pages, content)
+        }
+
+    private fun RemoteViews.direction(view: Int, rtl: Boolean) = setInt(
+        view,
+        "setLayoutDirection",
+        if (rtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR,
+    )
+
+    private fun emptyPage(context: Context) =
+        RemoteViews(context.packageName, R.layout.eslamy_widget_short_layout).apply {
+            show(R.id.eslamy_widget_back, false)
+            show(R.id.eslamy_widget_next, false)
+            show(R.id.eslamy_widget_text, false)
+            show(R.id.eslamy_widget_primary, true)
+            setTextViewTextSize(R.id.eslamy_widget_primary, TypedValue.COMPLEX_UNIT_SP, 16f)
+            setTextViewText(
+                R.id.eslamy_widget_primary,
+                context.getString(R.string.eslamy_widget_empty),
+            )
+            setViewVisibility(R.id.eslamy_widget_secondary, View.GONE)
+            setOnClickPendingIntent(R.id.eslamy_widget_root, launchIntent(context, null))
+        }
+
+    private fun page(
+        context: Context,
+        manager: AppWidgetManager,
+        id: Int,
+        kind: Kind,
+        data: SharedPreferences,
+        timeline: Timeline,
+        arrows: Boolean,
+        now: Long,
+    ): RemoteViews {
+        val (width, height) = size(context, manager, id)
         val views = if (kind == Kind.PRAYER) {
             prayerViews(context, data, timeline, width, height, arrows, now)
         } else {
             textViews(context, kind, timeline, width, height, arrows)
         }
         return views.apply {
-            setInt(
-                R.id.eslamy_widget_root,
-                "setLayoutDirection",
-                if (timeline.rtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR,
-            )
-            // Not autoMirrored: a widget that is already on screen keeps the old
-            // direction when the app's language changes.
-            setImageViewResource(
-                R.id.eslamy_widget_pattern,
-                if (timeline.rtl) R.drawable.eslamy_widget_pattern_rtl else R.drawable.eslamy_widget_pattern,
-            )
+            direction(R.id.eslamy_widget_root, timeline.rtl)
             setOnClickPendingIntent(R.id.eslamy_widget_root, launchIntent(context, kind))
             // In the title row, or on both sides of a widget too short for one.
             show(R.id.eslamy_widget_nav, arrows)
-            arrow(context, id, R.id.eslamy_widget_back, ACTION_BACK, arrows, left = !timeline.rtl)
-            arrow(context, id, R.id.eslamy_widget_next, ACTION_NEXT, arrows, left = timeline.rtl)
+            val rtl = timeline.rtl
+            arrow(context, id, kind, R.id.eslamy_widget_back, ACTION_BACK, arrows, left = !rtl)
+            arrow(context, id, kind, R.id.eslamy_widget_next, ACTION_NEXT, arrows, left = rtl)
         }
     }
 
     private fun RemoteViews.arrow(
         context: Context,
         id: Int,
+        kind: Kind,
         view: Int,
         action: String,
         visible: Boolean,
@@ -184,7 +222,7 @@ open class EslamyWidgetProvider : HomeWidgetProvider() {
             view,
             if (left) R.drawable.eslamy_widget_chevron_left else R.drawable.eslamy_widget_chevron_right,
         )
-        setOnClickPendingIntent(view, moveIntent(context, id, action))
+        setOnClickPendingIntent(view, moveIntent(context, id, kind, action))
     }
 
     private fun textViews(
@@ -365,7 +403,10 @@ open class EslamyWidgetProvider : HomeWidgetProvider() {
         return chosen.filter { timeline?.has(it.key) == true }
     }
 
-    /** The kind the widget is on, or the one after it if that was switched off. */
+    /**
+     * The kind the widget starts on: the last one that was moved to, or the one
+     * after it if that was switched off.
+     */
     private fun shownKind(context: Context, id: Int, kinds: List<Kind>): Kind {
         val key = rotation(context).getString("shown_$id", null)
         val shown = Kind.entries.find { it.key == key } ?: return kinds.first()
@@ -396,23 +437,24 @@ open class EslamyWidgetProvider : HomeWidgetProvider() {
     private fun rotation(context: Context) =
         context.getSharedPreferences("eslamy_widget_rotation", Context.MODE_PRIVATE)
 
-    private fun rotateIfDue(context: Context, id: Int) {
-        val prefs = rotation(context)
+    /** For the prayer widget, some time after its arrows were used. */
+    private fun backToPrayersIfDue(context: Context, id: Int) {
         val now = System.currentTimeMillis()
-        if (!prefs.contains("at_$id")) {
-            // Just added: stay on the first kind for a full turn.
-            prefs.edit().putLong("at_$id", now).apply()
-        } else if (now - prefs.getLong("at_$id", now) >= ROTATE_AFTER_MS) {
-            if (prayerFirst) show(context, id, Kind.PRAYER) else advance(context, id, 1)
+        if (now - rotation(context).getLong("at_$id", now) >= BACK_AFTER_MS) {
+            show(context, id, Kind.PRAYER)
         }
     }
 
-    /** Moves [step] kinds on, or back when negative, and around at the ends. */
-    private fun advance(context: Context, id: Int, step: Int) {
+    /**
+     * Moves [step] kinds on from the one that is on screen, or back when
+     * negative, and around at the ends.
+     */
+    private fun advance(context: Context, id: Int, from: Kind?, step: Int) {
         val data = HomeWidgetPlugin.getData(context)
         val kinds = kinds(data, timeline(data, System.currentTimeMillis()))
         if (kinds.isEmpty()) return
-        val shown = kinds.indexOf(shownKind(context, id, kinds))
+        val shown = kinds.indexOf(from).takeIf { it >= 0 }
+            ?: kinds.indexOf(shownKind(context, id, kinds))
         show(context, id, kinds[(shown + step).mod(kinds.size)])
     }
 
@@ -479,12 +521,14 @@ open class EslamyWidgetProvider : HomeWidgetProvider() {
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
-    private fun moveIntent(context: Context, id: Int, action: String): PendingIntent =
+    private fun moveIntent(context: Context, id: Int, from: Kind, action: String): PendingIntent =
         PendingIntent.getBroadcast(
             context,
             id,
             Intent(context, javaClass)
                 .setAction(action)
+                // As data and not an extra, so that every page has its own intent.
+                .setData(Uri.parse("eslamy://widget/${from.key}"))
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
@@ -508,6 +552,6 @@ open class EslamyWidgetProvider : HomeWidgetProvider() {
         )
 
         /** Just under the system's 30-minute update period, which can drift. */
-        const val ROTATE_AFTER_MS = 25 * 60 * 1000L
+        const val BACK_AFTER_MS = 25 * 60 * 1000L
     }
 }

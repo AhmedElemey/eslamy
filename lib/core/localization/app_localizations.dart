@@ -472,7 +472,7 @@ abstract class AppLocalizations {
   /// No description provided for @widgetAddNote.
   ///
   /// In en, this message translates to:
-  /// **'Tap the arrows on either widget to go through what you turn on below. “Prayer times” always starts with the prayers, and “Rotating” also moves by itself.'**
+  /// **'Tap the arrows on either widget to go through what you turn on below. “Prayer times” always starts with the prayers, and “Rotating” also moves by itself every few seconds.'**
   String get widgetAddNote;
 
   /// No description provided for @widgetHijriDateTitle.
