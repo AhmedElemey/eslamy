@@ -85,6 +85,16 @@ void main() {
     });
   });
 
+  test('rangeRepeatsLeft counts down to zero, or never when endless', () {
+    int? left(int? target, int done) =>
+        rangeRepeatsLeft(repeatTarget: target, completedPlays: done);
+    expect(left(1, 0), 0);
+    expect(left(3, 0), 2);
+    expect(left(3, 2), 0);
+    expect(left(1, 1), 0);
+    expect(left(null, 7), isNull);
+  });
+
   group('RangePassTracker', () {
     const duration = Duration(seconds: 10);
 

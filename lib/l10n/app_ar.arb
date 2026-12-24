@@ -704,5 +704,13 @@
   "playbackSpeedTitle": "سرعة التلاوة",
   "playbackSpeedNormal": "عادية",
   "addFavoriteReciterTooltip": "إضافة إلى القراء المفضلين",
-  "removeFavoriteReciterTooltip": "إزالة من القراء المفضلين"
+  "removeFavoriteReciterTooltip": "إزالة من القراء المفضلين",
+  "repeatLabel": "تكرار",
+  "repeatSurahTitle": "تكرار السورة",
+  "repeatRangeTitle": "تكرار الآيات المحددة",
+  "repeatOff": "بدون تكرار",
+  "repeatTimes": "{times, plural, =1{مرة واحدة} =2{مرتين} few{{times} مرات} other{{times} مرة}}",
+  "repeatTimesShort": "{times, plural, =1{مرة} =2{مرتين} few{{times} مرات} other{{times} مرة}}",
+  "repeatForever": "تكرار على طول",
+  "repeatForeverShort": "على طول"
 }

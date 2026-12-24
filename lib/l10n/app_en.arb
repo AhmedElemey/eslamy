@@ -820,5 +820,19 @@
   "playbackSpeedTitle": "Recitation speed",
   "playbackSpeedNormal": "Normal",
   "addFavoriteReciterTooltip": "Add to favorite reciters",
-  "removeFavoriteReciterTooltip": "Remove from favorite reciters"
+  "removeFavoriteReciterTooltip": "Remove from favorite reciters",
+  "repeatLabel": "Repeat",
+  "repeatSurahTitle": "Repeat the surah",
+  "repeatRangeTitle": "Repeat the selected ayahs",
+  "repeatOff": "Don't repeat",
+  "repeatTimes": "{times, plural, =1{Once more} =2{Twice more} other{{times} more times}}",
+  "@repeatTimes": {
+    "placeholders": { "times": { "type": "int" } }
+  },
+  "repeatTimesShort": "{times}×",
+  "@repeatTimesShort": {
+    "placeholders": { "times": { "type": "int" } }
+  },
+  "repeatForever": "Keep repeating",
+  "repeatForeverShort": "Always"
 }

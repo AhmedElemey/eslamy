@@ -2353,4 +2353,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get removeFavoriteReciterTooltip => 'Remove from favorite reciters';
+
+  @override
+  String get repeatLabel => 'Repeat';
+
+  @override
+  String get repeatSurahTitle => 'Repeat the surah';
+
+  @override
+  String get repeatRangeTitle => 'Repeat the selected ayahs';
+
+  @override
+  String get repeatOff => 'Don\'t repeat';
+
+  @override
+  String repeatTimes(int times) {
+    String _temp0 = intl.Intl.pluralLogic(
+      times,
+      locale: localeName,
+      other: '$times more times',
+      two: 'Twice more',
+      one: 'Once more',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repeatTimesShort(int times) {
+    return '$times×';
+  }
+
+  @override
+  String get repeatForever => 'Keep repeating';
+
+  @override
+  String get repeatForeverShort => 'Always';
 }
