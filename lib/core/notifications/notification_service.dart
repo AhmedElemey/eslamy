@@ -36,8 +36,8 @@ class NotificationService {
   // (e.g. Nusuk) rather than a short notification blip. Each AdhanSound is a
   // recording, bundled in android/app/src/main/res/raw or downloaded once by
   // AdhanDownloads, with a channel of its own
-  // (adhan_full.mp3 is a copy of assets/audio/adhan_alafasy.mp3, which iOS
-  // uses for the Settings preview button). The channels are also given AudioAttributesUsage.alarm
+  // (adhan_full.mp3 is a copy of assets/audio/adhan_alafasy.mp3, which only
+  // iOS bundles, for the Settings preview button). The channels are also given AudioAttributesUsage.alarm
   // (see below) so it plays through the device's Alarm volume/DND exemption
   // instead of the Notification stream — otherwise a multi-minute sound on a
   // channel with normal notification audio attributes would be cut short the

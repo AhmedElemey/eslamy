@@ -113,6 +113,27 @@ android {
         }
     }
 
+    // `flutter build apk --target-platform` leaves out Flutter's own libraries
+    // for the other processor types, but not those of the plugins. An APK with
+    // any library for a type claims to support it, so a phone would install it
+    // and crash at launch, looking for the missing Flutter library.
+    val abis = mapOf(
+        "android-arm" to "armeabi-v7a",
+        "android-arm64" to "arm64-v8a",
+        "android-x64" to "x86_64",
+    )
+    val builtPlatforms = (project.findProperty("target-platform") as String?)?.split(",")
+    if (builtPlatforms != null) {
+        packaging.jniLibs.excludes +=
+            abis.filterKeys { it !in builtPlatforms }.values.map { "lib/$it/**" }
+        // An APK for one processor type is one people download directly, so
+        // compress its native libraries: 11 MB less to download, but the phone
+        // unpacks them on install and uses that much more storage. Google Play
+        // compresses downloads itself, so the AAB, built for every type, keeps
+        // the default.
+        packaging.jniLibs.useLegacyPackaging = builtPlatforms.size == 1
+    }
+
     buildTypes {
         release {
             // requireReleaseSigningProperties() above already throws with a
