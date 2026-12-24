@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Chevron that shows the widget's next content, for right-to-left. -->
+<!-- Shows the widget's previous content, or the next one in right-to-left. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="16dp"
     android:height="16dp"

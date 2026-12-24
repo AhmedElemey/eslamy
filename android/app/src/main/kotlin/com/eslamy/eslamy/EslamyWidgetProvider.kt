@@ -40,9 +40,11 @@ import org.json.JSONObject
  */
 open class EslamyWidgetProvider : HomeWidgetProvider() {
 
-    /** Shows prayer times whatever is switched on in the app. */
-    protected open val prayerOnly = false
-
+    /**
+     * Stays on the prayer times, whatever is switched on in the app, instead of
+     * rotating. The arrows still reach the other kinds.
+     */
+    protected open val prayerFirst = false
 
     private enum class Kind(val key: String) {
         PRAYER("prayer"),
@@ -55,10 +57,10 @@ open class EslamyWidgetProvider : HomeWidgetProvider() {
         when (intent.action) {
             ACTION_REFRESH, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED ->
                 draw(context, allIds(context))
-            ACTION_NEXT -> {
+            ACTION_NEXT, ACTION_BACK -> {
                 val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0)
                 if (id !in allIds(context)) return
-                advance(context, id)
+                advance(context, id, if (intent.action == ACTION_NEXT) 1 else -1)
                 draw(context, intArrayOf(id))
             }
             AppWidgetManager.ACTION_APPWIDGET_UPDATE -> {
@@ -125,9 +127,11 @@ open class EslamyWidgetProvider : HomeWidgetProvider() {
     ): RemoteViews {
         val kinds = kinds(data, timeline)
         if (timeline == null || kinds.isEmpty()) {
-            return RemoteViews(context.packageName, R.layout.eslamy_widget_layout).apply {
-                setViewVisibility(R.id.eslamy_widget_header, View.GONE)
+            return RemoteViews(context.packageName, R.layout.eslamy_widget_short_layout).apply {
+                show(R.id.eslamy_widget_back, false)
+                show(R.id.eslamy_widget_next, false)
                 show(R.id.eslamy_widget_text, false)
+                show(R.id.eslamy_widget_primary, true)
                 setTextViewTextSize(R.id.eslamy_widget_primary, TypedValue.COMPLEX_UNIT_SP, 16f)
                 setTextViewText(
                     R.id.eslamy_widget_primary,
@@ -138,13 +142,14 @@ open class EslamyWidgetProvider : HomeWidgetProvider() {
             }
         }
 
-        if (!prayerOnly) showNewlyChosen(context, id, enabledKinds(data), kinds)
+        if (!prayerFirst) showNewlyChosen(context, id, enabledKinds(data), kinds)
         val kind = shownKind(context, id, kinds)
         val (width, height) = size(context, manager, id)
+        val arrows = kinds.size > 1
         val views = if (kind == Kind.PRAYER) {
-            prayerViews(context, data, timeline, width, height, now)
+            prayerViews(context, data, timeline, width, height, arrows, now)
         } else {
-            textViews(context, kind, timeline, width, height)
+            textViews(context, kind, timeline, width, height, arrows)
         }
         return views.apply {
             setInt(
@@ -159,16 +164,27 @@ open class EslamyWidgetProvider : HomeWidgetProvider() {
                 if (timeline.rtl) R.drawable.eslamy_widget_pattern_rtl else R.drawable.eslamy_widget_pattern,
             )
             setOnClickPendingIntent(R.id.eslamy_widget_root, launchIntent(context, kind))
-            // The compact prayer layout has no such button.
-            if (kind != Kind.PRAYER || height >= TALL_FROM) {
-                show(R.id.eslamy_widget_next, kinds.size > 1)
-                setImageViewResource(
-                    R.id.eslamy_widget_next,
-                    if (timeline.rtl) R.drawable.eslamy_widget_next_rtl else R.drawable.eslamy_widget_next,
-                )
-                setOnClickPendingIntent(R.id.eslamy_widget_next, nextIntent(context, id))
-            }
+            // In the title row, or on both sides of a widget too short for one.
+            show(R.id.eslamy_widget_nav, arrows)
+            arrow(context, id, R.id.eslamy_widget_back, ACTION_BACK, arrows, left = !timeline.rtl)
+            arrow(context, id, R.id.eslamy_widget_next, ACTION_NEXT, arrows, left = timeline.rtl)
         }
+    }
+
+    private fun RemoteViews.arrow(
+        context: Context,
+        id: Int,
+        view: Int,
+        action: String,
+        visible: Boolean,
+        left: Boolean,
+    ) {
+        show(view, visible)
+        setImageViewResource(
+            view,
+            if (left) R.drawable.eslamy_widget_chevron_left else R.drawable.eslamy_widget_chevron_right,
+        )
+        setOnClickPendingIntent(view, moveIntent(context, id, action))
     }
 
     private fun textViews(
@@ -177,14 +193,20 @@ open class EslamyWidgetProvider : HomeWidgetProvider() {
         timeline: Timeline,
         width: Int,
         height: Int,
-    ) = RemoteViews(context.packageName, R.layout.eslamy_widget_layout).apply {
+        arrows: Boolean,
+    ) = RemoteViews(
+        context.packageName,
+        if (height >= HEADER_FROM) R.layout.eslamy_widget_layout else R.layout.eslamy_widget_short_layout,
+    ).apply {
         val today = timeline.today!!
         val text = today.getJSONArray(kind.key)
         val header = height >= HEADER_FROM
         val secondary = text.getString(2).isNotEmpty() && height >= 80
-        show(R.id.eslamy_widget_header, header)
-        setTextViewText(R.id.eslamy_widget_title, text.getString(0))
-        setTextViewText(R.id.eslamy_widget_date, timeline.digits(today.getString("date")))
+        if (header) {
+            setTextViewText(R.id.eslamy_widget_title, text.getString(0))
+            show(R.id.eslamy_widget_date, !arrows || width >= 270)
+            setTextViewText(R.id.eslamy_widget_date, timeline.digits(today.getString("date")))
+        }
         show(R.id.eslamy_widget_secondary, secondary)
         setTextViewText(R.id.eslamy_widget_secondary, timeline.digits(text.getString(2)))
 
@@ -193,12 +215,16 @@ open class EslamyWidgetProvider : HomeWidgetProvider() {
         show(R.id.eslamy_widget_primary, !arabic)
         if (arabic) {
             val room = height - 26 - (if (header) 26 else 0) - (if (secondary) 16 else 0)
+            val sides = if (header) 32 else if (arrows) 76 else 24
             setImageViewBitmap(
                 R.id.eslamy_widget_text,
-                ArabicTextImage.draw(context, text.getString(1), width - 32, room),
+                ArabicTextImage.draw(context, text.getString(1), width - sides, room),
             )
             setContentDescription(R.id.eslamy_widget_text, text.getString(1))
         } else {
+            // The hint to open the app is smaller, in the same view.
+            val size = if (height >= 80) 26f else 20f
+            setTextViewTextSize(R.id.eslamy_widget_primary, TypedValue.COMPLEX_UNIT_SP, size)
             setTextViewText(R.id.eslamy_widget_primary, timeline.digits(text.getString(1)))
         }
     }
@@ -209,6 +235,7 @@ open class EslamyWidgetProvider : HomeWidgetProvider() {
         timeline: Timeline,
         width: Int,
         height: Int,
+        arrows: Boolean,
         now: Long,
     ): RemoteViews {
         val next = timeline.next!!
@@ -228,10 +255,20 @@ open class EslamyWidgetProvider : HomeWidgetProvider() {
                 val time = timeline.clock(next.time, period = true)
                 setTextViewText(R.id.eslamy_widget_time, time.smallerAfter(time.indexOf(' ')))
             }
-            setTextViewText(R.id.eslamy_widget_title, "$date · $hijri")
+            // Between the arrows of a small widget the five times would be cut
+            // off, so it has the next one only.
+            val nextOnly = !tall && arrows && width < 230
+            setTextViewText(
+                R.id.eslamy_widget_title,
+                when {
+                    nextOnly -> timeline.clock(next.time)
+                    arrows && width < 320 -> date
+                    else -> "$date · $hijri"
+                },
+            )
             setTextViewText(R.id.eslamy_widget_city, city)
             val twoLines = tall || height >= 78
-            show(R.id.eslamy_widget_place, city.isNotEmpty() && twoLines && width >= 220)
+            show(R.id.eslamy_widget_place, city.isNotEmpty() && twoLines && !nextOnly && width >= 220)
 
             show(R.id.eslamy_widget_countdown, twoLines && (!tall || width >= 220))
             setChronometerCountDown(R.id.eslamy_widget_countdown, true)
@@ -242,7 +279,9 @@ open class EslamyWidgetProvider : HomeWidgetProvider() {
                 true,
             )
 
-            show(R.id.eslamy_widget_schedule, height >= 60)
+            // Too short for both rows: the five prayers already mark the next one.
+            show(R.id.eslamy_widget_summary, twoLines || nextOnly || height < 60)
+            show(R.id.eslamy_widget_schedule, height >= 60 && !nextOnly)
             removeAllViews(R.id.eslamy_widget_schedule)
             val times = next.day.getJSONArray("times")
             for (i in 0 until times.length()) {
@@ -321,7 +360,8 @@ open class EslamyWidgetProvider : HomeWidgetProvider() {
 
     /** What this widget can show now, in the order it moves through them. */
     private fun kinds(data: SharedPreferences, timeline: Timeline?): List<Kind> {
-        val chosen = if (prayerOnly) listOf(Kind.PRAYER) else enabledKinds(data)
+        val enabled = enabledKinds(data)
+        val chosen = if (prayerFirst) (listOf(Kind.PRAYER) + enabled).distinct() else enabled
         return chosen.filter { timeline?.has(it.key) == true }
     }
 
@@ -363,16 +403,17 @@ open class EslamyWidgetProvider : HomeWidgetProvider() {
             // Just added: stay on the first kind for a full turn.
             prefs.edit().putLong("at_$id", now).apply()
         } else if (now - prefs.getLong("at_$id", now) >= ROTATE_AFTER_MS) {
-            advance(context, id)
+            if (prayerFirst) show(context, id, Kind.PRAYER) else advance(context, id, 1)
         }
     }
 
-    private fun advance(context: Context, id: Int) {
+    /** Moves [step] kinds on, or back when negative, and around at the ends. */
+    private fun advance(context: Context, id: Int, step: Int) {
         val data = HomeWidgetPlugin.getData(context)
         val kinds = kinds(data, timeline(data, System.currentTimeMillis()))
         if (kinds.isEmpty()) return
         val shown = kinds.indexOf(shownKind(context, id, kinds))
-        show(context, id, kinds[(shown + 1) % kinds.size])
+        show(context, id, kinds[(shown + step).mod(kinds.size)])
     }
 
     /** The widget's current width and height in dp. */
@@ -438,18 +479,20 @@ open class EslamyWidgetProvider : HomeWidgetProvider() {
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
-    private fun nextIntent(context: Context, id: Int): PendingIntent = PendingIntent.getBroadcast(
-        context,
-        id,
-        Intent(context, javaClass)
-            .setAction(ACTION_NEXT)
-            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id),
-        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-    )
+    private fun moveIntent(context: Context, id: Int, action: String): PendingIntent =
+        PendingIntent.getBroadcast(
+            context,
+            id,
+            Intent(context, javaClass)
+                .setAction(action)
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
 
     private companion object {
         const val ACTION_REFRESH = "com.eslamy.eslamy.widget.REFRESH"
         const val ACTION_NEXT = "com.eslamy.eslamy.widget.NEXT"
+        const val ACTION_BACK = "com.eslamy.eslamy.widget.BACK"
 
         /** Heights in dp from which there is room for the title row, and for
          * the tall prayer layout. */
