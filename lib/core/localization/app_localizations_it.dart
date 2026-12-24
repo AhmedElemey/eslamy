@@ -226,6 +226,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get widgetAddRotating => 'A rotazione';
 
   @override
+  String get widgetAddNote =>
+      '«Orari di preghiera» mostra sempre le preghiere. «A rotazione» mostra ciò che attivi qui sotto e cambia subito sullo schermo.';
+
+  @override
   String get widgetHijriDateTitle => 'DATA ISLAMICA DI OGGI';
 
   @override

@@ -255,6 +255,13 @@ class _AddToHomeScreenButtonState extends State<_AddToHomeScreenButton> {
                   ),
                 ],
               ),
+              const SizedBox(height: 8),
+              Text(
+                l10n.widgetAddNote,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: AppColors.mutedText(context),
+                ),
+              ),
             ],
           ),
         );

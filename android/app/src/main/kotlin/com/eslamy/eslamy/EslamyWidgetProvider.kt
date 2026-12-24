@@ -90,7 +90,7 @@ open class EslamyWidgetProvider : HomeWidgetProvider() {
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         rotation(context).edit().apply {
-            appWidgetIds.forEach { remove("kind_$it").remove("at_$it") }
+            appWidgetIds.forEach { remove("shown_$it").remove("chosen_$it").remove("at_$it") }
         }.apply()
     }
 
@@ -103,14 +103,17 @@ open class EslamyWidgetProvider : HomeWidgetProvider() {
         val manager = AppWidgetManager.getInstance(context)
         val data = HomeWidgetPlugin.getData(context)
         val now = System.currentTimeMillis()
-        val timeline = data.getString("widget_timeline", null)?.let {
-            runCatching { Timeline(JSONObject(it), now) }.getOrNull()
-        }
+        val timeline = timeline(data, now)
         ids.forEach { id ->
             manager.updateAppWidget(id, views(context, manager, id, data, timeline, now))
         }
         scheduleRefresh(context, timeline?.next?.time, now)
     }
+
+    private fun timeline(data: SharedPreferences, now: Long): Timeline? =
+        data.getString("widget_timeline", null)?.let {
+            runCatching { Timeline(JSONObject(it), now) }.getOrNull()
+        }
 
     private fun views(
         context: Context,
@@ -120,8 +123,7 @@ open class EslamyWidgetProvider : HomeWidgetProvider() {
         timeline: Timeline?,
         now: Long,
     ): RemoteViews {
-        val chosen = if (prayerOnly) listOf(Kind.PRAYER) else enabledKinds(data)
-        val kinds = chosen.filter { timeline?.has(it.key) == true }
+        val kinds = kinds(data, timeline)
         if (timeline == null || kinds.isEmpty()) {
             return RemoteViews(context.packageName, R.layout.eslamy_widget_layout).apply {
                 setViewVisibility(R.id.eslamy_widget_header, View.GONE)
@@ -136,7 +138,8 @@ open class EslamyWidgetProvider : HomeWidgetProvider() {
             }
         }
 
-        val kind = kinds[rotation(context).getInt("kind_$id", 0) % kinds.size]
+        if (!prayerOnly) showNewlyChosen(context, id, enabledKinds(data), kinds)
+        val kind = shownKind(context, id, kinds)
         val (width, height) = size(context, manager, id)
         val views = if (kind == Kind.PRAYER) {
             prayerViews(context, data, timeline, width, height, now)
@@ -316,6 +319,40 @@ open class EslamyWidgetProvider : HomeWidgetProvider() {
         return Kind.entries.filter { it.key in keys }.ifEmpty { Kind.entries }
     }
 
+    /** What this widget can show now, in the order it moves through them. */
+    private fun kinds(data: SharedPreferences, timeline: Timeline?): List<Kind> {
+        val chosen = if (prayerOnly) listOf(Kind.PRAYER) else enabledKinds(data)
+        return chosen.filter { timeline?.has(it.key) == true }
+    }
+
+    /** The kind the widget is on, or the one after it if that was switched off. */
+    private fun shownKind(context: Context, id: Int, kinds: List<Kind>): Kind {
+        val key = rotation(context).getString("shown_$id", null)
+        val shown = Kind.entries.find { it.key == key } ?: return kinds.first()
+        return kinds.find { it >= shown } ?: kinds.first()
+    }
+
+    /**
+     * Moves to a kind that was just switched on in the app, so that the change
+     * is seen at once and not only when its turn comes.
+     */
+    private fun showNewlyChosen(context: Context, id: Int, chosen: List<Kind>, kinds: List<Kind>) {
+        val prefs = rotation(context)
+        val now = chosen.joinToString(",") { it.key }
+        val before = prefs.getString("chosen_$id", null)
+        if (now == before) return
+        prefs.edit().putString("chosen_$id", now).apply()
+        if (before == null) return
+        kinds.find { it.key !in before.split(",") }?.let { show(context, id, it) }
+    }
+
+    private fun show(context: Context, id: Int, kind: Kind) {
+        rotation(context).edit()
+            .putString("shown_$id", kind.key)
+            .putLong("at_$id", System.currentTimeMillis())
+            .apply()
+    }
+
     private fun rotation(context: Context) =
         context.getSharedPreferences("eslamy_widget_rotation", Context.MODE_PRIVATE)
 
@@ -331,12 +368,11 @@ open class EslamyWidgetProvider : HomeWidgetProvider() {
     }
 
     private fun advance(context: Context, id: Int) {
-        val prefs = rotation(context)
-        // Wraps where every possible number of enabled kinds (1 to 4) does.
-        prefs.edit()
-            .putInt("kind_$id", (prefs.getInt("kind_$id", 0) + 1) % 12)
-            .putLong("at_$id", System.currentTimeMillis())
-            .apply()
+        val data = HomeWidgetPlugin.getData(context)
+        val kinds = kinds(data, timeline(data, System.currentTimeMillis()))
+        if (kinds.isEmpty()) return
+        val shown = kinds.indexOf(shownKind(context, id, kinds))
+        show(context, id, kinds[(shown + 1) % kinds.size])
     }
 
     /** The widget's current width and height in dp. */

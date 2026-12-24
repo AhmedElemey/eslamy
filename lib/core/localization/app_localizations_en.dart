@@ -223,6 +223,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetAddRotating => 'Rotating';
 
   @override
+  String get widgetAddNote =>
+      '“Prayer times” always shows the prayers. “Rotating” shows what you turn on below, and changes on your screen right away.';
+
+  @override
   String get widgetHijriDateTitle => 'TODAY\'S HIJRI DATE';
 
   @override
