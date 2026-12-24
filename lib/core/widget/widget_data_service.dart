@@ -124,8 +124,10 @@ class WidgetDataService {
     var changed = false;
     for (final MapEntry(:key, :value) in values.entries) {
       if (_written[key] == value) continue;
-      await HomeWidget.saveWidgetData<Object>(key, value);
+      // Before the write, so that a second change made meanwhile isn't
+      // compared with the value this one replaces.
       _written[key] = value;
+      await HomeWidget.saveWidgetData<Object>(key, value);
       changed = true;
     }
     return changed;

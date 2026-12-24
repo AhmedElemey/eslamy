@@ -68,6 +68,7 @@
   "widgetAddToHomeScreen": "إضافة إلى الشاشة الرئيسية",
   "widgetAddPrayerTimes": "مواقيت الصلاة",
   "widgetAddRotating": "متنوّع",
+  "widgetAddNote": "«مواقيت الصلاة» تعرض الصلوات دائمًا. «متنوّع» تعرض ما تفعّله بالأسفل، وتتغيّر على شاشتك فورًا.",
   "widgetHijriDateTitle": "التاريخ الهجري اليوم",
   "sectionHomeWidget": "أداة الشاشة الرئيسية",
   "homeWidgetDescription": "اختر ما يظهر في أداة الشاشة الرئيسية",

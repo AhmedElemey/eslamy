@@ -79,8 +79,21 @@ class _WidgetSyncBootstrapperState
     ref.listen(prayerTimesProvider.select((s) => s.config), (_, _) => _sync());
     ref.listen(ayahOfTheDayProvider, (_, _) => _sync());
     ref.listen(duaOfTheDayProvider, (_, _) => _sync());
-    ref.listen(widgetPreferencesProvider, (_, _) => _sync());
+    ref.listen(widgetPreferencesProvider, (_, next) {
+      final kinds = next.valueOrNull;
+      if (kinds != null) unawaited(_pushKinds(kinds));
+    });
     return const SizedBox.shrink();
+  }
+
+  /// Straight away, unlike [_sync]: the user is likely to go and look at the
+  /// widget right after choosing what it shows.
+  Future<void> _pushKinds(List<WidgetContentKind> kinds) async {
+    try {
+      await WidgetDataService.pushEnabledKinds(kinds);
+    } catch (e, st) {
+      debugPrint('Widget sync failed: $e\n$st');
+    }
   }
 
   /// Several of the sources settle together while the app starts, so wait for
