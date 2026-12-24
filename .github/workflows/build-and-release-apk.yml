@@ -147,12 +147,6 @@ jobs:
           git pull --rebase origin main
           git push
 
-      - name: Flutter clean
-        run: flutter clean
-
-      - name: Flutter pub get
-        run: flutter pub get
-
       - name: Configure release signing
         run: |
           if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
@@ -175,22 +169,29 @@ jobs:
             echo "storeFile=app/release.keystore"
           } > android/key.properties
 
+      # Every build starts with flutter clean and flutter pub get. The clean
+      # empties build/, so what has to last is kept in dist/.
       - name: Build release APKs
         run: |
-          mkdir -p build/symbols build/apks
+          mkdir -p dist/symbols
           build_apk() { # <target platform> <output name>
+            flutter clean
+            flutter pub get
             flutter build apk --release --obfuscate \
-              --split-debug-info=build/symbols/dart-apk --target-platform "$1"
-            cp build/app/outputs/flutter-apk/app-release.apk "build/apks/$2.apk"
-            cp build/app/outputs/mapping/release/mapping.txt "build/symbols/r8-mapping-apk-$2.txt"
+              --split-debug-info=dist/symbols/dart-apk --target-platform "$1"
+            cp build/app/outputs/flutter-apk/app-release.apk "dist/$2.apk"
+            cp build/app/outputs/mapping/release/mapping.txt "dist/symbols/r8-mapping-apk-$2.txt"
           }
           build_apk android-arm old-phones
           build_apk android-arm64 phones
 
       - name: Build release AAB for Google Play
         run: |
-          flutter build appbundle --release --obfuscate --split-debug-info=build/symbols/dart-aab
-          cp build/app/outputs/mapping/release/mapping.txt build/symbols/r8-mapping-aab.txt
+          flutter clean
+          flutter pub get
+          flutter build appbundle --release --obfuscate --split-debug-info=dist/symbols/dart-aab
+          cp build/app/outputs/bundle/release/app-release.aab dist/app.aab
+          cp build/app/outputs/mapping/release/mapping.txt dist/symbols/r8-mapping-aab.txt
 
       - name: Remove signing material from workspace
         if: always()
@@ -199,9 +200,9 @@ jobs:
       - name: Rename APKs and AAB
         run: |
           NAME="eslamy-v${APP_VERSION}-${BUILD_RUN_NUMBER}"
-          cp build/apks/phones.apk "${NAME}.apk"
-          cp build/apks/old-phones.apk "${NAME}-old-phones.apk"
-          cp build/app/outputs/bundle/release/app-release.aab "${NAME}.aab"
+          cp dist/phones.apk "${NAME}.apk"
+          cp dist/old-phones.apk "${NAME}-old-phones.apk"
+          cp dist/app.aab "${NAME}.aab"
           {
             echo "APK_PATH=${NAME}.apk"
             echo "OLD_APK_PATH=${NAME}-old-phones.apk"
@@ -230,7 +231,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: symbols-v${{ env.APP_VERSION }}-${{ github.run_number }}
-          path: build/symbols
+          path: dist/symbols
           if-no-files-found: error
           retention-days: 90
 
