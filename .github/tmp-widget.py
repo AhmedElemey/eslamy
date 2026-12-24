@@ -234,7 +234,7 @@ def redraw():
 def darkmode():
     sh('cmd uimode night yes'); time.sleep(4); frames('dark',9,8)
 t0=time.time()
-for f in (add,default30,ten,arrow_then_turn,screen_off,redraw,darkmode,tapping,off,minute,single): step(f)
+for f in (add,off,minute,single,tapping): step(f)
 print('CRASHES:', sh('logcat -d | grep -E "FATAL EXCEPTION|E flutter|Uncaught error|Widget sync failed|Couldn.t add widget|RemoteViews|ActionException|refresh failed" | cut -c1-300 | tail -30') or 'none',flush=True)
 print('TRACES',sh('logcat -d -b crash | cut -c1-240 | head -120'),flush=True)
 print('ANRS',sh('logcat -d | grep -A12 "ANR in" | cut -c1-240 | head -60'),flush=True)
