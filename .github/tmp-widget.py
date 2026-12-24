@@ -103,13 +103,11 @@ def darkall():
 def light():
     sh('cmd uimode night no'); time.sleep(5); widget('light-again')
 def english():
-    global CHEV
     sh(f'monkey -p {P} -c android.intent.category.LAUNCHER 1'); time.sleep(5); sh('input keyevent BACK'); time.sleep(2)
     for _ in range(4): sh(f'input swipe {W//2} {int(H*.35)} {W//2} {int(H*.8)} 300'); time.sleep(1)
     stap('الإنجليزية'); time.sleep(8); shot('en-settings')
     print('RTL',(timeline() or {}).get('rtl'),'CITY',re.findall(r'name="widget_city[^<]*',sh(f'cat /data/data/{P}/shared_prefs/HomeWidgetPreferences.xml')))
-    CHEV=[.84,.09,.90,.115] if NEW else [.67,.062,.72,.088]
-    home(); widget('en-light'); nexts('en-'); sh('cmd uimode night yes'); time.sleep(5); widget('en-dark')
+    home(); sh('cmd uimode night yes'); time.sleep(4)
 def resize():
     m=[b for _,b,i in wnodes() if i.endswith('eslamy_widget_root')]; b=m[0]; x,y=(b[0]+b[2])//2,(b[1]+b[3])//2
     sh(f'input swipe {x} {y} {x} {y} 1200'); time.sleep(2); shot('resize-handles')
@@ -165,8 +163,28 @@ def upnew():
     time.sleep(4); shot('upgraded')
     app(); time.sleep(8)
     tap('علامة التبويب 4 من 4',last=True); stap('الإعدادات'); stap('أداة الشاشة الرئيسية'); time.sleep(2)
+D2=.26 if NEW else .277
+def at(second,back,rtl=True):
+    top=ROOT[1]*H+(D2*H if second else 0); y=top+24*2.75
+    d=13+15+(30 if back==rtl else 0)
+    x=ROOT[0]*W+d*2.75 if rtl else ROOT[2]*W-(13+15+(0 if back==rtl else 30))*2.75
+    return [int(x),int(y),int(x),int(y)]
+def arrows(rtl=True,n=''):
+    shot(n+'arrows-start'); prefs()
+    for w in (0,1):
+        for i,back in enumerate((False,False,True,True,True)):
+            tapb(at(w,back if rtl else back,rtl)); shot(f'{n}w{w+1}-{i}-'+('back' if back else 'next')); print('##',n,'widget',w+1,'back' if back else 'next',flush=True); prefs()
+def gallery(n=''):
+    for p in range(3):
+        sh(f'am start -S -n {P}/.TmpGallery --ei page {p}'); time.sleep(3); shot(f'{n}gallery-{p}')
+    home()
+def live():
+    sh(f'am kill {P}'); time.sleep(1); print('killed',sh(f'pidof {P}')); arrows()
+def eng():
+    english(); arrows(False,'en-'); gallery('en-dark-')
+    print('SIZES',sh("dumpsys appwidget | grep -iE 'appWidgetMaxHeight|options' | head")[:600])
 t0=time.time()
-for f in {'up':(add,upnew,toggles),'open':(opens,),'new':(add,toggles)}[mode]: step(f)
+for f in {'ar':(add,live,gallery),'en':(add,live,gallery,eng)}[mode]: step(f)
 print('CRASHES:', sh('logcat -d | grep -E "FATAL EXCEPTION|E flutter|Uncaught error|Widget sync failed|Couldn.t add widget|RemoteViews|ActionException|refresh failed" | cut -c1-300 | tail -30') or 'none',flush=True)
 print('TRACES',sh('logcat -d -b crash | cut -c1-240 | head -120'),flush=True)
 print('ANRS',sh('logcat -d | grep -A12 "ANR in" | cut -c1-240 | head -60'),flush=True)
