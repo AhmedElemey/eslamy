@@ -50,6 +50,10 @@
 #   `version:` line) and commits that change back to the branch before
 #   building, so each release has a unique, traceable build number. Pull
 #   before your next push to main to pick up that bump.
+# - The APK holds native code for ARM phones only (64-bit and old 32-bit).
+#   Leaving x86_64 out saves 22 MB, but the APK then needs an emulator image
+#   that translates ARM code. The AAB still holds every type; Google Play sends
+#   each phone only its own.
 # - Both files are obfuscated: --obfuscate renames the Dart code, and R8 (on by
 #   default for Flutter release builds) renames the Kotlin/Java code. The files
 #   that turn a crash report back into readable names are kept as the
@@ -141,12 +145,6 @@ jobs:
           git pull --rebase origin main
           git push
 
-      - name: Flutter clean
-        run: flutter clean
-
-      - name: Flutter pub get
-        run: flutter pub get
-
       - name: Configure release signing
         run: |
           if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
@@ -169,15 +167,23 @@ jobs:
             echo "storeFile=app/release.keystore"
           } > android/key.properties
 
+      # Every build starts with flutter clean and flutter pub get. The clean
+      # empties build/, so what has to last is kept in dist/.
       - name: Build release APK
-        run: flutter build apk --release --obfuscate --split-debug-info=build/symbols/dart-apk
+        run: |
+          flutter clean
+          flutter pub get
+          flutter build apk --release --obfuscate --split-debug-info=dist/symbols/dart-apk --target-platform android-arm64,android-arm
+          cp build/app/outputs/flutter-apk/app-release.apk dist/app.apk
+          cp build/app/outputs/mapping/release/mapping.txt dist/symbols/r8-mapping-apk.txt
 
       - name: Build release AAB for Google Play
         run: |
-          mkdir -p build/symbols
-          cp build/app/outputs/mapping/release/mapping.txt build/symbols/r8-mapping-apk.txt
-          flutter build appbundle --release --obfuscate --split-debug-info=build/symbols/dart-aab
-          cp build/app/outputs/mapping/release/mapping.txt build/symbols/r8-mapping-aab.txt
+          flutter clean
+          flutter pub get
+          flutter build appbundle --release --obfuscate --split-debug-info=dist/symbols/dart-aab
+          cp build/app/outputs/bundle/release/app-release.aab dist/app.aab
+          cp build/app/outputs/mapping/release/mapping.txt dist/symbols/r8-mapping-aab.txt
 
       - name: Remove signing material from workspace
         if: always()
@@ -186,8 +192,8 @@ jobs:
       - name: Rename APK and AAB
         run: |
           NAME="eslamy-v${APP_VERSION}-${BUILD_RUN_NUMBER}"
-          cp build/app/outputs/flutter-apk/app-release.apk "${NAME}.apk"
-          cp build/app/outputs/bundle/release/app-release.aab "${NAME}.aab"
+          cp dist/app.apk "${NAME}.apk"
+          cp dist/app.aab "${NAME}.aab"
           {
             echo "APK_PATH=${NAME}.apk"
             echo "AAB_PATH=${NAME}.aab"
@@ -209,7 +215,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: symbols-v${{ env.APP_VERSION }}-${{ github.run_number }}
-          path: build/symbols
+          path: dist/symbols
           if-no-files-found: error
           retention-days: 90
 
@@ -224,7 +230,7 @@ jobs:
       - name: Send email notification
         # Same recipient list as xstore's build-and-release-apk.yml: MAIL_TO
         # plus a fixed set of teammates notified on every release. Link-only
-        # (no APK attachment) like xstore — the signed APK is ~36MB, over
+        # (no APK attachment) like xstore — the signed APK is ~48MB, over
         # Gmail's 25MB attachment limit, so it stays a GitHub Release link.
         # Non-fatal: the release itself (signed APK + GitHub Release) is
         # already published by this point, so a missing/misconfigured mail
