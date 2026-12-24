@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite/sqflite.dart';
 
 import 'package:eslamy/core/localization/app_localizations.dart';
+import 'package:eslamy/core/notifications/adhan_sound.dart';
 import 'package:eslamy/core/notifications/prayer_alert_preferences.dart';
 import 'package:eslamy/features/prayer_times/presentation/controllers/prayer_times_providers.dart';
 import 'package:eslamy/features/prayer_times/presentation/pages/prayer_notifications_page.dart';
@@ -42,7 +43,7 @@ void main() {
   testWidgets('saves and applies the reminder and a prayer\'s alert', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(412, 915);
+    tester.view.physicalSize = const Size(412, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     const notifications = MethodChannel(
@@ -90,6 +91,10 @@ void main() {
 
     await tester.tap(find.text('15 minutes'));
     await settle();
+    await tester.ensureVisible(
+      find.byIcon(Icons.notifications_off_outlined).first,
+    );
+    await tester.pump();
     await tester.tap(find.byIcon(Icons.notifications_off_outlined).first);
     await settle();
 
@@ -100,5 +105,30 @@ void main() {
     expect(saved.modeFor('Fajr'), PrayerAlertMode.off);
     expect(saved.modeFor('Dhuhr'), PrayerAlertMode.adhan);
     expect(notifier.reschedules, 2);
+
+    // One adhan for every prayer, and another for Dhuhr only.
+    await tester.tap(find.text('Mishary Alafasy · Full adhan').first);
+    await settle();
+    await tester.tap(find.text('Takbeer only'));
+    await settle();
+    await tester.tapAt(const Offset(200, 20)); // Closes the sheet.
+    await settle();
+    // The first is the general one, the second Dhuhr's, as Fajr is off.
+    await tester.tap(find.text('Mishary Alafasy · Takbeer only').at(1));
+    await settle();
+    expect(find.text('Dhuhr adhan'), findsOneWidget);
+    await tester.tap(find.text('Same as the other prayers'));
+    await settle();
+    await tester.tap(find.text('Full adhan').last);
+    await settle();
+
+    final sounds = await tester.runAsync(
+      SettingsDatabase().getPrayerAlertPreferences,
+    );
+    const takbeer = AdhanSound(length: AdhanLength.takbeer);
+    expect(sounds!.sound, takbeer);
+    expect(sounds.prayerSounds, {'Dhuhr': const AdhanSound()});
+    expect(sounds.soundFor('Asr'), takbeer);
+    expect(notifier.reschedules, 5);
   });
 }

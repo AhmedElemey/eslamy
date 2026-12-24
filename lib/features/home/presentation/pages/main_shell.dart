@@ -4,6 +4,7 @@ import '../../../../core/localization/context_l10n_extension.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widget/widget_sync_bootstrapper.dart';
 import '../../../prayer_times/presentation/pages/prayer_times_page.dart';
+import '../../../prayer_times/presentation/widgets/adhan_download_prompt.dart';
 import '../../../quran/presentation/pages/quran_index_page.dart';
 import '../controllers/shell_providers.dart';
 import '../widgets/app_drawer.dart';
@@ -33,6 +34,7 @@ class MainShell extends ConsumerWidget {
             ],
           ),
           const WidgetSyncBootstrapper(),
+          const AdhanDownloadPrompt(),
         ],
       ),
       bottomNavigationBar: NavigationBar(

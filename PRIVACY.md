@@ -59,6 +59,7 @@ location or anything you have saved.
 |---|---|
 | alquran.cloud | Translations, tafsir and Quran content |
 | mp3quran.net, everyayah.com | Recitations |
+| cdn.aladhan.com | Adhan recordings, when you choose another caller |
 | cdn.jsdelivr.net | Hadith books |
 | ummahapi.com | Duas and adhkar |
 
@@ -156,6 +157,7 @@ _آخر تحديث: 24 ديسمبر 2026_
 |---|---|
 | alquran.cloud | الترجمات والتفسير ومحتوى القرآن |
 | mp3quran.net وeveryayah.com | التلاوات |
+| cdn.aladhan.com | تسجيلات الأذان، عند اختيار مؤذن آخر |
 | cdn.jsdelivr.net | كتب الحديث |
 | ummahapi.com | الأدعية والأذكار |
 

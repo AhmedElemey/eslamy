@@ -9,6 +9,7 @@ import '../../service/prayer_times_service.dart';
 import '../../../settings/service/settings_database.dart';
 import '../../../settings/presentation/controllers/hijri_adjustment_provider.dart';
 import '../../../settings/presentation/controllers/language_providers.dart';
+import '../../../../core/notifications/adhan_downloads.dart';
 import '../../../../core/notifications/notification_service.dart';
 
 final locationServiceProvider = Provider((ref) => LocationService());
@@ -80,6 +81,12 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState>
   /// with whatever permission the user just changed.
   bool _awaitingSettingsReturn = false;
   bool _enableInFlight = false;
+
+  final _permissionsAsked = Completer<void>();
+
+  /// Completes once the user has answered the system's location and
+  /// notification prompts, now or in the past.
+  Future<void> get permissionsAsked => _permissionsAsked.future;
 
   @override
   void dispose() {
@@ -289,6 +296,7 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState>
       // once the OS has recorded a decision, requesting again is a no-op
       // that doesn't re-show any dialog.
       await NotificationService().requestPermissions();
+      if (!_permissionsAsked.isCompleted) _permissionsAsked.complete();
       final preferences = await SettingsDatabase().getPrayerAlertPreferences();
       final l10n = await loadStoredLocalizations();
       // A newer change (or switching alerts off) has taken over meanwhile.
@@ -298,6 +306,7 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState>
         preferences: preferences,
         l10n: l10n,
       );
+      unawaited(AdhanDownloads.ensureFor(preferences));
     } catch (e, st) {
       // Adhan scheduling is a side effect — never block or fail the main
       // flow. Still surface it (Crashlytics is release-only, gated in

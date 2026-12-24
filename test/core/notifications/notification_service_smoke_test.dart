@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' show DateUtils;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:eslamy/core/notifications/adhan_sound.dart';
 import 'package:eslamy/core/notifications/notification_service.dart';
 import 'package:eslamy/core/notifications/prayer_alert_preferences.dart';
 
@@ -84,18 +85,30 @@ void main() {
           calls.where((c) => c.method == 'createNotificationChannel').toList();
       expect(channelCalls.map((c) => (c.arguments as Map)['id']), [
         'daily_werd_v2',
-        'adhan_calls_v3',
         'prayer_time_v1',
         'prayer_reminder_v1',
       ]);
     },
   );
 
-  test('init() creates the Adhan channel with the full adhan recording as its '
+  test('init() drops the channels of earlier versions', () async {
+    await NotificationService().init();
+    final deletedChannelIds =
+        calls
+            .where((c) => c.method == 'deleteNotificationChannel')
+            .map((c) => c.arguments)
+            .toList();
+    expect(deletedChannelIds, containsAll(['adhan_calls', 'adhan_calls_v2']));
+  });
+
+  test('the Adhan channel has the full adhan recording as its '
       'sound and alarm-style audio attributes, so it plays in full and is not '
       'silenced by the notification volume/DND the way a short notification '
       'blip would be', () async {
-    await NotificationService().init();
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    await NotificationService().scheduleAdhan(days: const {});
+    debugDefaultTargetPlatformOverride = null;
 
     final adhanChannelCall = calls.firstWhere(
       (c) =>
@@ -109,13 +122,6 @@ void main() {
       0,
     ); // AndroidNotificationSoundSource.rawResource
     expect(args['audioAttributesUsage'], 4); // AudioAttributesUsage.alarm
-
-    final deletedChannelIds =
-        calls
-            .where((c) => c.method == 'deleteNotificationChannel')
-            .map((c) => c.arguments)
-            .toList();
-    expect(deletedChannelIds, containsAll(['adhan_calls', 'adhan_calls_v2']));
   });
 
   test('showNow() fires a show call without throwing', () async {
@@ -289,6 +295,33 @@ void main() {
         ),
       );
       expect(scheduledCalls().map(channelOf), ['prayer_time_v1']);
+    });
+
+    test('a prayer with its own adhan uses that sound, and only the adhans in '
+        'use keep a channel', () async {
+      const takbeer = AdhanSound(length: AdhanLength.takbeer);
+      const preferences = PrayerAlertPreferences(
+        reminderMinutes: 0,
+        prayerSounds: {'Asr': takbeer},
+      );
+      await schedule(preferences);
+      final android = scheduledCalls().single['platformSpecifics'] as Map;
+      expect(android['channelId'], takbeer.channelId);
+      expect(android['sound'], 'adhan_alafasy_takbeer');
+      expect(android['audioAttributesUsage'], 4);
+      Iterable<Object?> deleted() => calls
+          .where((c) => c.method == 'deleteNotificationChannel')
+          .map((c) => c.arguments);
+      expect(deleted(), isNot(contains('adhan_calls_v3')));
+      expect(deleted(), isNot(contains(takbeer.channelId)));
+
+      await schedule(preferences.withSound(takbeer));
+      expect(deleted(), contains('adhan_calls_v3'));
+
+      // Deleting a channel would cut off an adhan that is sounding.
+      activeIds = [3000];
+      await schedule(preferences.withSound(takbeer));
+      expect(deleted(), isEmpty);
     });
 
     test('a prayer switched off gets neither alert nor reminder', () async {

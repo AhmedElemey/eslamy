@@ -154,6 +154,13 @@
             android:foregroundServiceType="shortService"
             tools:replace="android:foregroundServiceType" />
 
+        <!-- Lets the system play a downloaded adhan as a notification sound. -->
+        <provider
+            android:name=".AdhanSoundProvider"
+            android:authorities="com.eslamy.eslamy.adhan"
+            android:exported="true"
+            tools:ignore="ExportedContentProvider" />
+
         <!-- Icon for push notifications that Firebase shows by itself while
              the app is in the background. -->
         <meta-data
