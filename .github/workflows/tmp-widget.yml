@@ -1,0 +1,40 @@
+name: TEMP widget check
+on:
+  push:
+    branches: [claude/project-thread-982zzq]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  widget:
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {api: 34, arch: x86_64, apk: "", locale: ar-EG, mode: up}
+          - {api: 30, arch: x86, apk: -old-phones, locale: ar-EG, mode: new}
+    steps:
+      - uses: actions/checkout@v4
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          mkdir old apk
+          for i in $(seq 110); do gh release download v1.0.0-49 -p 'eslamy-v1.0.0-49${{ matrix.apk }}.apk' -D apk 2>/dev/null && break; sleep 15; done
+          gh release view v1.0.0-48 --json assets -q '.assets[].name'
+          gh release download v1.0.0-48 -p 'eslamy-v1.0.0-48${{ matrix.apk }}.apk' -D old && mv old/*.apk old/app.apk
+          mv apk/*.apk apk/app-release.apk; sha256sum old/* apk/*
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - run: sudo apt-get install -y -q imagemagick >/dev/null
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: ${{ matrix.arch }}
+          profile: pixel_5
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -timezone Africa/Cairo
+          script: python3 .github/tmp-widget.py api${{ matrix.api }} ${{ matrix.locale }} ${{ matrix.mode }}
