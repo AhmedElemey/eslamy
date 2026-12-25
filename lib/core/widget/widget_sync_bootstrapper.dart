@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:home_widget/home_widget.dart';
@@ -81,16 +82,28 @@ class _WidgetSyncBootstrapperState
     ref.listen(duaOfTheDayProvider, (_, _) => _sync());
     ref.listen(widgetPreferencesProvider, (_, next) {
       final kinds = next.valueOrNull;
-      if (kinds != null) unawaited(_pushKinds(kinds));
+      if (kinds != null) {
+        unawaited(_pushChoice(() => WidgetDataService.pushEnabledKinds(kinds)));
+      }
     });
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      ref.listen(widgetTurnSecondsProvider, (_, next) {
+        final seconds = next.valueOrNull;
+        if (seconds != null) {
+          unawaited(
+            _pushChoice(() => WidgetDataService.pushTurnSeconds(seconds)),
+          );
+        }
+      });
+    }
     return const SizedBox.shrink();
   }
 
   /// Straight away, unlike [_sync]: the user is likely to go and look at the
   /// widget right after choosing what it shows.
-  Future<void> _pushKinds(List<WidgetContentKind> kinds) async {
+  Future<void> _pushChoice(Future<void> Function() push) async {
     try {
-      await WidgetDataService.pushEnabledKinds(kinds);
+      await push();
     } catch (e, st) {
       debugPrint('Widget sync failed: $e\n$st');
     }

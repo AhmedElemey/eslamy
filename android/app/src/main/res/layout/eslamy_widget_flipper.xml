@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Turns its pages by itself, as often as chosen in the app. The home screen runs it, and only while the widget
+     is on screen, so it neither wakes the app nor uses the battery otherwise. -->
+<ViewFlipper xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/eslamy_widget_flipper"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:autoStart="true"
+    android:inAnimation="@anim/eslamy_widget_page_in"
+    android:outAnimation="@anim/eslamy_widget_page_out" />

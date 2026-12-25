@@ -224,7 +224,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get widgetAddNote =>
-      'Tap the arrows on either widget to go through what you turn on below. “Prayer times” always starts with the prayers, and “Rotating” also moves by itself.';
+      'Tap the arrows on either widget to go through what you turn on below. “Prayer times” always starts with the prayers, and “Rotating” also moves by itself as often as you choose below.';
+
+  @override
+  String get widgetTurnTitle => 'Move by itself';
+
+  @override
+  String get widgetTurnDescription =>
+      'How long each item stays on the “Rotating” widget before the next one.';
+
+  @override
+  String widgetTurnSeconds(int count) {
+    return '$count sec';
+  }
+
+  @override
+  String get widgetTurnMinute => '1 min';
+
+  @override
+  String get widgetTurnOff => 'Off';
 
   @override
   String get widgetHijriDateTitle => 'TODAY\'S HIJRI DATE';

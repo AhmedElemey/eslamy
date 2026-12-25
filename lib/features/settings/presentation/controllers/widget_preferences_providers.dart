@@ -35,3 +35,22 @@ final widgetPreferencesProvider =
     AsyncNotifierProvider<WidgetPreferencesController, List<WidgetContentKind>>(
       () => WidgetPreferencesController(),
     );
+
+/// Seconds after which the rotating Android widget moves on by itself, 0 for
+/// never.
+class WidgetTurnSecondsController extends AsyncNotifier<int> {
+  static const options = [10, 30, 60, 0];
+
+  @override
+  Future<int> build() => SettingsDatabase().getWidgetTurnSeconds();
+
+  Future<void> choose(int seconds) async {
+    state = AsyncData(seconds);
+    await SettingsDatabase().setWidgetTurnSeconds(seconds);
+  }
+}
+
+final widgetTurnSecondsProvider =
+    AsyncNotifierProvider<WidgetTurnSecondsController, int>(
+      WidgetTurnSecondsController.new,
+    );
