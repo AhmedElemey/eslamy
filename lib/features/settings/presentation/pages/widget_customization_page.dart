@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -76,6 +77,11 @@ class WidgetCustomizationPage extends ConsumerWidget {
                   ),
                   const SizedBox(height: 14),
                   const _AddToHomeScreenButton(),
+                  // iOS decides for itself when its widget changes.
+                  if (defaultTargetPlatform == TargetPlatform.android) ...[
+                    const _TurnCard(),
+                    const SizedBox(height: 14),
+                  ],
                   for (final kind in WidgetContentKind.values) ...[
                     _WidgetKindCard(
                       kind: kind,
@@ -129,6 +135,55 @@ class WidgetCustomizationPage extends ConsumerWidget {
                 ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// How often the rotating widget moves on by itself.
+class _TurnCard extends ConsumerWidget {
+  const _TurnCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final chosen = ref.watch(widgetTurnSecondsProvider).valueOrNull;
+    return GlassCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.widgetTurnTitle, style: theme.textTheme.titleMedium),
+          const SizedBox(height: 4),
+          Text(
+            l10n.widgetTurnDescription,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: AppColors.mutedText(context),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final seconds in WidgetTurnSecondsController.options)
+                ChoiceChip(
+                  label: Text(switch (seconds) {
+                    0 => l10n.widgetTurnOff,
+                    60 => l10n.widgetTurnMinute,
+                    _ => l10n.widgetTurnSeconds(seconds),
+                  }),
+                  // Without it all four fit on one line.
+                  showCheckmark: false,
+                  selected: seconds == chosen,
+                  onSelected:
+                      (_) => ref
+                          .read(widgetTurnSecondsProvider.notifier)
+                          .choose(seconds),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }

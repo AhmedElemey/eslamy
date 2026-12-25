@@ -81,6 +81,12 @@ class WidgetDataService {
     if (changed) await _update();
   }
 
+  /// How long the rotating Android widget stays on each kind, 0 to not move by
+  /// itself.
+  static Future<void> pushTurnSeconds(int seconds) async {
+    if (await _save({'widget_turn_seconds': '$seconds'})) await _update();
+  }
+
   /// Whether the launcher lets the app offer its widget for the home screen.
   static Future<bool> canAddToHomeScreen() async =>
       Platform.isAndroid &&

@@ -226,7 +226,31 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get widgetAddNote =>
-      'اضغط على السهمين في أي أداة للتنقل بين ما تفعّله بالأسفل. «مواقيت الصلاة» تبدأ دائمًا بالصلوات، و«متنوّع» تتنقل وحدها أيضًا.';
+      'اضغط على السهمين في أي أداة للتنقل بين ما تفعّله بالأسفل. «مواقيت الصلاة» تبدأ دائمًا بالصلوات، و«متنوّع» تتنقل وحدها أيضًا حسب المدة التي تختارها بالأسفل.';
+
+  @override
+  String get widgetTurnTitle => 'التقليب التلقائي';
+
+  @override
+  String get widgetTurnDescription =>
+      'كم يبقى كل عنصر في أداة «متنوّع» قبل الانتقال إلى التالي.';
+
+  @override
+  String widgetTurnSeconds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ثانية',
+      few: '$count ثوانٍ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetTurnMinute => 'دقيقة';
+
+  @override
+  String get widgetTurnOff => 'إيقاف';
 
   @override
   String get widgetHijriDateTitle => 'التاريخ الهجري اليوم';

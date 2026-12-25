@@ -103,6 +103,12 @@ void main() {
     });
   });
 
+  test('the widget moves on every 30 seconds until chosen otherwise', () async {
+    expect(await db.getWidgetTurnSeconds(), 30);
+    await db.setWidgetTurnSeconds(0);
+    expect(await db.getWidgetTurnSeconds(), 0);
+  });
+
   group('getWidgetEnabledKinds/setWidgetEnabledKinds', () {
     test('defaults to all kinds when unset', () async {
       // Runs before any other test in this file touches widget_enabled_kinds.

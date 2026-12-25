@@ -21,6 +21,14 @@ class _Preferences extends WidgetPreferencesController {
       state = AsyncData(kinds);
 }
 
+class _TurnSeconds extends WidgetTurnSecondsController {
+  @override
+  Future<int> build() async => 30;
+
+  @override
+  Future<void> choose(int seconds) async => state = AsyncData(seconds);
+}
+
 void main() {
   setUpAll(initSqfliteFfiForTests);
 
@@ -31,7 +39,10 @@ void main() {
       const MethodChannel('home_widget'),
       (call) async {
         if (call.method == 'saveWidgetData' &&
-            call.arguments['id'] == 'widget_enabled_kinds') {
+            const {
+              'widget_enabled_kinds',
+              'widget_turn_seconds',
+            }.contains(call.arguments['id'])) {
           sent.add(call.arguments['data'] as String);
         }
         if (call.method == 'updateWidget') sent.add('update');
@@ -43,6 +54,7 @@ void main() {
       ProviderScope(
         overrides: [
           widgetPreferencesProvider.overrideWith(_Preferences.new),
+          widgetTurnSecondsProvider.overrideWith(_TurnSeconds.new),
           ayahOfTheDayProvider.overrideWith((ref) => throw 'offline'),
           duaOfTheDayProvider.overrideWith((ref) => throw 'offline'),
         ],
@@ -75,5 +87,11 @@ void main() {
         .toggle(WidgetContentKind.prayer);
     await tester.pump();
     expect(sent.take(2), ['ayah,dua,hijri', 'update']);
+
+    await tester.pumpAndSettle();
+    sent.clear();
+    await ref.read(widgetTurnSecondsProvider.notifier).choose(0);
+    await tester.pump();
+    expect(sent.take(2), ['0', 'update']);
   });
 }
