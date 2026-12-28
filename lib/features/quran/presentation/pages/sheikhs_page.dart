@@ -198,7 +198,8 @@ class SheikhPhoto extends StatelessWidget {
       ),
       child: ReciterAvatar(
         reciterId: sheikh.avatarId,
-        name: sheikh.name,
+        // Only used for the initials shown when there is no photo.
+        name: isArabicLocale(context) ? sheikh.arabicName : sheikh.name,
         size: size - 10,
       ),
     );
