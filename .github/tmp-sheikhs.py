@@ -1,0 +1,35 @@
+exec(open('.github/tmp-media.py').read().split('# MAIN')[0])
+def back(): sh('input keyevent BACK'); time.sleep(2.5)
+def swipe(a=480,b=200): sh(f'input swipe 160 {a} 160 {b} 300'); time.sleep(2)
+def look(n): print('##',n,[t.replace('\n','/').strip('|')[:60] for t,_,_ in nodes() if len(t)>1][:30],flush=True); shot(n)
+def find(label,n=6):
+    for _ in range(n):
+        if any(label in t for t,_,_ in nodes()): return tap(label)
+        swipe()
+    print('NOT FOUND after scroll',label,flush=True); return False
+subprocess.run(['adb','install','-g','apk/app-release.apk'])
+sh(f'appops set {P} SCHEDULE_EXACT_ALARM allow'); sh('logcat -c'); launch(40)
+print(sh('wm size'),sh('wm density'))
+if which=='arabic':
+    look('home'); swipe(480,300); shot('home2')
+    find('الشيوخ'); time.sleep(3); look('sheikhs'); swipe(); shot('sheikhs2'); swipe(200,500); swipe(200,500)
+    tap('ابحث عن القارئ'); sh('input text minsh'); time.sleep(2); sh('input keyevent 111'); time.sleep(2); look('search')
+    tap('المنشاوي',last=True); time.sleep(3); look('minshawi')
+    tap('المصحف المعل'); shot('muallim'); tap('إضافة إلى القراء المفضلين'); shot('starred')
+    tap('تشغيل الفاتحة'); time.sleep(8); tap('ليس الآن',tries=2); time.sleep(12); media('playing Minshawi muallim 1'); shot('playing')
+    key('next'); time.sleep(15); media('next (expect surah 2)'); shot('next')
+    tap('إيقاف البقرة'); media('paused from page (expect paused)')
+    back(); back(); time.sleep(1)
+    look('after-back')
+    if not any('ابحث عن القارئ' in t or 'minsh' in t for t,_,_ in nodes()): find('الشيوخ'); time.sleep(3)
+    look('starred-first')
+    find('السيد سعيد',12); time.sleep(3); look('saeed'); tap('تشغيل الفاتحة'); time.sleep(20); media('playing Saeed 1'); shot('saeed-playing')
+    key('next'); time.sleep(15); media('next'); 
+    find('تحميل السورة',2); time.sleep(15); shot('download')
+else:
+    tap('المزيد',last=True); time.sleep(3); look('more'); find('الإعدادات'); time.sleep(3); find('داكن'); find('الإنجليزية'); time.sleep(3); back(); time.sleep(2)
+    sh('input swipe 160 200 160 500 200'); time.sleep(1); sh('input swipe 160 200 160 500 200'); time.sleep(1)
+    find('Sheikhs'); time.sleep(3); look('en-sheikhs'); find('Hassan Saleh',14); time.sleep(3); look('en-hassan')
+    tap('Play Al-Fatiha'); time.sleep(20); tap('Not now',tries=1); media('playing Hassan 1'); shot('en-playing')
+    back(); back(); tap('Home',last=True); time.sleep(3); swipe(480,300); shot('en-home')
+print('CRASHES:', sh('logcat -d | grep -E "FATAL EXCEPTION|E flutter|Uncaught error|overflowed|ANR in com.eslamy" | cut -c1-300 | tail -30') or 'none',flush=True)
