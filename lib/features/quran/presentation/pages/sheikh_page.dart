@@ -162,7 +162,7 @@ class _SheikhPageState extends ConsumerState<SheikhPage> {
                 ),
                 SliverPadding(
                   // Clear of the mini player.
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 144),
                   sliver: SliverList.builder(
                     itemCount: surahs.length,
                     itemBuilder: (_, i) {

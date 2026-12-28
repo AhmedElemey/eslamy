@@ -26,7 +26,9 @@ if which=='arabic':
     if not any('EditText' in c for _,_,c in nodes()): find('الشيوخ'); time.sleep(3)
     look('starred-first')
     find('السيد سعيد',12); time.sleep(3); look('saeed'); tap('تشغيل الفاتحة'); time.sleep(20); media('playing Saeed 1'); shot('saeed-playing')
-    key('next'); time.sleep(15); media('next'); 
+    key('next'); time.sleep(15); media('next')
+    for _ in range(4): swipe(1700,500)
+    shot('saeed-end'); swipe(500,1900)
     find('تحميل السورة',2); time.sleep(15); shot('download')
 elif which=='english':
     tap('المزيد',last=True); time.sleep(3); look('more'); find('الإعدادات'); time.sleep(3); find('داكن'); find('الإنجليزية'); time.sleep(3); back(); time.sleep(2)

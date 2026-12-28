@@ -92,7 +92,7 @@ class _SheikhsPageState extends ConsumerState<SheikhsPage> {
                         : GridView.builder(
                           // The bottom padding keeps the last row clear of
                           // the mini player.
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 144),
                           gridDelegate:
                               SliverGridDelegateWithMaxCrossAxisExtent(
                                 maxCrossAxisExtent: 190,
