@@ -8,6 +8,7 @@ import '../../../../shared/widgets/app_background.dart';
 import '../../../../shared/widgets/number_seal.dart';
 import '../../data/surah_names.dart';
 import '../../models/sheikh.dart';
+import '../../service/quran_audio_service.dart';
 import '../controllers/quran_providers.dart';
 import '../widgets/surah_download_button.dart';
 import 'sheikhs_page.dart';
@@ -83,7 +84,7 @@ class _SheikhPageState extends ConsumerState<SheikhPage> {
     final arabic = isArabicLocale(context);
     final favorite = sheikh.isFavorite(ref.watch(favoriteRecitersProvider));
     final heading = AppColors.heading(context);
-    final surahs = [for (var s = 1; s <= kSurahArabicNames.length; s++) s];
+    final surahs = QuranAudioService.surahsOf(_recording.key);
 
     // The handler reports the reciter only by its display label, so ask it
     // directly which recording is loaded; the media item says when to rebuild.

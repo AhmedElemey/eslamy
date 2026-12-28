@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/localization/context_l10n_extension.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/glass_card.dart';
+import '../../../../shared/widgets/number_seal.dart';
 import '../../../quran/models/sheikh.dart';
 import '../../../quran/presentation/pages/sheikhs_page.dart';
 import '../../../quran/presentation/widgets/reciter_avatar.dart';

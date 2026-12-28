@@ -53,6 +53,8 @@ void main() {
       overrides: [quranAudioHandlerProvider.overrideWithValue(handler)],
     );
     addTearDown(container.dispose);
+    // The app keeps this alive from launch; here it must finish restoring.
+    container.read(selectedReciterProvider);
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
@@ -122,6 +124,15 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('lists only the surahs a sheikh recorded', (tester) async {
+    await pump(tester, language: 'en');
+    await search(tester, 'Saeed');
+    await tester.tap(find.byType(SheikhPhoto));
+    await tester.pumpAndSettle();
+    expect(find.text('38 surahs'), findsOneWidget);
+    expect(find.text('114 surahs'), findsNothing);
+  });
+
   testWidgets('a starred sheikh moves to the front; unstarring undoes it', (
     tester,
   ) async {
@@ -131,7 +142,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.star_border_rounded));
     await tester.pumpAndSettle();
-    await tester.pageBack();
+    await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     await search(tester, '');
 
