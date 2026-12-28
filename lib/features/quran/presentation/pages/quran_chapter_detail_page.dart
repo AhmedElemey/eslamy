@@ -146,6 +146,8 @@ class _QuranChapterDetailPageState
           ),
         );
       }
+    } on SurahNotRecordedException catch (e) {
+      if (mounted) showSurahNotRecordedMessage(context, e.surah);
     } catch (e) {
       debugPrint('Error playing chapter audio: $e');
       if (mounted) {
@@ -200,6 +202,8 @@ class _QuranChapterDetailPageState
           ),
         );
       }
+    } on SurahNotRecordedException catch (e) {
+      if (mounted) showSurahNotRecordedMessage(context, e.surah);
     } catch (e) {
       debugPrint('Error playing ayah range audio: $e');
       if (mounted) {

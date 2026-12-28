@@ -57,13 +57,9 @@ class _QuranMiniPlayerBarState extends ConsumerState<QuranMiniPlayerBar> {
         final padding = MediaQuery.paddingOf(context);
         final playing = playbackState?.playing ?? false;
 
-        final chapterNumber =
-            mediaItem.extras?['chapterNumber'] as int? ?? handler.currentSurah;
         final isRangeMode = mediaItem.extras?['ayahNumber'] != null;
         final canGoNext =
-            isRangeMode
-                ? handler.hasNextInRange
-                : chapterNumber < kLastSurahNumber;
+            isRangeMode ? handler.hasNextInRange : handler.nextSurah != null;
         final loading = isPlaybackLoading(playbackState);
         final currentReciter = handler.currentReciter;
         final surahTitle = mediaItem.title;

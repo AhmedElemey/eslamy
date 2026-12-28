@@ -6,10 +6,21 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/arabic_search.dart';
 import '../../../../shared/widgets/glass_card.dart';
 import '../../../../shared/widgets/number_seal.dart';
+import '../../data/surah_names.dart';
 import '../../service/quran_audio_service.dart';
 import '../../models/quran_models.dart';
 import '../controllers/quran_providers.dart';
 import 'reciter_avatar.dart';
+
+/// Says that the chosen reciter has no recording of [surah].
+void showSurahNotRecordedMessage(BuildContext context, int surah) {
+  final name = surahDisplayName(surah, arabic: isArabicLocale(context));
+  ScaffoldMessenger.of(context)
+    ..clearSnackBars()
+    ..showSnackBar(
+      SnackBar(content: Text(context.l10n.surahNotRecordedByReciter(name))),
+    );
+}
 
 class ReciterSelectionWidget extends ConsumerWidget {
   const ReciterSelectionWidget({super.key});
@@ -132,6 +143,16 @@ class _ReciterSelectionDialogState
     if (previous?.id != reciter.id) {
       ref.read(recentRecitersProvider.notifier).recordSwitch(previous, reciter);
       ref.read(selectedReciterProvider.notifier).setSelectedReciter(reciter);
+      final loaded =
+          ref
+                  .read(currentMediaItemProvider)
+                  .valueOrNull
+                  ?.extras?['chapterNumber']
+              as int?;
+      if (loaded != null &&
+          !QuranAudioService.hasSurah(reciter.relativePath, loaded)) {
+        showSurahNotRecordedMessage(context, loaded);
+      }
     }
     Navigator.of(context).pop();
   }
@@ -347,7 +368,16 @@ class _ReciterTile extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        localizedReciterStyle(context.l10n, reciter['style']!),
+                        [
+                          localizedReciterStyle(
+                            context.l10n,
+                            reciter['style']!,
+                          ),
+                          if (QuranAudioService.isPartial(reciter['key']))
+                            context.l10n.reciterPartialSurahs(
+                              QuranAudioService.surahsOf(reciter['key']).length,
+                            ),
+                        ].join(' · '),
                         style: TextStyle(
                           color: AppColors.mutedText(context),
                           fontSize: 13,

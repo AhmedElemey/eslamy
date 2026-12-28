@@ -5,6 +5,7 @@ import '../../../../core/localization/context_l10n_extension.dart';
 import '../../../../core/localization/display_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/surah_names.dart';
+import '../../service/quran_audio_service.dart';
 import '../controllers/quran_downloads_providers.dart';
 
 /// Download / progress / downloaded toggle for one surah by one reciter.
@@ -24,6 +25,9 @@ class SurahDownloadButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (!QuranAudioService.hasSurah(reciterKey, surah)) {
+      return const SizedBox(width: 48);
+    }
     final l10n = context.l10n;
     final state = ref.watch(quranDownloadsProvider);
     final notifier = ref.read(quranDownloadsProvider.notifier);

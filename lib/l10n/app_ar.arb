@@ -621,6 +621,8 @@
   "backupFailed": "حدث خطأ. لم تتغير بياناتك.",
 
   "reciterStyleMuallim": "المصحف المعلّم",
+  "surahNotRecordedByReciter": "{surah} غير متاحة بصوت هذا القارئ. اختر سورة أخرى أو قارئًا آخر.",
+  "reciterPartialSurahs": "تلاوات من {count} سورة",
   "offlineDownloadsTitle": "التلاوات المحمّلة",
   "downloadSurahTooltip": "تحميل للاستماع بدون إنترنت",
   "downloadedSurahTooltip": "محمّلة، تعمل بدون إنترنت",

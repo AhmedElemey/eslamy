@@ -17,7 +17,7 @@ import '../widgets/reciter_selection_widget.dart';
 import '../widgets/surah_download_button.dart';
 
 /// Offline library: download surahs for the selected reciter (one by one
-/// or all 114), see what is stored for every reciter, and free up space.
+/// or all of them), see what is stored for every reciter, and free up space.
 class QuranDownloadsPage extends ConsumerWidget {
   const QuranDownloadsPage({super.key});
 
@@ -87,9 +87,10 @@ class QuranDownloadsPage extends ConsumerWidget {
                   SliverPadding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                     sliver: SliverList.builder(
-                      itemCount: _surahCount,
+                      itemCount: QuranAudioService.surahsOf(reciterKey).length,
                       itemBuilder: (context, index) {
-                        final surah = index + 1;
+                        final surah =
+                            QuranAudioService.surahsOf(reciterKey)[index];
                         final downloaded =
                             downloads.statusOf(reciterKey, surah) ==
                             SurahDownloadStatus.downloaded;
@@ -103,7 +104,7 @@ class QuranDownloadsPage extends ConsumerWidget {
                               arabic
                                   ? null
                                   : Text(
-                                    kSurahArabicNames[index],
+                                    kSurahArabicNames[surah - 1],
                                     textDirection: TextDirection.rtl,
                                     style: TextStyle(color: muted),
                                   ),
@@ -130,8 +131,6 @@ class QuranDownloadsPage extends ConsumerWidget {
     );
   }
 }
-
-const int _surahCount = 114;
 
 /// "Al Minshawi · Mujawwad" style label for a reciter key.
 String _reciterLabel(BuildContext context, String reciterKey) {
@@ -231,7 +230,8 @@ class _ReciterDownloadsCard extends ConsumerWidget {
                   label: Text(l10n.cancelDownloadsAction),
                   onPressed: () => notifier.cancelAllFor(reciterKey),
                 )
-              else if (highlighted && count < _surahCount)
+              else if (highlighted &&
+                  count < QuranAudioService.surahsOf(reciterKey).length)
                 FilledButton.icon(
                   icon: const Icon(Icons.download_rounded),
                   label: Text(l10n.downloadAllSurahsAction),
@@ -273,9 +273,9 @@ class _ReciterDownloadsCard extends ConsumerWidget {
           ),
     );
     if (ok != true) return;
-    ref.read(quranDownloadsProvider.notifier).enqueueAll(reciterKey, [
-      for (var s = 1; s <= _surahCount; s++) s,
-    ]);
+    ref
+        .read(quranDownloadsProvider.notifier)
+        .enqueueAll(reciterKey, QuranAudioService.surahsOf(reciterKey));
   }
 
   Future<void> _confirmDeleteAll(BuildContext context, WidgetRef ref) async {

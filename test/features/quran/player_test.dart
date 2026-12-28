@@ -19,6 +19,7 @@ import 'package:eslamy/features/quran/presentation/widgets/quran_mini_player_bar
 import 'package:eslamy/features/quran/presentation/widgets/reciter_selection_widget.dart';
 import 'package:eslamy/features/quran/service/player_preferences_service.dart';
 import 'package:eslamy/features/quran/service/quran_audio_handler.dart';
+import 'package:eslamy/features/quran/service/quran_audio_service.dart';
 
 const _reciter = Reciter(
   id: 3,
@@ -234,6 +235,25 @@ void main() {
       expect(find.text('المستخدمون مؤخرًا'), findsOneWidget);
     });
 
+    test('a surah the reciter never recorded is refused', () async {
+      const sayed = Reciter(
+        id: 39,
+        name: 'El Sayed Saeed',
+        arabicName: 'السيد سعيد',
+        relativePath: 'El_Sayed_Saeed',
+      );
+      final before = handler.mediaItem.value;
+      await expectLater(
+        handler.playSurah(10, reciter: sayed),
+        throwsA(isA<SurahNotRecordedException>()),
+      );
+      await expectLater(
+        handler.playAyahRange(10, fromAyah: 1, toAyah: 1, reciter: sayed),
+        throwsA(isA<SurahNotRecordedException>()),
+      );
+      expect(handler.mediaItem.value, before);
+    });
+
     testWidgets('home card offers the saved recitation until audio is loaded', (
       tester,
     ) async {
@@ -277,6 +297,28 @@ void main() {
       final favorite = tester.getTopLeft(find.text('أحمد نعينع')).dy;
       final other = tester.getTopLeft(find.text('مشاري راشد العفاسي')).dy;
       expect(favorite, lessThan(other));
+    });
+
+    testWidgets('picking a reciter without the loaded surah says so', (
+      tester,
+    ) async {
+      handler.mediaItem.add(
+        const MediaItem(id: 'x', title: 'يونس', extras: {'chapterNumber': 10}),
+      );
+      await tester.pumpWidget(_app(handler));
+      await tester.pumpAndSettle();
+      showModalBottomSheet<void>(
+        context: rootNavigatorKey.currentContext!,
+        isScrollControlled: true,
+        builder: (_) => const ReciterSelectionDialog(),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'السيد سعيد');
+      await tester.pumpAndSettle();
+      expect(find.textContaining('38'), findsOneWidget);
+      await tester.tap(find.text('السيد سعيد').last);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('غير متاحة بصوت هذا القارئ'), findsOneWidget);
     });
   });
 }

@@ -1,5 +1,16 @@
 import 'quran_download_service.dart';
 
+/// Thrown when asked to play a surah the chosen reciter has no recording of.
+class SurahNotRecordedException implements Exception {
+  const SurahNotRecordedException(this.surah, this.reciterKey);
+
+  final int surah;
+  final String reciterKey;
+
+  @override
+  String toString() => 'No recording of surah $surah by $reciterKey';
+}
+
 class QuranAudioService {
   // Available reciters with enhanced data. `server` is the verified-working
   // base URL from mp3quran.net's official API (mp3quran.net/api/v3/reciters) —
@@ -273,7 +284,65 @@ class QuranAudioService {
       'style': 'Murattal',
       'server': 'https://cdn.mp3quran.net/audio/ahmad-naina/r1/',
     },
+    // Not on mp3quran.net: hosted on the Internet Archive, same file naming.
+    'El_Sayed_Saeed': {
+      'id': '39',
+      'englishName': 'El Sayed Saeed',
+      'arabicName': 'السيد سعيد',
+      'style': 'Mujawwad (Melodic)',
+      'server': 'https://archive.org/download/019_20221105/',
+    },
+    'Hassan_Saleh': {
+      'id': '40',
+      'englishName': 'Hassan Saleh',
+      'arabicName': 'حسن صالح',
+      'style': 'Murattal',
+      'server':
+          'https://archive.org/download/qqqqqqqqqqqqqqqdwsiy1433_gmail_002_201904/',
+    },
   };
+
+  /// The surahs on offer from reciters who never recorded all 114. Reciters
+  /// not listed here have every surah.
+  static const Map<String, List<int>> _partialReciters = {
+    // Recordings of public recitals; some cover only part of the surah.
+    'El_Sayed_Saeed': [
+      1, 2, 3, 4, 5, 6, 12, 14, 17, 18, 19, 20, 23, 25, 30, 32, 33, 35, 36, //
+      39, 49, 50, 55, 59, 66, 69, 73, 85, 86, 87, 89, 90, 91, 92, 93, 97, 99,
+      108,
+    ],
+  };
+
+  static final List<int> _allSurahs = List.unmodifiable([
+    for (var surah = 1; surah <= 114; surah++) surah,
+  ]);
+
+  /// The surahs [reciterKey] has a recording of, ascending.
+  static List<int> surahsOf(String? reciterKey) =>
+      _partialReciters[reciterKey] ?? _allSurahs;
+
+  static bool hasSurah(String? reciterKey, int surah) =>
+      surahsOf(reciterKey).contains(surah);
+
+  /// Whether [reciterKey] is missing some surahs.
+  static bool isPartial(String? reciterKey) =>
+      _partialReciters.containsKey(reciterKey);
+
+  /// The closest recorded surah after [surah], or null at the end.
+  static int? nextSurah(String? reciterKey, int surah) {
+    for (final s in surahsOf(reciterKey)) {
+      if (s > surah) return s;
+    }
+    return null;
+  }
+
+  /// The closest recorded surah before [surah], or null at the start.
+  static int? previousSurah(String? reciterKey, int surah) {
+    for (final s in surahsOf(reciterKey).reversed) {
+      if (s < surah) return s;
+    }
+    return null;
+  }
 
   // everyayah.com folder for each reciter that has true per-ayah files
   // (verified against its directory listing and a live file fetch), used so
