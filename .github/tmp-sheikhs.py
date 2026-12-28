@@ -9,6 +9,8 @@ def find(label,n=6):
     print('NOT FOUND after scroll',label,flush=True); return False
 subprocess.run(['adb','install','-g','apk/app-release.apk'])
 sh(f'appops set {P} SCHEDULE_EXACT_ALARM allow'); sh('logcat -c'); launch(40)
+sh('settings put global hide_error_dialogs 1')
+if any("isn't responding" in t for t,_,_ in nodes()): tap('Wait',last=True); launch(8)
 print(sh('wm size'),sh('wm density'))
 if which=='arabic':
     look('home'); swipe(1500,900); shot('home2')
@@ -26,7 +28,7 @@ if which=='arabic':
     find('السيد سعيد',12); time.sleep(3); look('saeed'); tap('تشغيل الفاتحة'); time.sleep(20); media('playing Saeed 1'); shot('saeed-playing')
     key('next'); time.sleep(15); media('next'); 
     find('تحميل السورة',2); time.sleep(15); shot('download')
-else:
+elif which=='english':
     tap('المزيد',last=True); time.sleep(3); look('more'); find('الإعدادات'); time.sleep(3); find('داكن'); find('الإنجليزية'); time.sleep(3); back(); time.sleep(2)
     swipe(700,1900); swipe(700,1900); swipe(700,1900)
     find('Sheikhs'); time.sleep(3); look('en-sheikhs'); find('Hassan Saleh',14); time.sleep(3); look('en-hassan')
