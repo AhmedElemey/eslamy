@@ -2453,4 +2453,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get repeatForeverShort => 'Always';
+
+  @override
+  String get sheikhsTitle => 'Sheikhs';
+
+  @override
+  String sheikhRecordingsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count recitations',
+      one: '1 recitation',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sheikhRecordingsTitle => 'Recitations';
+
+  @override
+  String get sheikhSurahsTitle => 'Surahs';
+
+  @override
+  String playSurahTooltip(String surah) {
+    return 'Play $surah';
+  }
+
+  @override
+  String pauseSurahTooltip(String surah) {
+    return 'Pause $surah';
+  }
+
+  @override
+  String sheikhSurahsAvailable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count surahs',
+      one: '1 surah',
+    );
+    return '$_temp0';
+  }
 }

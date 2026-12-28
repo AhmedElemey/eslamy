@@ -855,5 +855,16 @@
     "placeholders": { "times": { "type": "int" } }
   },
   "repeatForever": "Keep repeating",
-  "repeatForeverShort": "Always"
+  "repeatForeverShort": "Always",
+  "sheikhsTitle": "Sheikhs",
+  "sheikhRecordingsCount": "{count, plural, =1{1 recitation} other{{count} recitations}}",
+  "@sheikhRecordingsCount": {"placeholders": {"count": {"type": "int"}}},
+  "sheikhRecordingsTitle": "Recitations",
+  "sheikhSurahsTitle": "Surahs",
+  "playSurahTooltip": "Play {surah}",
+  "@playSurahTooltip": {"placeholders": {"surah": {"type": "String"}}},
+  "pauseSurahTooltip": "Pause {surah}",
+  "@pauseSurahTooltip": {"placeholders": {"surah": {"type": "String"}}},
+  "sheikhSurahsAvailable": "{count, plural, =1{1 surah} other{{count} surahs}}",
+  "@sheikhSurahsAvailable": {"placeholders": {"count": {"type": "int"}}}
 }
