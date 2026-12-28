@@ -703,6 +703,10 @@
   "backupFailed": "Something went wrong. Your data was not changed.",
 
   "reciterStyleMuallim": "Mu'allim (Teaching)",
+  "surahNotRecordedByReciter": "{surah} is not available by this reciter. Choose another surah or reciter.",
+  "@surahNotRecordedByReciter": {"placeholders": {"surah": {"type": "String"}}},
+  "reciterPartialSurahs": "From {count} surahs",
+  "@reciterPartialSurahs": {"placeholders": {"count": {"type": "int"}}},
   "offlineDownloadsTitle": "Offline downloads",
   "downloadSurahTooltip": "Download for offline listening",
   "downloadedSurahTooltip": "Downloaded, plays without internet",

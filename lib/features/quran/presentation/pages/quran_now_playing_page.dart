@@ -243,7 +243,7 @@ class _QuranNowPlayingPageState extends ConsumerState<QuranNowPlayingPage> {
                                 onPressed:
                                     (isRangeMode
                                             ? handler.hasPreviousInRange
-                                            : chapterNumber > kFirstSurahNumber)
+                                            : handler.previousSurah != null)
                                         ? handler.skipToPrevious
                                         : null,
                               ),
@@ -266,7 +266,7 @@ class _QuranNowPlayingPageState extends ConsumerState<QuranNowPlayingPage> {
                                 onPressed:
                                     (isRangeMode
                                             ? handler.hasNextInRange
-                                            : chapterNumber < kLastSurahNumber)
+                                            : handler.nextSurah != null)
                                         ? handler.skipToNext
                                         : null,
                               ),

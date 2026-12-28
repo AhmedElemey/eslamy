@@ -12,6 +12,7 @@ import '../../../quran/presentation/widgets/reciter_selection_widget.dart';
 import '../../../quran/presentation/widgets/tajweed_legend_sheet.dart';
 import '../../../quran/presentation/widgets/translation_selection_widget.dart';
 import '../../../quran/service/quran_audio_handler.dart';
+import '../../../quran/service/quran_audio_service.dart';
 
 class TafseerChapterPage extends ConsumerStatefulWidget {
   final int chapterNumber;
@@ -56,6 +57,8 @@ class _TafseerChapterPageState extends ConsumerState<TafseerChapterPage> {
           ),
         );
       }
+    } on SurahNotRecordedException catch (e) {
+      if (mounted) showSurahNotRecordedMessage(context, e.surah);
     } catch (e) {
       debugPrint('Error playing chapter audio: $e');
       if (mounted) {

@@ -2056,6 +2056,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reciterStyleMuallim => 'المصحف المعلّم';
 
   @override
+  String surahNotRecordedByReciter(String surah) {
+    return '$surah غير متاحة بصوت هذا القارئ. اختر سورة أخرى أو قارئًا آخر.';
+  }
+
+  @override
+  String reciterPartialSurahs(int count) {
+    return 'تلاوات من $count سورة';
+  }
+
+  @override
   String get offlineDownloadsTitle => 'التلاوات المحمّلة';
 
   @override
