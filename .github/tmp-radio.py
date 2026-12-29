@@ -54,6 +54,10 @@ if not audio():
     m=[b for t,b,_ in _nodes() if re.search(r'(?i)^(play|تشغيل)',t.strip('|'))]
     print('buttons',m); tapb(m[0] if m else [530,1160,550,1180]); time.sleep(15); print('WEB after tapping:',web(),audio(),flush=True); shot('radio-play')
 sh('input keyevent HOME'); time.sleep(20); print('WEB after 20s on the home screen:',web(),audio(),flush=True)
-launch(6); shot('returned'); back(); time.sleep(4); print('WEB after leaving the page (expect silence):',web(),audio(),flush=True); shot('left')
+launch(8); print('WEB after returning to the app (sound back?):',audio(),flush=True); shot('returned')
+time.sleep(10); print('WEB 10s after returning:',audio(),'app uid',sh(f'pm list packages -U {P}').strip(),flush=True)
+sh('cmd media_session dispatch play'); time.sleep(6); media('surah resumed from outside (expect PLAYING, radio closed)'); print('WEB then:',web()[:1],audio(),flush=True); shot('surah-resumed'); sh('cmd media_session dispatch pause'); time.sleep(2)
+tapb(card); time.sleep(20); print('WEB radio again:',audio(),flush=True)
+back(); time.sleep(4); print('WEB after leaving the page (expect silence):',web(),audio(),flush=True); shot('left')
 tap('المزيد',last=True); look('more')
 print('CRASHES:', sh('logcat -d | grep -E "FATAL EXCEPTION|E flutter|Uncaught error|overflowed|ANR in com.eslamy" | cut -c1-300 | tail -30') or 'none',flush=True)
