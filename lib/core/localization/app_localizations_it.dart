@@ -2066,6 +2066,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String get reciterStyleMuallim => 'Mu\'allim (didattico)';
 
   @override
+  String surahNotRecordedByReciter(String surah) {
+    return '$surah non è disponibile con questo recitatore. Scegli un altro capitolo o recitatore.';
+  }
+
+  @override
+  String reciterPartialSurahs(int count) {
+    return 'Da $count capitoli';
+  }
+
+  @override
   String get offlineDownloadsTitle => 'Download offline';
 
   @override
@@ -2362,6 +2372,13 @@ class AppLocalizationsIt extends AppLocalizations {
       'Promemoria poco prima di ogni preghiera';
 
   @override
+  String get notificationChannelMessages => 'Messaggi';
+
+  @override
+  String get notificationChannelMessagesDescription =>
+      'Messaggi inviati dall\'app';
+
+  @override
   String prayerReminderNotificationTitle(String name) {
     return 'Si avvicina la preghiera di $name';
   }
@@ -2472,4 +2489,56 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get repeatForeverShort => 'Sempre';
+
+  @override
+  String get sheikhsTitle => 'Sheikh';
+
+  @override
+  String sheikhRecordingsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count recitazioni',
+      one: '1 recitazione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sheikhRecordingsTitle => 'Recitazioni';
+
+  @override
+  String get sheikhSurahsTitle => 'Sure';
+
+  @override
+  String playSurahTooltip(String surah) {
+    return 'Riproduci $surah';
+  }
+
+  @override
+  String pauseSurahTooltip(String surah) {
+    return 'Metti in pausa $surah';
+  }
+
+  @override
+  String sheikhSurahsAvailable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sure',
+      one: '1 sura',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quranRadioTitle => 'Radio del Sacro Corano';
+
+  @override
+  String get quranRadioDescription =>
+      'In diretta dal Cairo, sul sito di Maspero';
+
+  @override
+  String get quranRadioCouldNotOpen =>
+      'Impossibile aprire la pagina della diretta';
 }

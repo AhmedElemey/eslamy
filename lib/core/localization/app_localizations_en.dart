@@ -2048,6 +2048,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reciterStyleMuallim => 'Mu\'allim (Teaching)';
 
   @override
+  String surahNotRecordedByReciter(String surah) {
+    return '$surah is not available by this reciter. Choose another surah or reciter.';
+  }
+
+  @override
+  String reciterPartialSurahs(int count) {
+    return 'From $count surahs';
+  }
+
+  @override
   String get offlineDownloadsTitle => 'Offline downloads';
 
   @override
@@ -2343,6 +2353,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Reminder shortly before each prayer';
 
   @override
+  String get notificationChannelMessages => 'Messages';
+
+  @override
+  String get notificationChannelMessagesDescription =>
+      'Messages sent by the app';
+
+  @override
   String prayerReminderNotificationTitle(String name) {
     return '$name prayer is approaching';
   }
@@ -2453,4 +2470,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get repeatForeverShort => 'Always';
+
+  @override
+  String get sheikhsTitle => 'Sheikhs';
+
+  @override
+  String sheikhRecordingsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count recitations',
+      one: '1 recitation',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sheikhRecordingsTitle => 'Recitations';
+
+  @override
+  String get sheikhSurahsTitle => 'Surahs';
+
+  @override
+  String playSurahTooltip(String surah) {
+    return 'Play $surah';
+  }
+
+  @override
+  String pauseSurahTooltip(String surah) {
+    return 'Pause $surah';
+  }
+
+  @override
+  String sheikhSurahsAvailable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count surahs',
+      one: '1 surah',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quranRadioTitle => 'Holy Quran Radio';
+
+  @override
+  String get quranRadioDescription => 'Live from Cairo, on the Maspero website';
+
+  @override
+  String get quranRadioCouldNotOpen => 'Could not open the live page';
 }

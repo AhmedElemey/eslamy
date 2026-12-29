@@ -16,6 +16,7 @@ import '../../../names_of_allah/presentation/pages/names_of_allah_page.dart';
 import '../../../prayer_times/presentation/pages/qibla_page.dart';
 import '../../../prayer_tracker/presentation/pages/prayer_tracker_page.dart';
 import '../../../quran/presentation/pages/quran_downloads_page.dart';
+import '../../../quran/presentation/pages/sheikhs_page.dart';
 import '../../../quran/presentation/widgets/reciter_selection_widget.dart';
 import '../../../ramadan/presentation/pages/ramadan_page.dart';
 import '../../../tafseer/presentation/pages/tafseer_index_page.dart';
@@ -23,6 +24,7 @@ import '../../../settings/presentation/pages/settings_page.dart';
 import '../../../tasbih/presentation/pages/tasbih_page.dart';
 import '../../../zakat/presentation/pages/zakat_page.dart';
 import '../../../../shared/widgets/shell_app_bar.dart';
+import '../widgets/quran_radio.dart';
 
 class MorePage extends StatelessWidget {
   const MorePage({super.key});
@@ -31,6 +33,11 @@ class MorePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final items = <_MoreItem>[
+      _MoreItem(
+        Icons.record_voice_over_outlined,
+        l10n.sheikhsTitle,
+        const SheikhsPage(),
+      ),
       _MoreItem(
         Icons.checklist_rounded,
         l10n.prayerTrackerTitle,
@@ -117,6 +124,8 @@ class MorePage extends StatelessWidget {
             children: [
               const ReciterSelectionWidget(),
               const SizedBox(height: 8),
+              const QuranRadioCard(),
+              const SizedBox(height: 10),
               for (final item in items) ...[
                 GlassCard(
                   borderRadius: 16,

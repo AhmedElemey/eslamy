@@ -618,6 +618,8 @@
   "backupFailed": "Qualcosa è andato storto. I tuoi dati non sono stati modificati.",
 
   "reciterStyleMuallim": "Mu'allim (didattico)",
+  "surahNotRecordedByReciter": "{surah} non è disponibile con questo recitatore. Scegli un altro capitolo o recitatore.",
+  "reciterPartialSurahs": "Da {count} capitoli",
   "offlineDownloadsTitle": "Download offline",
   "downloadSurahTooltip": "Scarica per l'ascolto offline",
   "downloadedSurahTooltip": "Scaricata, funziona senza internet",
@@ -698,6 +700,8 @@
   "notificationChannelPrayerDescription": "Notifica dell'orario di preghiera senza il suono dell'adhan",
   "notificationChannelReminder": "Promemoria di preghiera",
   "notificationChannelReminderDescription": "Promemoria poco prima di ogni preghiera",
+  "notificationChannelMessages": "Messaggi",
+  "notificationChannelMessagesDescription": "Messaggi inviati dall'app",
   "prayerReminderNotificationTitle": "Si avvicina la preghiera di {name}",
   "prayerReminderNotificationBody": "Adhan alle {time}",
   "exactAlarmsDisabledMessage": "Gli avvisi possono arrivare in ritardo e i promemoria sono disattivati, perché l'app non può impostare sveglie esatte.",
@@ -727,5 +731,15 @@
   "repeatTimes": "{times, plural, =1{Un'altra volta} =2{Altre due volte} other{Altre {times} volte}}",
   "repeatTimesShort": "{times}×",
   "repeatForever": "Ripeti sempre",
-  "repeatForeverShort": "Sempre"
+  "repeatForeverShort": "Sempre",
+  "sheikhsTitle": "Sheikh",
+  "sheikhRecordingsCount": "{count, plural, =1{1 recitazione} other{{count} recitazioni}}",
+  "sheikhRecordingsTitle": "Recitazioni",
+  "sheikhSurahsTitle": "Sure",
+  "playSurahTooltip": "Riproduci {surah}",
+  "pauseSurahTooltip": "Metti in pausa {surah}",
+  "sheikhSurahsAvailable": "{count, plural, =1{1 sura} other{{count} sure}}",
+  "quranRadioTitle": "Radio del Sacro Corano",
+  "quranRadioDescription": "In diretta dal Cairo, sul sito di Maspero",
+  "quranRadioCouldNotOpen": "Impossibile aprire la pagina della diretta"
 }

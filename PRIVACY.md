@@ -2,7 +2,7 @@
 
 _Last updated: 24 December 2026_ · [العربية](#سياسة-الخصوصية-لتطبيق-eslamy)
 
-This policy covers the Eslamy app for Android (`com.eslamy.eslamy`), offered
+This policy covers the Eslamy app for Android (`com.ahmedelemey.eslamy`), offered
 by its developer. For any privacy question or request, write to
 ahmedtahaelelemy@gmail.com.
 
@@ -58,7 +58,8 @@ location or anything you have saved.
 | Service | Used for |
 |---|---|
 | alquran.cloud | Translations, tafsir and Quran content |
-| mp3quran.net, everyayah.com | Recitations |
+| mp3quran.net, everyayah.com, archive.org | Recitations |
+| maspero.eg | The live Quran radio page, when you open it |
 | cdn.aladhan.com | Adhan recordings, when you choose another caller |
 | cdn.jsdelivr.net | Hadith books |
 | ummahapi.com | Duas and adhkar |
@@ -105,7 +106,7 @@ updated.
 
 _آخر تحديث: 24 ديسمبر 2026_
 
-تخص هذه السياسة تطبيق Eslamy على أندرويد (`com.eslamy.eslamy`) الذي يقدمه
+تخص هذه السياسة تطبيق Eslamy على أندرويد (`com.ahmedelemey.eslamy`) الذي يقدمه
 مطوّره. لأي سؤال أو طلب يخص الخصوصية: ahmedtahaelelemy@gmail.com.
 
 **باختصار:** لا يوجد حساب ولا إعلانات ولا بيع لأي بيانات. ما تفعله في التطبيق
@@ -156,7 +157,8 @@ _آخر تحديث: 24 ديسمبر 2026_
 | الخدمة | الغرض |
 |---|---|
 | alquran.cloud | الترجمات والتفسير ومحتوى القرآن |
-| mp3quran.net وeveryayah.com | التلاوات |
+| mp3quran.net وeveryayah.com وarchive.org | التلاوات |
+| maspero.eg | صفحة بث إذاعة القرآن الكريم، عند فتحها |
 | cdn.aladhan.com | تسجيلات الأذان، عند اختيار مؤذن آخر |
 | cdn.jsdelivr.net | كتب الحديث |
 | ummahapi.com | الأدعية والأذكار |

@@ -23,6 +23,8 @@ import '../../../streaks/presentation/pages/streak_detail_page.dart';
 import '../../../tasbih/presentation/pages/tasbih_page.dart';
 import '../widgets/continue_listening_card.dart';
 import '../widgets/home_highlights_card.dart';
+import '../widgets/quran_radio.dart';
+import '../widgets/sheikhs_home_card.dart';
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
@@ -119,6 +121,14 @@ class HomePage extends ConsumerWidget {
               const SizedBox(height: 16),
               const _QuickAccessRow(),
               const SizedBox(height: 12),
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
+                child: SheikhsHomeCard(),
+              ),
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
+                child: QuranRadioCard(),
+              ),
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16),
                 child: KhatmaHomeCard(),

@@ -2056,6 +2056,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reciterStyleMuallim => 'المصحف المعلّم';
 
   @override
+  String surahNotRecordedByReciter(String surah) {
+    return '$surah غير متاحة بصوت هذا القارئ. اختر سورة أخرى أو قارئًا آخر.';
+  }
+
+  @override
+  String reciterPartialSurahs(int count) {
+    return 'تلاوات من $count سورة';
+  }
+
+  @override
   String get offlineDownloadsTitle => 'التلاوات المحمّلة';
 
   @override
@@ -2355,6 +2365,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'تذكير قبل دخول وقت كل صلاة';
 
   @override
+  String get notificationChannelMessages => 'الرسائل';
+
+  @override
+  String get notificationChannelMessagesDescription =>
+      'الرسائل التي يرسلها التطبيق';
+
+  @override
   String prayerReminderNotificationTitle(String name) {
     return 'اقترب وقت صلاة $name';
   }
@@ -2474,4 +2491,59 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get repeatForeverShort => 'على طول';
+
+  @override
+  String get sheikhsTitle => 'الشيوخ';
+
+  @override
+  String sheikhRecordingsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تلاوة',
+      few: '$count تلاوات',
+      two: 'تلاوتان',
+      one: 'تلاوة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sheikhRecordingsTitle => 'التلاوات';
+
+  @override
+  String get sheikhSurahsTitle => 'السور';
+
+  @override
+  String playSurahTooltip(String surah) {
+    return 'تشغيل $surah';
+  }
+
+  @override
+  String pauseSurahTooltip(String surah) {
+    return 'إيقاف $surah مؤقتًا';
+  }
+
+  @override
+  String sheikhSurahsAvailable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سورة',
+      few: '$count سور',
+      two: 'سورتان',
+      one: 'سورة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quranRadioTitle => 'إذاعة القرآن الكريم';
+
+  @override
+  String get quranRadioDescription =>
+      'البث المباشر من القاهرة على موقع ماسبيرو';
+
+  @override
+  String get quranRadioCouldNotOpen => 'تعذّر فتح صفحة البث';
 }

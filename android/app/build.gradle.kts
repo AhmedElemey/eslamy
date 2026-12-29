@@ -75,6 +75,8 @@ val releaseSigningProperties: Properties? =
     if (isReleaseBuildTask()) requireReleaseSigningProperties() else null
 
 android {
+    // The package of the Kotlin classes. It never leaves the app, so it kept the
+    // old name when Google Play needed another applicationId.
     namespace = "com.eslamy.eslamy"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
@@ -86,7 +88,8 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.eslamy.eslamy"
+        // Also in lib/core/android_app_id.dart.
+        applicationId = "com.ahmedelemey.eslamy"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

@@ -621,6 +621,8 @@
   "backupFailed": "حدث خطأ. لم تتغير بياناتك.",
 
   "reciterStyleMuallim": "المصحف المعلّم",
+  "surahNotRecordedByReciter": "{surah} غير متاحة بصوت هذا القارئ. اختر سورة أخرى أو قارئًا آخر.",
+  "reciterPartialSurahs": "تلاوات من {count} سورة",
   "offlineDownloadsTitle": "التلاوات المحمّلة",
   "downloadSurahTooltip": "تحميل للاستماع بدون إنترنت",
   "downloadedSurahTooltip": "محمّلة، تعمل بدون إنترنت",
@@ -701,6 +703,8 @@
   "notificationChannelPrayerDescription": "إشعار دخول وقت الصلاة بدون صوت الأذان",
   "notificationChannelReminder": "التذكير قبل الصلاة",
   "notificationChannelReminderDescription": "تذكير قبل دخول وقت كل صلاة",
+  "notificationChannelMessages": "الرسائل",
+  "notificationChannelMessagesDescription": "الرسائل التي يرسلها التطبيق",
   "prayerReminderNotificationTitle": "اقترب وقت صلاة {name}",
   "prayerReminderNotificationBody": "الأذان الساعة {time}",
   "exactAlarmsDisabledMessage": "التنبيهات قد تتأخر والتذكير متوقف، لأن التطبيق غير مسموح له بضبط منبّهات دقيقة.",
@@ -730,5 +734,15 @@
   "repeatTimes": "{times, plural, =1{مرة واحدة} =2{مرتين} few{{times} مرات} other{{times} مرة}}",
   "repeatTimesShort": "{times, plural, =1{مرة} =2{مرتين} few{{times} مرات} other{{times} مرة}}",
   "repeatForever": "تكرار على طول",
-  "repeatForeverShort": "على طول"
+  "repeatForeverShort": "على طول",
+  "sheikhsTitle": "الشيوخ",
+  "sheikhRecordingsCount": "{count, plural, =1{تلاوة واحدة} =2{تلاوتان} few{{count} تلاوات} other{{count} تلاوة}}",
+  "sheikhRecordingsTitle": "التلاوات",
+  "sheikhSurahsTitle": "السور",
+  "playSurahTooltip": "تشغيل {surah}",
+  "pauseSurahTooltip": "إيقاف {surah} مؤقتًا",
+  "sheikhSurahsAvailable": "{count, plural, =1{سورة واحدة} =2{سورتان} few{{count} سور} other{{count} سورة}}",
+  "quranRadioTitle": "إذاعة القرآن الكريم",
+  "quranRadioDescription": "البث المباشر من القاهرة على موقع ماسبيرو",
+  "quranRadioCouldNotOpen": "تعذّر فتح صفحة البث"
 }

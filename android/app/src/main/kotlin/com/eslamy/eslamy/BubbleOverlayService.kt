@@ -208,7 +208,7 @@ class BubbleOverlayService : Service() {
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_eslamy)
-            .setContentTitle("Eslamy")
+            .setContentTitle(getString(R.string.app_name))
             .setPriority(NotificationCompat.PRIORITY_MIN)
             .setContentIntent(contentIntent)
             .setOngoing(true)

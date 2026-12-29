@@ -24,12 +24,29 @@ Color reciterAvatarColor(int reciterId) =>
 
 /// First letter of the first two words of [name] (e.g. "Mishary Rashid
 /// Alafasy" -> "MR"), falling back to a single letter or "?" for edge cases.
+///
+/// Arabic names give spaced letters, so they don't join into a word, and skip
+/// "عبد", "أبو" and "ال": "عبد الباسط عبد الصمد" -> "ب ص".
 String reciterInitials(String name) {
+  if (_arabicLetter.hasMatch(name)) return _arabicInitials(name);
   final words =
       name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
   if (words.isEmpty) return '?';
   if (words.length == 1) return words.first.substring(0, 1).toUpperCase();
   return (words[0].substring(0, 1) + words[1].substring(0, 1)).toUpperCase();
+}
+
+final _arabicLetter = RegExp(r'[\u0621-\u064A]');
+
+String _arabicInitials(String name) {
+  // "عبدالله" is also written as one word.
+  final words = name
+      .split(RegExp(r'\s+'))
+      .map((w) => w.replaceFirst(RegExp('^(عبد)?ال(?=..)'), ''))
+      .where(
+        (w) => w.isNotEmpty && !const {'عبد', 'أبو', 'بو', 'بن'}.contains(w),
+      );
+  return words.take(2).map((w) => w.substring(0, 1)).join(' ');
 }
 
 /// Real photos, sourced from Wikimedia Commons under a permissive license

@@ -101,6 +101,25 @@ void main() {
     );
   });
 
+  test('a reciter with some surahs missing skips over them', () {
+    const key = 'El_Sayed_Saeed';
+    expect(QuranAudioService.surahsOf(key).length, 38);
+    expect(QuranAudioService.hasSurah(key, 6), isTrue);
+    expect(QuranAudioService.hasSurah(key, 7), isFalse);
+    expect(QuranAudioService.nextSurah(key, 6), 12);
+    expect(QuranAudioService.previousSurah(key, 12), 6);
+    expect(QuranAudioService.nextSurah(key, 108), isNull);
+    expect(QuranAudioService.previousSurah(key, 1), isNull);
+  });
+
+  test('other reciters have every surah', () {
+    expect(QuranAudioService.surahsOf('Hassan_Saleh').length, 114);
+    expect(QuranAudioService.isPartial('Hassan_Saleh'), isFalse);
+    expect(QuranAudioService.nextSurah('Hassan_Saleh', 113), 114);
+    expect(QuranAudioService.nextSurah('Hassan_Saleh', 114), isNull);
+    expect(QuranAudioService.surahsOf(null).length, 114);
+  });
+
   test('formatBytes', () {
     expect(formatBytes(512), '512 B');
     expect(formatBytes(1536), '1.5 KB');

@@ -703,6 +703,10 @@
   "backupFailed": "Something went wrong. Your data was not changed.",
 
   "reciterStyleMuallim": "Mu'allim (Teaching)",
+  "surahNotRecordedByReciter": "{surah} is not available by this reciter. Choose another surah or reciter.",
+  "@surahNotRecordedByReciter": {"placeholders": {"surah": {"type": "String"}}},
+  "reciterPartialSurahs": "From {count} surahs",
+  "@reciterPartialSurahs": {"placeholders": {"count": {"type": "int"}}},
   "offlineDownloadsTitle": "Offline downloads",
   "downloadSurahTooltip": "Download for offline listening",
   "downloadedSurahTooltip": "Downloaded, plays without internet",
@@ -809,6 +813,8 @@
   "notificationChannelPrayerDescription": "Prayer time notification without the adhan sound",
   "notificationChannelReminder": "Prayer reminders",
   "notificationChannelReminderDescription": "Reminder shortly before each prayer",
+  "notificationChannelMessages": "Messages",
+  "notificationChannelMessagesDescription": "Messages sent by the app",
   "prayerReminderNotificationTitle": "{name} prayer is approaching",
   "@prayerReminderNotificationTitle": {"placeholders": {"name": {"type": "String"}}},
   "prayerReminderNotificationBody": "Adhan at {time}",
@@ -855,5 +861,19 @@
     "placeholders": { "times": { "type": "int" } }
   },
   "repeatForever": "Keep repeating",
-  "repeatForeverShort": "Always"
+  "repeatForeverShort": "Always",
+  "sheikhsTitle": "Sheikhs",
+  "sheikhRecordingsCount": "{count, plural, =1{1 recitation} other{{count} recitations}}",
+  "@sheikhRecordingsCount": {"placeholders": {"count": {"type": "int"}}},
+  "sheikhRecordingsTitle": "Recitations",
+  "sheikhSurahsTitle": "Surahs",
+  "playSurahTooltip": "Play {surah}",
+  "@playSurahTooltip": {"placeholders": {"surah": {"type": "String"}}},
+  "pauseSurahTooltip": "Pause {surah}",
+  "@pauseSurahTooltip": {"placeholders": {"surah": {"type": "String"}}},
+  "sheikhSurahsAvailable": "{count, plural, =1{1 surah} other{{count} surahs}}",
+  "@sheikhSurahsAvailable": {"placeholders": {"count": {"type": "int"}}},
+  "quranRadioTitle": "Holy Quran Radio",
+  "quranRadioDescription": "Live from Cairo, on the Maspero website",
+  "quranRadioCouldNotOpen": "Could not open the live page"
 }

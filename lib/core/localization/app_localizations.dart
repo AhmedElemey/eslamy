@@ -3523,6 +3523,18 @@ abstract class AppLocalizations {
   /// **'Mu\'allim (Teaching)'**
   String get reciterStyleMuallim;
 
+  /// No description provided for @surahNotRecordedByReciter.
+  ///
+  /// In en, this message translates to:
+  /// **'{surah} is not available by this reciter. Choose another surah or reciter.'**
+  String surahNotRecordedByReciter(String surah);
+
+  /// No description provided for @reciterPartialSurahs.
+  ///
+  /// In en, this message translates to:
+  /// **'From {count} surahs'**
+  String reciterPartialSurahs(int count);
+
   /// No description provided for @offlineDownloadsTitle.
   ///
   /// In en, this message translates to:
@@ -4003,6 +4015,18 @@ abstract class AppLocalizations {
   /// **'Reminder shortly before each prayer'**
   String get notificationChannelReminderDescription;
 
+  /// No description provided for @notificationChannelMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get notificationChannelMessages;
+
+  /// No description provided for @notificationChannelMessagesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages sent by the app'**
+  String get notificationChannelMessagesDescription;
+
   /// No description provided for @prayerReminderNotificationTitle.
   ///
   /// In en, this message translates to:
@@ -4182,6 +4206,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Always'**
   String get repeatForeverShort;
+
+  /// No description provided for @sheikhsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sheikhs'**
+  String get sheikhsTitle;
+
+  /// No description provided for @sheikhRecordingsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 recitation} other{{count} recitations}}'**
+  String sheikhRecordingsCount(int count);
+
+  /// No description provided for @sheikhRecordingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recitations'**
+  String get sheikhRecordingsTitle;
+
+  /// No description provided for @sheikhSurahsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Surahs'**
+  String get sheikhSurahsTitle;
+
+  /// No description provided for @playSurahTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Play {surah}'**
+  String playSurahTooltip(String surah);
+
+  /// No description provided for @pauseSurahTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause {surah}'**
+  String pauseSurahTooltip(String surah);
+
+  /// No description provided for @sheikhSurahsAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 surah} other{{count} surahs}}'**
+  String sheikhSurahsAvailable(int count);
+
+  /// No description provided for @quranRadioTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Holy Quran Radio'**
+  String get quranRadioTitle;
+
+  /// No description provided for @quranRadioDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Live from Cairo, on the Maspero website'**
+  String get quranRadioDescription;
+
+  /// No description provided for @quranRadioCouldNotOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the live page'**
+  String get quranRadioCouldNotOpen;
 }
 
 class _AppLocalizationsDelegate

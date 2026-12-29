@@ -164,6 +164,19 @@ Future<void> _initFirebaseMessaging() async {
     badge: true,
     sound: true,
   );
+  // Handle foreground messages by displaying local notifications. Listen
+  // before asking for the token, which can take long on a slow network.
+  FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
+    final notification = message.notification;
+    if (notification != null) {
+      await NotificationService().showMessage(
+        title:
+            notification.title ??
+            (await loadStoredLocalizations()).notificationFallbackTitle,
+        body: notification.body ?? '',
+      );
+    }
+  });
   // Fetch current FCM token on app start
   try {
     final token = await fcm.getToken();
@@ -178,18 +191,6 @@ Future<void> _initFirebaseMessaging() async {
   fcm.onTokenRefresh.listen((newToken) {
     // TODO: send to backend once one exists.
     debugPrint('FCM token refreshed');
-  });
-  // Handle foreground messages by displaying local notifications
-  FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
-    final notification = message.notification;
-    if (notification != null) {
-      await NotificationService().showNow(
-        title:
-            notification.title ??
-            (await loadStoredLocalizations()).notificationFallbackTitle,
-        body: notification.body ?? '',
-      );
-    }
   });
 }
 
