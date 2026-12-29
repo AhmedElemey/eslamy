@@ -16,8 +16,11 @@ sh('am set-debug-app --persistent com.android.chrome'); sh("echo 'chrome --disab
 sh('logcat -c'); launch(40)
 swipe(1500,900); look('home')
 # a surah is playing when the radio opens: it must pause
-find('الشيوخ'); time.sleep(3); tap('المنشاوي'); time.sleep(3); tap('تشغيل الفاتحة'); time.sleep(20); tap('ليس الآن',tries=1); media('surah playing before the radio')
-back(); back(); swipe(1500,900)
+find('الشيوخ'); time.sleep(3); tap('العفاسي'); time.sleep(3); tap('تشغيل الفاتحة'); time.sleep(20); tap('ليس الآن',tries=1); media('surah playing before the radio')
+for _ in range(4):
+    if any('علامة التبويب 1 من 4' in t for t,_,_ in nodes()): break
+    back()
+sh('cmd media_session dispatch play'); time.sleep(3); media('still playing on the home page')
 find('إذاعة القرآن الكريم'); time.sleep(25)
 print('RADIO OPENED:',top(),flush=True); media('app after opening the radio (expect paused)'); look('radio')
 if any('Accept' in t or 'Use without' in t for t,_,_ in nodes()): tap('Use without',tries=1) or tap('Accept',tries=1); tap('No thanks',tries=1); time.sleep(15); look('radio-after-fre')
