@@ -40,11 +40,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {n: adhan, api: 34, profile: "", script: tmp-adhan-voices.py}
-          - {n: player, api: 34, profile: "", script: tmp-media.py full}
           - {n: together, api: 34, profile: pixel_5, script: tmp-together.py}
-          - {n: widget-14, api: 34, profile: pixel_5, script: tmp-widget.py api34 ar-EG new}
-          - {n: widget-10, api: 29, profile: pixel_5, script: tmp-widget.py api29 ar-EG new}
     name: ${{ matrix.n }}
     steps:
       - uses: actions/checkout@v4
