@@ -4,6 +4,7 @@ import 'root_navigator.dart';
 
 const String kNowPlayingRoute = '/now-playing';
 const String kSplashRoute = '/';
+const String kQuranRadioRoute = '/quran-radio';
 
 /// Tracks the root navigator's current route so overlays sitting *outside*
 /// the navigator (the in-app audio FAB) can tell whether `/now-playing` is
@@ -23,6 +24,8 @@ class RootRouteTracker extends NavigatorObserver {
   bool get hasObservedRoute => _hasObservedRoute;
 
   bool get isNowPlaying => currentRouteName.value == kNowPlayingRoute;
+
+  bool get isQuranRadio => currentRouteName.value == kQuranRadioRoute;
 
   bool get isSplash =>
       _hasObservedRoute && currentRouteName.value == kSplashRoute;
