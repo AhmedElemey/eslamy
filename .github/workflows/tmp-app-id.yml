@@ -41,6 +41,7 @@ jobs:
       matrix:
         include:
           - {n: together, api: 34, profile: pixel_5, script: tmp-together.py}
+          - {n: widget-14, api: 34, profile: pixel_5, script: tmp-widget.py api34 ar-EG new}
     name: ${{ matrix.n }}
     steps:
       - uses: actions/checkout@v4

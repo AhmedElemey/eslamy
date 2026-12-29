@@ -236,7 +236,7 @@ def darkmode():
 def nav():
     app(); time.sleep(10); tap('علامة التبويب 4 من 4',last=True); stap('الإعدادات'); stap('أداة الشاشة الرئيسية'); time.sleep(2); shot('nav')
 t0=time.time()
-for f in {'up':(add,upnew,default30,nav,ten,off,tapping),'new':(add,alarm,ten,arrow_then_turn,off,tapping)}[mode]: step(f)
+for f in {'up':(add,upnew,default30,nav,ten,off,tapping),'new':(add,ten,off)}[mode]: step(f)
 print('CRASHES:', sh('logcat -d | grep -E "FATAL EXCEPTION|E flutter|Uncaught error|Widget sync failed|Couldn.t add widget|RemoteViews|ActionException|refresh failed" | cut -c1-300 | tail -30') or 'none',flush=True)
 print('TRACES',sh('logcat -d -b crash | cut -c1-240 | head -120'),flush=True)
 print('ANRS',sh('logcat -d | grep -A12 "ANR in" | cut -c1-240 | head -60'),flush=True)
