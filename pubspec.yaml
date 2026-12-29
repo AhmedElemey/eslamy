@@ -89,6 +89,8 @@ dev_dependencies:
   # channel), so the *_database.dart singletons can be exercised in
   # `flutter test` without a device/emulator.
   sqflite_common_ffi: ^2.3.4
+  plugin_platform_interface: ^2.1.8
+  url_launcher_platform_interface: ^2.3.2
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

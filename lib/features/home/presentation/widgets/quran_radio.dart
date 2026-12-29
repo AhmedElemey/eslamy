@@ -47,7 +47,10 @@ class QuranRadioCard extends ConsumerWidget {
         contentPadding: EdgeInsets.zero,
         leading: const IconSeal(icon: Icons.radio_rounded),
         title: Text(l10n.quranRadioTitle),
-        subtitle: Text(l10n.quranRadioDescription),
+        subtitle: Text(
+          l10n.quranRadioDescription,
+          style: TextStyle(fontSize: 13, color: AppColors.mutedText(context)),
+        ),
         trailing: Icon(
           Icons.open_in_new_rounded,
           size: 20,
