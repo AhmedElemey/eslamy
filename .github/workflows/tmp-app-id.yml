@@ -21,7 +21,8 @@ jobs:
         with: {channel: stable, flutter-version: "3.50.4", cache: true}
       # Stands in for the Firebase file with the new id, which isn't there yet.
       - if: matrix.name == 'new'
-        run: sed -i 's/"package_name": "com.eslamy.eslamy"/"package_name": "com.ahmedelemey.eslamy"/' android/app/google-services.json
+        run: |
+          sed -i 's/"package_name": "com.eslamy.eslamy"/"package_name": "com.ahmedelemey.eslamy"/' android/app/google-services.json
       - run: |
           keytool -genkeypair -keystore android/app/tmp.keystore -storepass throwaway -keypass throwaway -alias t -keyalg RSA -validity 30 -dname CN=t
           printf 'storePassword=throwaway\nkeyPassword=throwaway\nkeyAlias=t\nstoreFile=app/tmp.keystore\n' > android/key.properties
