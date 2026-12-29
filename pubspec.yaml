@@ -72,6 +72,8 @@ dependencies:
   workmanager_platform_interface: ^0.9.4
   home_widget: ^0.9.2+1
   file_selector: ^1.1.0
+  webview_flutter: ^4.14.1
+  webview_flutter_android: ^4.14.1
 
 dev_dependencies:
   flutter_test:
@@ -91,6 +93,7 @@ dev_dependencies:
   sqflite_common_ffi: ^2.3.4
   plugin_platform_interface: ^2.1.8
   url_launcher_platform_interface: ^2.3.2
+  webview_flutter_platform_interface: ^2.15.1
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
