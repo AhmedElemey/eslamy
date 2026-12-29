@@ -2529,4 +2529,14 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get quranRadioTitle => 'إذاعة القرآن الكريم';
+
+  @override
+  String get quranRadioDescription =>
+      'البث المباشر من القاهرة على موقع ماسبيرو';
+
+  @override
+  String get quranRadioCouldNotOpen => 'تعذّر فتح صفحة البث';
 }

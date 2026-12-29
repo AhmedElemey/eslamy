@@ -2504,4 +2504,13 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get quranRadioTitle => 'Holy Quran Radio';
+
+  @override
+  String get quranRadioDescription => 'Live from Cairo, on the Maspero website';
+
+  @override
+  String get quranRadioCouldNotOpen => 'Could not open the live page';
 }

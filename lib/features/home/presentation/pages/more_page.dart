@@ -24,6 +24,7 @@ import '../../../settings/presentation/pages/settings_page.dart';
 import '../../../tasbih/presentation/pages/tasbih_page.dart';
 import '../../../zakat/presentation/pages/zakat_page.dart';
 import '../../../../shared/widgets/shell_app_bar.dart';
+import '../widgets/quran_radio.dart';
 
 class MorePage extends StatelessWidget {
   const MorePage({super.key});
@@ -123,6 +124,8 @@ class MorePage extends StatelessWidget {
             children: [
               const ReciterSelectionWidget(),
               const SizedBox(height: 8),
+              const QuranRadioCard(),
+              const SizedBox(height: 10),
               for (final item in items) ...[
                 GlassCard(
                   borderRadius: 16,

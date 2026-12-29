@@ -2523,4 +2523,15 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get quranRadioTitle => 'Radio del Sacro Corano';
+
+  @override
+  String get quranRadioDescription =>
+      'In diretta dal Cairo, sul sito di Maspero';
+
+  @override
+  String get quranRadioCouldNotOpen =>
+      'Impossibile aprire la pagina della diretta';
 }
