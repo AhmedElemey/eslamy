@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/localization/context_l10n_extension.dart';
+import '../../../../core/navigation/now_playing_navigation.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/glass_card.dart';
 import '../../../../shared/widgets/number_seal.dart';
@@ -17,9 +18,12 @@ class QuranRadioCard extends StatelessWidget {
       borderRadius: 16,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       onTap:
-          () => Navigator.of(
-            context,
-          ).push(MaterialPageRoute(builder: (_) => const QuranRadioPage())),
+          () => Navigator.of(context).push(
+            MaterialPageRoute(
+              settings: const RouteSettings(name: kQuranRadioRoute),
+              builder: (_) => const QuranRadioPage(),
+            ),
+          ),
       child: ListTile(
         contentPadding: EdgeInsets.zero,
         leading: const IconSeal(icon: Icons.radio_rounded),

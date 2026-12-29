@@ -7,6 +7,7 @@ import 'package:url_launcher_platform_interface/url_launcher_platform_interface.
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
 
 import 'package:eslamy/core/localization/app_localizations.dart';
+import 'package:eslamy/core/navigation/now_playing_navigation.dart';
 import 'package:eslamy/features/home/presentation/pages/quran_radio_page.dart';
 import 'package:eslamy/features/home/presentation/widgets/quran_radio.dart';
 import 'package:eslamy/features/quran/presentation/controllers/quran_providers.dart';
@@ -116,6 +117,7 @@ void main() {
           quranAudioHandlerProvider.overrideWithValue(QuranAudioHandler()),
         ],
         child: MaterialApp(
+          navigatorObservers: [RootRouteTracker.instance],
           locale: Locale(language),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -145,6 +147,8 @@ void main() {
     expect(find.text('web page'), findsOneWidget);
     expect(web.loaded, [live]);
     expect(launcher.opened, isEmpty);
+    // The mini player hides over the radio.
+    expect(RootRouteTracker.instance.isQuranRadio, isTrue);
 
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();

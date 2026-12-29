@@ -43,6 +43,7 @@ class _QuranRadioPageState extends ConsumerState<QuranRadioPage> {
 })();''';
 
   final WebViewController _controller = WebViewController();
+  StreamSubscription<bool>? _recitation;
   int _progress = 0;
   bool _failed = false;
 
@@ -57,6 +58,10 @@ class _QuranRadioPageState extends ConsumerState<QuranRadioPage> {
       // The app's own recitation and the radio must not overlap.
       final handler = ref.read(quranAudioHandlerProvider);
       if (handler.player.playing) await handler.pause();
+      if (!mounted) return;
+      _recitation = handler.player.playingStream.listen((playing) {
+        if (playing) _close();
+      });
       final platform = _controller.platform;
       if (platform is AndroidWebViewController) {
         await platform.setMediaPlaybackRequiresUserGesture(false);
@@ -102,6 +107,15 @@ class _QuranRadioPageState extends ConsumerState<QuranRadioPage> {
     }
   }
 
+  /// A recitation was started from the notification or the lock screen.
+  void _close() {
+    if (!mounted) return;
+    final route = ModalRoute.of(context);
+    if (route != null && route.isActive) {
+      Navigator.of(context).removeRoute(route);
+    }
+  }
+
   void _retry() {
     setState(() {
       _failed = false;
@@ -112,6 +126,7 @@ class _QuranRadioPageState extends ConsumerState<QuranRadioPage> {
 
   @override
   void dispose() {
+    unawaited(_recitation?.cancel());
     // The native web view outlives this page until it is garbage collected,
     // and would keep playing.
     unawaited(
