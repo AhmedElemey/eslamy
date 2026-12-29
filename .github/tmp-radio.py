@@ -20,13 +20,24 @@ find('الشيوخ'); time.sleep(3); tap('العفاسي'); time.sleep(3); tap('
 for _ in range(4):
     if any('علامة التبويب 1 من 4' in t for t,_,_ in nodes()): break
     back()
-sh('cmd media_session dispatch play'); time.sleep(3); media('still playing on the home page')
-find('إذاعة القرآن الكريم'); time.sleep(25)
-print('RADIO OPENED:',top(),flush=True); media('app after opening the radio (expect paused)'); look('radio')
-if any('Accept' in t or 'Use without' in t for t,_,_ in nodes()): tap('Use without',tries=1) or tap('Accept',tries=1); tap('No thanks',tries=1); time.sleep(15); look('radio-after-fre')
-b=[b for t,b,_ in nodes() if re.search(r'^(play|تشغيل)|\b[Pp]lay\b',t.strip('|'))]
-if b: tapb(b[0]); time.sleep(15)
-shot('radio-play'); print('SESSIONS:',sessions(),flush=True)
-sh('input keyevent HOME'); time.sleep(10); print('SESSIONS after leaving:',sessions(),flush=True)
+# find the card while paused, resume, then tap it without reading the screen again
+sh('cmd media_session dispatch pause'); time.sleep(2)
+card=[b for t,b,_ in nodes() if 'إذاعة القرآن الكريم' in t][0]
+for k in ('play','play-pause','play'):
+    sh('cmd media_session dispatch '+k); time.sleep(4)
+    if playing(): break
+media('just before the radio (expect PLAYING)'); tapb(card); time.sleep(3)
+media('just after opening the radio (expect PAUSED)'); print('RADIO OPENED:',top(),flush=True); time.sleep(20)
+tap('No thanks',tries=2); time.sleep(5); look('radio')
+def chrome():
+    d=sh('dumpsys media_session'); i=d.find('package=com.android.chrome'); m=re.search(r'state=PlaybackState \{state=(\w+\(\d\)|\d)',d[i:i+3000]) if i>=0 else None
+    return m[1] if m else None
+def audio(): return re.findall(r'AudioPlaybackConfiguration.*?state:started.*',sh('dumpsys audio'))[:4]
+print('CHROME before tapping play:',chrome(),audio(),flush=True)
+m=[b for t,b,_ in nodes() if re.search(r'(?i)^(play|تشغيل)( video)?$',t.strip('|').split('|')[0])]
+W,H=map(int,re.findall(r'(\d+)x(\d+)',sh('wm size'))[-1])
+tapb(m[0] if m else [W//2-20,int(H*.83)-20,W//2+20,int(H*.83)+20]); time.sleep(15)
+shot('radio-play'); print('CHROME after tapping play:',chrome(),audio(),'button found:',bool(m),flush=True)
+sh('input keyevent HOME'); time.sleep(15); print('CHROME after leaving to the home screen:',chrome(),audio(),flush=True); shot('left')
 launch(6); tap('المزيد',last=True); look('more')
 print('CRASHES:', sh('logcat -d | grep -E "FATAL EXCEPTION|E flutter|Uncaught error|overflowed|ANR in com.eslamy" | cut -c1-300 | tail -30') or 'none',flush=True)
