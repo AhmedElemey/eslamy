@@ -4015,6 +4015,18 @@ abstract class AppLocalizations {
   /// **'Reminder shortly before each prayer'**
   String get notificationChannelReminderDescription;
 
+  /// No description provided for @notificationChannelMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get notificationChannelMessages;
+
+  /// No description provided for @notificationChannelMessagesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages sent by the app'**
+  String get notificationChannelMessagesDescription;
+
   /// No description provided for @prayerReminderNotificationTitle.
   ///
   /// In en, this message translates to:

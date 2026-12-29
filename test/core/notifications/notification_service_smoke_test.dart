@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' show DateUtils;
 import 'package:flutter/services.dart';
@@ -87,6 +89,7 @@ void main() {
         'daily_werd_v2',
         'prayer_time_v1',
         'prayer_reminder_v1',
+        'messages_v1',
       ]);
     },
   );
@@ -129,6 +132,23 @@ void main() {
     final showCall = calls.firstWhere((c) => c.method == 'show');
     expect(showCall.arguments['title'], 'Test');
     expect(showCall.arguments['body'], 'Body');
+  });
+
+  test('push messages use their own channel and sound, which the manifest '
+      'names too', () async {
+    await NotificationService().showMessage(title: 'Test', body: 'Body');
+    final showCall = calls.firstWhere((c) => c.method == 'show');
+    final android = showCall.arguments['platformSpecifics'] as Map;
+    expect(android['channelId'], NotificationService.messageChannelId);
+    expect(android['sound'], 'message_sound');
+    expect(
+      File('android/app/src/main/res/raw/message_sound.mp3').existsSync(),
+      isTrue,
+    );
+    expect(
+      File('android/app/src/main/AndroidManifest.xml').readAsStringSync(),
+      contains('android:value="${NotificationService.messageChannelId}"'),
+    );
   });
 
   test('requestPermissions() coalesces concurrent calls instead of racing the '

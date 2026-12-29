@@ -813,6 +813,8 @@
   "notificationChannelPrayerDescription": "Prayer time notification without the adhan sound",
   "notificationChannelReminder": "Prayer reminders",
   "notificationChannelReminderDescription": "Reminder shortly before each prayer",
+  "notificationChannelMessages": "Messages",
+  "notificationChannelMessagesDescription": "Messages sent by the app",
   "prayerReminderNotificationTitle": "{name} prayer is approaching",
   "@prayerReminderNotificationTitle": {"placeholders": {"name": {"type": "String"}}},
   "prayerReminderNotificationBody": "Adhan at {time}",

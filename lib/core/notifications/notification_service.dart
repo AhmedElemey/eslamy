@@ -22,6 +22,14 @@ class NotificationService {
   // use the device's normal notification sound instead of the adhan.
   static const _prayerChannelId = 'prayer_time_v1';
   static const _reminderChannelId = 'prayer_reminder_v1';
+
+  /// Channel of the push messages sent from Firebase. The manifest names it
+  /// too, for the ones Firebase shows by itself while the app is closed. A new
+  /// sound needs a new id in both places.
+  static const messageChannelId = 'messages_v1';
+  static const _messageSound = RawResourceAndroidNotificationSound(
+    'message_sound',
+  );
   String _dailyChannelName = 'Daily Wird';
   String _dailyChannelDescription = 'Daily reminder for your Wird';
   String _adhanChannelName = 'Adhan';
@@ -31,6 +39,8 @@ class NotificationService {
       'Prayer time notification without the adhan sound';
   String _reminderChannelName = 'Prayer reminders';
   String _reminderChannelDescription = 'Reminder shortly before each prayer';
+  String _messageChannelName = 'Messages';
+  String _messageChannelDescription = 'Messages from the app';
 
   // Android can play the *full* adhan recording, like a dedicated athan app
   // (e.g. Nusuk) rather than a short notification blip. Each AdhanSound is a
@@ -125,6 +135,8 @@ class NotificationService {
       _prayerChannelDescription = l10n.notificationChannelPrayerDescription;
       _reminderChannelName = l10n.notificationChannelReminder;
       _reminderChannelDescription = l10n.notificationChannelReminderDescription;
+      _messageChannelName = l10n.notificationChannelMessages;
+      _messageChannelDescription = l10n.notificationChannelMessagesDescription;
     }
     if (androidImpl != null) {
       await androidImpl.createNotificationChannel(
@@ -149,6 +161,15 @@ class NotificationService {
           _reminderChannelName,
           description: _reminderChannelDescription,
           importance: Importance.high,
+        ),
+      );
+      await androidImpl.createNotificationChannel(
+        AndroidNotificationChannel(
+          messageChannelId,
+          _messageChannelName,
+          description: _messageChannelDescription,
+          importance: Importance.high,
+          sound: _messageSound,
         ),
       );
       // Drop every earlier channel id so none linger as dead entries in
@@ -655,6 +676,34 @@ class NotificationService {
       iOS: iosDetails,
     );
     await _plugin.show(2001, title, body, details);
+  }
+
+  /// Shows a push message that arrived while the app is open.
+  Future<void> showMessage({
+    required String title,
+    required String body,
+  }) async {
+    if (!_initialized) {
+      await init();
+    }
+    final androidDetails = AndroidNotificationDetails(
+      messageChannelId,
+      _messageChannelName,
+      channelDescription: _messageChannelDescription,
+      importance: Importance.high,
+      priority: Priority.high,
+      sound: _messageSound,
+    );
+    const iosDetails = DarwinNotificationDetails(
+      presentAlert: true,
+      presentBadge: true,
+      presentSound: true,
+    );
+    final details = NotificationDetails(
+      android: androidDetails,
+      iOS: iosDetails,
+    );
+    await _plugin.show(2002, title, body, details);
   }
 
   String _adhanFiredKey(String name, DateTime time) =>

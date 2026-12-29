@@ -183,7 +183,7 @@ Future<void> _initFirebaseMessaging() async {
   FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
     final notification = message.notification;
     if (notification != null) {
-      await NotificationService().showNow(
+      await NotificationService().showMessage(
         title:
             notification.title ??
             (await loadStoredLocalizations()).notificationFallbackTitle,
