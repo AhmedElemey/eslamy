@@ -20,10 +20,13 @@ class WidgetDataService {
   /// Runner.entitlements and EslamyWidgetExtension.entitlements.
   static const String _appGroupId = 'group.com.eslamy.eslamy';
 
-  /// Class names of the two Android widgets: the one that rotates between the
-  /// content kinds, and the one with prayer times only.
-  static const String _androidRotating = 'EslamyWidgetProvider';
-  static const String _androidPrayer = 'EslamyPrayerWidgetProvider';
+  /// The two Android widgets: the one that rotates between the content kinds,
+  /// and the one with prayer times only. With their Kotlin package, because
+  /// home_widget would otherwise look for them under the app's id.
+  static const String _androidRotating =
+      'com.eslamy.eslamy.EslamyWidgetProvider';
+  static const String _androidPrayer =
+      'com.eslamy.eslamy.EslamyPrayerWidgetProvider';
 
   static const _place = MethodChannel('com.eslamy.eslamy/place');
 
@@ -96,7 +99,7 @@ class WidgetDataService {
   /// prayer times only or for the rotating one.
   static Future<void> addToHomeScreen({required bool prayerOnly}) =>
       HomeWidget.requestPinWidget(
-        androidName: prayerOnly ? _androidPrayer : _androidRotating,
+        qualifiedAndroidName: prayerOnly ? _androidPrayer : _androidRotating,
       );
 
   /// Gives the Android widgets the name of the city the prayer times are for.
@@ -145,7 +148,7 @@ class WidgetDataService {
       return;
     }
     for (final name in const [_androidRotating, _androidPrayer]) {
-      await HomeWidget.updateWidget(androidName: name);
+      await HomeWidget.updateWidget(qualifiedAndroidName: name);
     }
   }
 }

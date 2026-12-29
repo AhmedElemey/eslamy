@@ -7,6 +7,25 @@
   "client": [
     {
       "client_info": {
+        "mobilesdk_app_id": "1:214322556188:android:056071dc7a35cf1ddcded9",
+        "android_client_info": {
+          "package_name": "com.ahmedelemey.eslamy"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCLg8NU0fFMVO0NSdrg2YaSPuJXqoym__w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
         "mobilesdk_app_id": "1:214322556188:android:cc2e12f585d65cffdcded9",
         "android_client_info": {
           "package_name": "com.eslamy.eslamy"

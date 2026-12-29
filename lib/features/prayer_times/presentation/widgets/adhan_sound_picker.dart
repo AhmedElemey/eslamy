@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 
+import '../../../../core/android_app_id.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/localization/context_l10n_extension.dart';
 import '../../../../core/notifications/adhan_downloads.dart';
@@ -245,7 +246,7 @@ class _AdhanPreviewButtonState extends State<AdhanPreviewButton> {
         await player.setFilePath(recording.path);
       } else if (defaultTargetPlatform == TargetPlatform.android) {
         await player.setUrl(
-          'android.resource://com.eslamy.eslamy/raw/'
+          'android.resource://$androidAppId/raw/'
           '${widget.sound.androidResource}',
         );
       } else {
