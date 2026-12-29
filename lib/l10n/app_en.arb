@@ -870,5 +870,8 @@
   "pauseSurahTooltip": "Pause {surah}",
   "@pauseSurahTooltip": {"placeholders": {"surah": {"type": "String"}}},
   "sheikhSurahsAvailable": "{count, plural, =1{1 surah} other{{count} surahs}}",
-  "@sheikhSurahsAvailable": {"placeholders": {"count": {"type": "int"}}}
+  "@sheikhSurahsAvailable": {"placeholders": {"count": {"type": "int"}}},
+  "quranRadioTitle": "Holy Quran Radio",
+  "quranRadioDescription": "Live from Cairo, on the Maspero website",
+  "quranRadioCouldNotOpen": "Could not open the live page"
 }

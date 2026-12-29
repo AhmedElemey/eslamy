@@ -736,5 +736,8 @@
   "sheikhSurahsTitle": "Sure",
   "playSurahTooltip": "Riproduci {surah}",
   "pauseSurahTooltip": "Metti in pausa {surah}",
-  "sheikhSurahsAvailable": "{count, plural, =1{1 sura} other{{count} sure}}"
+  "sheikhSurahsAvailable": "{count, plural, =1{1 sura} other{{count} sure}}",
+  "quranRadioTitle": "Radio del Sacro Corano",
+  "quranRadioDescription": "In diretta dal Cairo, sul sito di Maspero",
+  "quranRadioCouldNotOpen": "Impossibile aprire la pagina della diretta"
 }

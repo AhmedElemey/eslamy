@@ -4236,6 +4236,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 surah} other{{count} surahs}}'**
   String sheikhSurahsAvailable(int count);
+
+  /// No description provided for @quranRadioTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Holy Quran Radio'**
+  String get quranRadioTitle;
+
+  /// No description provided for @quranRadioDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Live from Cairo, on the Maspero website'**
+  String get quranRadioDescription;
+
+  /// No description provided for @quranRadioCouldNotOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the live page'**
+  String get quranRadioCouldNotOpen;
 }
 
 class _AppLocalizationsDelegate
