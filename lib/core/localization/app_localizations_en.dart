@@ -2048,6 +2048,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reciterStyleMuallim => 'Mu\'allim (Teaching)';
 
   @override
+  String surahNotRecordedByReciter(String surah) {
+    return '$surah is not available by this reciter. Choose another surah or reciter.';
+  }
+
+  @override
+  String reciterPartialSurahs(int count) {
+    return 'From $count surahs';
+  }
+
+  @override
   String get offlineDownloadsTitle => 'Offline downloads';
 
   @override

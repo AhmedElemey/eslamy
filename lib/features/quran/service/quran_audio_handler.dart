@@ -220,18 +220,19 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
         }
         final sleepNow = sleepTimer.value != null && _sleepsAtEnd;
         if (sleepNow) cancelSleepTimer();
-        if (_intent == _PlayIntent.surah && _currentSurah < kLastSurahNumber) {
+        final next = nextSurah;
+        if (_intent == _PlayIntent.surah && next != null) {
           if (sleepNow) {
-            _reportStartOf(_currentSurah + 1);
+            _reportStartOf(next);
             unawaited(_pauseAndRewind());
             return;
           }
           // Whole-surah playback finished — automatically continue with the
           // next surah rather than stopping.
-          unawaited(_skipSafely(() => playSurah(_currentSurah + 1)));
+          unawaited(_skipSafely(() => playSurah(next)));
           return;
         }
-        // The last surah (114) finished: reset to the start and pause
+        // The last surah (114, or the reciter's last) finished: reset to the start and pause
         // rather than wrapping around.
         _progressController.add(null);
         unawaited(_pauseAndRewind());
@@ -379,6 +380,25 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
   int? get currentRangeAyah => _rangeAyahs?[_rangeIndex];
   int? get rangeStart => _rangeAyahs?.first;
   int? get rangeEnd => _rangeAyahs?.last;
+
+  /// The surahs that skipping leads to, passing over any the current reciter
+  /// has no recording of; null at either end.
+  int? get nextSurah =>
+      QuranAudioService.nextSurah(_currentReciter?.relativePath, _currentSurah);
+  int? get previousSurah => QuranAudioService.previousSurah(
+    _currentReciter?.relativePath,
+    _currentSurah,
+  );
+
+  /// Checked before anything changes, so a refused request leaves what is
+  /// already playing alone.
+  void _requireRecording(int surah, Reciter? reciter) {
+    final key = (reciter ?? _currentReciter)?.relativePath;
+    if (key != null && !QuranAudioService.hasSurah(key, surah)) {
+      throw SurahNotRecordedException(surah, key);
+    }
+  }
+
   bool get hasNextInRange =>
       _rangeAyahs != null && _rangeIndex < _rangeAyahs!.length - 1;
   bool get hasPreviousInRange => _rangeAyahs != null && _rangeIndex > 0;
@@ -582,6 +602,7 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
   /// [startFraction] (0..1) starts partway through (reciter changes).
   /// [repeats] is how many more times it plays before the next surah; null
   /// repeats until the user stops.
+  /// Throws [SurahNotRecordedException] if the reciter never recorded it.
   Future<void> playSurah(
     int chapterNumber, {
     Reciter? reciter,
@@ -589,6 +610,7 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
     int? repeats = 0,
   }) async {
     final clamped = chapterNumber.clamp(kFirstSurahNumber, kLastSurahNumber);
+    _requireRecording(clamped, reciter);
     final token = ++_playToken;
     _rangeSeekSerial++;
     _intent = _PlayIntent.surah;
@@ -781,6 +803,7 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
       kFirstSurahNumber,
       kLastSurahNumber,
     );
+    _requireRecording(clampedSurah, reciter);
     final start = fromAyah <= toAyah ? fromAyah : toAyah;
     final end = fromAyah <= toAyah ? toAyah : fromAyah;
     final ayahs = [for (var ayah = start; ayah <= end; ayah++) ayah];
@@ -1149,8 +1172,15 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
   /// the surah over. While paused, it stays paused and the next [play] uses
   /// the new reciter. No-op if nothing is loaded or [reciter] is already the
   /// current one (more than one listener reports the same change).
+  ///
+  /// If [reciter] has no recording of the loaded surah, it carries on with
+  /// the reciter it has; the picker tells the user.
   Future<void> setReciterAndRestartIfPlaying(Reciter reciter) async {
     if (reciter.id == _currentReciter?.id) return;
+    if (_intent != _PlayIntent.none &&
+        !QuranAudioService.hasSurah(reciter.relativePath, _currentSurah)) {
+      return;
+    }
     _currentReciter = reciter;
     if (_intent == _PlayIntent.none) return;
     final wantsPlayback = _sourceReady ? _player.playing : _playWhenReady;
@@ -1392,12 +1422,18 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
 
   @override
   Future<void> skipToNext() => _skipSafely(
-    () => _rangeAyahs != null ? _stepRange(1) : playSurah(_currentSurah + 1),
+    () =>
+        _rangeAyahs != null
+            ? _stepRange(1)
+            : playSurah(nextSurah ?? _currentSurah),
   );
 
   @override
   Future<void> skipToPrevious() => _skipSafely(
-    () => _rangeAyahs != null ? _stepRange(-1) : playSurah(_currentSurah - 1),
+    () =>
+        _rangeAyahs != null
+            ? _stepRange(-1)
+            : playSurah(previousSurah ?? _currentSurah),
   );
 
   /// Runs a skip action without letting a failure (e.g. a network timeout

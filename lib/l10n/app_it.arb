@@ -618,6 +618,8 @@
   "backupFailed": "Qualcosa è andato storto. I tuoi dati non sono stati modificati.",
 
   "reciterStyleMuallim": "Mu'allim (didattico)",
+  "surahNotRecordedByReciter": "{surah} non è disponibile con questo recitatore. Scegli un altro capitolo o recitatore.",
+  "reciterPartialSurahs": "Da {count} capitoli",
   "offlineDownloadsTitle": "Download offline",
   "downloadSurahTooltip": "Scarica per l'ascolto offline",
   "downloadedSurahTooltip": "Scaricata, funziona senza internet",

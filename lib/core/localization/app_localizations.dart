@@ -3523,6 +3523,18 @@ abstract class AppLocalizations {
   /// **'Mu\'allim (Teaching)'**
   String get reciterStyleMuallim;
 
+  /// No description provided for @surahNotRecordedByReciter.
+  ///
+  /// In en, this message translates to:
+  /// **'{surah} is not available by this reciter. Choose another surah or reciter.'**
+  String surahNotRecordedByReciter(String surah);
+
+  /// No description provided for @reciterPartialSurahs.
+  ///
+  /// In en, this message translates to:
+  /// **'From {count} surahs'**
+  String reciterPartialSurahs(int count);
+
   /// No description provided for @offlineDownloadsTitle.
   ///
   /// In en, this message translates to:

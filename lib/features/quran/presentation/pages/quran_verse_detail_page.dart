@@ -7,6 +7,7 @@ import '../../../../core/utils/arabic_numerals.dart';
 import '../../../../shared/widgets/app_background.dart';
 import '../../models/quran_models.dart';
 import '../../service/quran_audio_handler.dart';
+import '../../service/quran_audio_service.dart';
 import '../controllers/quran_providers.dart';
 import '../widgets/reciter_selection_widget.dart';
 import 'ayah_bookmarks_page.dart';
@@ -103,6 +104,8 @@ class _QuranVerseDetailPageState extends ConsumerState<QuranVerseDetailPage> {
         reciter: reciter,
         repeatTarget: _repeatTarget,
       );
+    } on SurahNotRecordedException catch (e) {
+      if (mounted) showSurahNotRecordedMessage(context, e.surah);
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
