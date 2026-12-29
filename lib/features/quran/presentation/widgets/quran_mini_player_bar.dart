@@ -12,7 +12,7 @@ import 'reciter_avatar.dart';
 /// (plugged into `MyApp`'s root `builder`, not `MainShell`, so pushed detail
 /// routes don't hide it) whenever a surah is loaded, playing or paused.
 /// Hidden while Now Playing is already the top route so it doesn't cover
-/// that page's controls or push a duplicate route.
+/// that page's controls or push a duplicate route, and over the live radio.
 ///
 /// This is the in-app (foreground) player surface. While the app is
 /// backgrounded, playback is represented instead by the native Android
@@ -50,6 +50,7 @@ class _QuranMiniPlayerBarState extends ConsumerState<QuranMiniPlayerBar> {
       ]),
       builder: (context, _) {
         if (RootRouteTracker.instance.isNowPlaying ||
+            RootRouteTracker.instance.isQuranRadio ||
             RootRouteTracker.instance.popupOnTop.value) {
           return const SizedBox.shrink();
         }
