@@ -1,0 +1,89 @@
+name: TEMP test APK
+on:
+  push:
+    branches: [claude/project-thread-bkrmri]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: "21"}
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable, flutter-version: "3.50.4", cache: true}
+      - name: Configure release signing
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::Missing one or more signing secrets: KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD"
+            exit 1
+          fi
+          # Strip whitespace the GitHub secrets UI (or a copy/paste through an
+          # editor that wraps long lines) can introduce into a pasted base64
+          # blob — `base64 --decode` treats anything outside the base64
+          # alphabet as invalid input and aborts instead of ignoring it.
+          echo "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > android/app/release.keystore
+          if ! keytool -list -keystore android/app/release.keystore -storepass "$KEYSTORE_PASSWORD" > /dev/null 2>&1; then
+            echo "::error::KEYSTORE_BASE64 did not decode to a valid keystore openable with KEYSTORE_PASSWORD — re-check both secrets."
+            exit 1
+          fi
+          {
+            echo "storePassword=${KEYSTORE_PASSWORD}"
+            echo "keyPassword=${KEY_PASSWORD}"
+            echo "keyAlias=${KEY_ALIAS}"
+            echo "storeFile=app/release.keystore"
+          } > android/key.properties
+
+      # The build number of main, so that the next release installs over this.
+      - run: |
+          flutter clean
+          flutter pub get
+          flutter build apk --release --obfuscate --split-debug-info=symbols --target-platform android-arm64 --build-number 50
+          cp build/app/outputs/flutter-apk/app-release.apk eslamy-test.apk
+      - if: always()
+        run: rm -f android/app/release.keystore android/key.properties
+      - uses: actions/upload-artifact@v4
+        with: {name: apk, path: eslamy-test.apk, retention-days: 3}
+      # A file on a branch downloads without a GitHub sign-in.
+      - run: |
+          sha256sum eslamy-test.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f eslamy-test.apk
+          git commit -qm "TEMP: test APK [skip ci]"
+          git push -q
+  check:
+    needs: build
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: apk, path: apk}
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          mv apk/eslamy-test.apk apk/app-release.apk
+          gh release download v1.0.0-49 -p 'eslamy-v1.0.0-49.apk' -O old.apk
+          B=$(ls -d $ANDROID_HOME/build-tools/* | tail -1)
+          for f in old.apk apk/app-release.apk; do sha256sum $f; $B/aapt dump badging $f | head -1; $B/apksigner verify --print-certs $f | grep SHA-256; $B/aapt dump badging $f | grep -E "^application-label(-ar|-en)?:"; done
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - run: sudo apt-get install -y -q imagemagick >/dev/null; pip install -q websocket-client
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -dns-server 8.8.8.8,1.1.1.1
+          script: python3 .github/tmp-radio.py radio
