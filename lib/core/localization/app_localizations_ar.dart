@@ -2365,6 +2365,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'تذكير قبل دخول وقت كل صلاة';
 
   @override
+  String get notificationChannelMessages => 'الرسائل';
+
+  @override
+  String get notificationChannelMessagesDescription =>
+      'الرسائل التي يرسلها التطبيق';
+
+  @override
   String prayerReminderNotificationTitle(String name) {
     return 'اقترب وقت صلاة $name';
   }

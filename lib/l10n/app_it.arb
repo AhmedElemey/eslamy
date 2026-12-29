@@ -700,6 +700,8 @@
   "notificationChannelPrayerDescription": "Notifica dell'orario di preghiera senza il suono dell'adhan",
   "notificationChannelReminder": "Promemoria di preghiera",
   "notificationChannelReminderDescription": "Promemoria poco prima di ogni preghiera",
+  "notificationChannelMessages": "Messaggi",
+  "notificationChannelMessagesDescription": "Messaggi inviati dall'app",
   "prayerReminderNotificationTitle": "Si avvicina la preghiera di {name}",
   "prayerReminderNotificationBody": "Adhan alle {time}",
   "exactAlarmsDisabledMessage": "Gli avvisi possono arrivare in ritardo e i promemoria sono disattivati, perché l'app non può impostare sveglie esatte.",

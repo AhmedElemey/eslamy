@@ -703,6 +703,8 @@
   "notificationChannelPrayerDescription": "إشعار دخول وقت الصلاة بدون صوت الأذان",
   "notificationChannelReminder": "التذكير قبل الصلاة",
   "notificationChannelReminderDescription": "تذكير قبل دخول وقت كل صلاة",
+  "notificationChannelMessages": "الرسائل",
+  "notificationChannelMessagesDescription": "الرسائل التي يرسلها التطبيق",
   "prayerReminderNotificationTitle": "اقترب وقت صلاة {name}",
   "prayerReminderNotificationBody": "الأذان الساعة {time}",
   "exactAlarmsDisabledMessage": "التنبيهات قد تتأخر والتذكير متوقف، لأن التطبيق غير مسموح له بضبط منبّهات دقيقة.",

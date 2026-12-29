@@ -2372,6 +2372,13 @@ class AppLocalizationsIt extends AppLocalizations {
       'Promemoria poco prima di ogni preghiera';
 
   @override
+  String get notificationChannelMessages => 'Messaggi';
+
+  @override
+  String get notificationChannelMessagesDescription =>
+      'Messaggi inviati dall\'app';
+
+  @override
   String prayerReminderNotificationTitle(String name) {
     return 'Si avvicina la preghiera di $name';
   }

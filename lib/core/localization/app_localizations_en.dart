@@ -2353,6 +2353,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Reminder shortly before each prayer';
 
   @override
+  String get notificationChannelMessages => 'Messages';
+
+  @override
+  String get notificationChannelMessagesDescription =>
+      'Messages sent by the app';
+
+  @override
   String prayerReminderNotificationTitle(String name) {
     return '$name prayer is approaching';
   }
