@@ -729,5 +729,12 @@
   "repeatTimes": "{times, plural, =1{Un'altra volta} =2{Altre due volte} other{Altre {times} volte}}",
   "repeatTimesShort": "{times}×",
   "repeatForever": "Ripeti sempre",
-  "repeatForeverShort": "Sempre"
+  "repeatForeverShort": "Sempre",
+  "sheikhsTitle": "Sheikh",
+  "sheikhRecordingsCount": "{count, plural, =1{1 recitazione} other{{count} recitazioni}}",
+  "sheikhRecordingsTitle": "Recitazioni",
+  "sheikhSurahsTitle": "Sure",
+  "playSurahTooltip": "Riproduci {surah}",
+  "pauseSurahTooltip": "Metti in pausa {surah}",
+  "sheikhSurahsAvailable": "{count, plural, =1{1 sura} other{{count} sure}}"
 }

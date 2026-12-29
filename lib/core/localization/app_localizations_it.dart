@@ -2482,4 +2482,45 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get repeatForeverShort => 'Sempre';
+
+  @override
+  String get sheikhsTitle => 'Sheikh';
+
+  @override
+  String sheikhRecordingsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count recitazioni',
+      one: '1 recitazione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sheikhRecordingsTitle => 'Recitazioni';
+
+  @override
+  String get sheikhSurahsTitle => 'Sure';
+
+  @override
+  String playSurahTooltip(String surah) {
+    return 'Riproduci $surah';
+  }
+
+  @override
+  String pauseSurahTooltip(String surah) {
+    return 'Metti in pausa $surah';
+  }
+
+  @override
+  String sheikhSurahsAvailable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sure',
+      one: '1 sura',
+    );
+    return '$_temp0';
+  }
 }

@@ -732,5 +732,12 @@
   "repeatTimes": "{times, plural, =1{مرة واحدة} =2{مرتين} few{{times} مرات} other{{times} مرة}}",
   "repeatTimesShort": "{times, plural, =1{مرة} =2{مرتين} few{{times} مرات} other{{times} مرة}}",
   "repeatForever": "تكرار على طول",
-  "repeatForeverShort": "على طول"
+  "repeatForeverShort": "على طول",
+  "sheikhsTitle": "الشيوخ",
+  "sheikhRecordingsCount": "{count, plural, =1{تلاوة واحدة} =2{تلاوتان} few{{count} تلاوات} other{{count} تلاوة}}",
+  "sheikhRecordingsTitle": "التلاوات",
+  "sheikhSurahsTitle": "السور",
+  "playSurahTooltip": "تشغيل {surah}",
+  "pauseSurahTooltip": "إيقاف {surah} مؤقتًا",
+  "sheikhSurahsAvailable": "{count, plural, =1{سورة واحدة} =2{سورتان} few{{count} سور} other{{count} سورة}}"
 }

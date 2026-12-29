@@ -4194,6 +4194,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Always'**
   String get repeatForeverShort;
+
+  /// No description provided for @sheikhsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sheikhs'**
+  String get sheikhsTitle;
+
+  /// No description provided for @sheikhRecordingsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 recitation} other{{count} recitations}}'**
+  String sheikhRecordingsCount(int count);
+
+  /// No description provided for @sheikhRecordingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recitations'**
+  String get sheikhRecordingsTitle;
+
+  /// No description provided for @sheikhSurahsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Surahs'**
+  String get sheikhSurahsTitle;
+
+  /// No description provided for @playSurahTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Play {surah}'**
+  String playSurahTooltip(String surah);
+
+  /// No description provided for @pauseSurahTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause {surah}'**
+  String pauseSurahTooltip(String surah);
+
+  /// No description provided for @sheikhSurahsAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 surah} other{{count} surahs}}'**
+  String sheikhSurahsAvailable(int count);
 }
 
 class _AppLocalizationsDelegate

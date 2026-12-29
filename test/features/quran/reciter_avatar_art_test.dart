@@ -44,6 +44,14 @@ void main() {
       expect(reciterInitials('  Mishary Alafasy  '), 'MA');
     });
 
+    test('Arabic names skip prefixes and keep the letters apart', () {
+      expect(reciterInitials('عبد الباسط عبد الصمد'), 'ب ص');
+      expect(reciterInitials('عبدالله بصفر'), 'ل ب');
+      expect(reciterInitials('محمد أيوب'), 'م أ');
+      expect(reciterInitials('السيد سعيد'), 'س س');
+      expect(reciterInitials('أبو بكر الشاطري'), 'ب ش');
+    });
+
     test('empty name falls back to "?"', () {
       expect(reciterInitials(''), '?');
     });
