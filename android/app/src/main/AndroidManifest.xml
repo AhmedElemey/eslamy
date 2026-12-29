@@ -157,7 +157,7 @@
         <!-- Lets the system play a downloaded adhan as a notification sound. -->
         <provider
             android:name=".AdhanSoundProvider"
-            android:authorities="com.eslamy.eslamy.adhan"
+            android:authorities="${applicationId}.adhan"
             android:exported="true"
             tools:ignore="ExportedContentProvider" />
 

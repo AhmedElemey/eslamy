@@ -1,5 +1,7 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
+import '../android_app_id.dart';
+
 /// The callers to choose from. Only the first comes with the app; the others
 /// are downloaded when chosen (see adhan_downloads.dart), from the recordings
 /// at https://aladhan.com/download-adhans.
@@ -108,7 +110,7 @@ class AdhanSound {
           ? RawResourceAndroidNotificationSound(androidResource)
           // Served by AdhanSoundProvider.kt.
           : UriAndroidNotificationSound(
-            'content://com.eslamy.eslamy.adhan/$fileName',
+            'content://$androidAppId.adhan/$fileName',
           );
 
   /// Android ties the sound to the channel, so each sound has its own. The

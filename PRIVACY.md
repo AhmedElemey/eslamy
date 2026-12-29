@@ -2,7 +2,7 @@
 
 _Last updated: 24 December 2026_ · [العربية](#سياسة-الخصوصية-لتطبيق-eslamy)
 
-This policy covers the Eslamy app for Android (`com.eslamy.eslamy`), offered
+This policy covers the Eslamy app for Android (`com.ahmedelemey.eslamy`), offered
 by its developer. For any privacy question or request, write to
 ahmedtahaelelemy@gmail.com.
 
@@ -105,7 +105,7 @@ updated.
 
 _آخر تحديث: 24 ديسمبر 2026_
 
-تخص هذه السياسة تطبيق Eslamy على أندرويد (`com.eslamy.eslamy`) الذي يقدمه
+تخص هذه السياسة تطبيق Eslamy على أندرويد (`com.ahmedelemey.eslamy`) الذي يقدمه
 مطوّره. لأي سؤال أو طلب يخص الخصوصية: ahmedtahaelelemy@gmail.com.
 
 **باختصار:** لا يوجد حساب ولا إعلانات ولا بيع لأي بيانات. ما تفعله في التطبيق

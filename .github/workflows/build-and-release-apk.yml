@@ -41,7 +41,7 @@
 #
 # BUILD NOTES
 # -----------------------------------------------------------------------------
-# - Single build variant (no product flavors) — applicationId com.eslamy.eslamy.
+# - Single build variant (no product flavors) — applicationId com.ahmedelemey.eslamy.
 # - Flutter is pinned below, because each stable release can require newer
 #   AGP/Gradle/Kotlin versions in android/. Bump them together.
 # - Java 21: the lint bundled with AGP 9.3 crashes on Java 17
