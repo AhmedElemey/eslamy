@@ -9,11 +9,16 @@ def find(label,n=6):
     print('NOT FOUND after scroll',label,flush=True); return False
 def top(): return sh('dumpsys activity activities | grep -m4 -E "topResumedActivity|dat=http"').strip()
 def sessions(): return re.findall(r'package=(\S+)|state=PlaybackState \{state=(\w+)',sh('dumpsys media_session'))
-subprocess.run(['adb','install','-g','apk/app-release.apk'])
+for i in range(3):
+    r=subprocess.run(['adb','install','-r','-g','apk/app-release.apk'],capture_output=True,text=True); print('INSTALL',(r.stdout+r.stderr)[-200:].strip(),flush=True)
+    if 'Success' in r.stdout: break
+    time.sleep(20)
 sh(f'appops set {P} SCHEDULE_EXACT_ALARM allow; appops set {P} SYSTEM_ALERT_WINDOW ignore; settings put global hide_error_dialogs 1')
 # skip Chrome's first-run screens
 sh('am set-debug-app --persistent com.android.chrome'); sh("echo 'chrome --disable-fre --no-first-run --no-default-browser-check' > /data/local/tmp/chrome-command-line")
 sh('logcat -c'); launch(40)
+if not sh('pidof '+P).strip():
+    print('APP NOT RUNNING:',top(),sh('logcat -d | grep -E "FATAL|AndroidRuntime|com.eslamy" | cut -c1-250 | tail -25'),flush=True); launch(40)
 swipe(1500,900); look('home')
 # a surah is playing when the radio opens: it must pause
 find('الشيوخ'); time.sleep(3); tap('العفاسي'); time.sleep(3); tap('تشغيل الفاتحة'); time.sleep(20); tap('ليس الآن',tries=1); media('surah playing before the radio')
