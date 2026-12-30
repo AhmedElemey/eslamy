@@ -54,6 +54,13 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
+            <!-- WidgetSyncBootstrapper opens the page for a tapped home-screen
+                 widget. With this on (Flutter's default), Flutter also looks
+                 up the widget's eslamy://widget/ayah as a route named "/ayah",
+                 which doesn't exist. -->
+            <meta-data
+                android:name="flutter_deeplinking_enabled"
+                android:value="false" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
