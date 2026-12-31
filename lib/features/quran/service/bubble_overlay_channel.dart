@@ -11,12 +11,15 @@ import 'package:flutter/services.dart';
 class BubbleOverlayChannel {
   BubbleOverlayChannel._();
 
-  static const MethodChannel _channel = MethodChannel(
+  // MainActivity answers this channel. Playback can start without it, from a
+  // headset or the phone's media controls, and then calls do nothing.
+  static const MethodChannel _channel = OptionalMethodChannel(
     'com.eslamy.eslamy/bubble',
   );
 
-  static Future<bool> hasOverlayPermission() async =>
-      (await _channel.invokeMethod<bool>('hasOverlayPermission')) ?? false;
+  /// Null while the app has no page open to show the bubble from.
+  static Future<bool?> hasOverlayPermission() =>
+      _channel.invokeMethod<bool>('hasOverlayPermission');
 
   static Future<void> requestOverlayPermission() =>
       _channel.invokeMethod('requestOverlayPermission');

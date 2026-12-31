@@ -310,7 +310,9 @@ Future<void> _ensureOverlayPermissionAndShowBubble(
   AppLocalizations l10n,
 ) async {
   if (!Platform.isAndroid) return;
-  if (await BubbleOverlayChannel.hasOverlayPermission()) {
+  final allowed = await BubbleOverlayChannel.hasOverlayPermission();
+  if (allowed == null) return;
+  if (allowed) {
     await BubbleOverlayChannel.show();
     return;
   }
