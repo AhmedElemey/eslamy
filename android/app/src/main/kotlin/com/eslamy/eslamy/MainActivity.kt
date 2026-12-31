@@ -4,10 +4,12 @@ import android.content.Intent
 import android.location.Geocoder
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.provider.Settings
 import android.util.Log
 import androidx.core.content.ContextCompat
 import com.ryanheise.audioservice.AudioServiceActivity
+import es.antonborri.home_widget.HomeWidgetLaunchIntent
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.util.Locale
@@ -106,6 +108,21 @@ class MainActivity : AudioServiceActivity() {
 
     private fun hasArabic(text: String) =
         text.any { Character.UnicodeBlock.of(it) == Character.UnicodeBlock.ARABIC }
+
+    /** After Back the engine keeps running without an Activity, so a widget tap
+     * then arrives here and not in [onNewIntent], where home_widget looks for
+     * it. Before Dart listens for taps this does nothing, and Dart asks for the
+     * tap itself (initiallyLaunchedFromHomeWidget). */
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val tapped = intent?.action == HomeWidgetLaunchIntent.HOME_WIDGET_LAUNCH_ACTION
+        // Reopening from Recents or recreating the page brings the old tap back.
+        val fromHistory =
+            (intent?.flags ?: 0) and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (tapped && !fromHistory && savedInstanceState == null) {
+            flutterEngine?.activityControlSurface?.onNewIntent(intent)
+        }
+    }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
