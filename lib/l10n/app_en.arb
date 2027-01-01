@@ -875,5 +875,8 @@
   "@sheikhSurahsAvailable": {"placeholders": {"count": {"type": "int"}}},
   "quranRadioTitle": "Holy Quran Radio",
   "quranRadioDescription": "Live from Cairo, on the Maspero website",
-  "quranRadioCouldNotOpen": "Could not open the live page"
+  "quranRadioCouldNotOpen": "Could not open the live page",
+  "stopAtSurahEnd": "Stop at the end of the surah",
+  "stopAtSurahEndHint": "Doesn't go on to the next surah",
+  "stopAtSurahEndShort": "Then stop"
 }

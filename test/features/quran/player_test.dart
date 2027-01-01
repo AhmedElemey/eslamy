@@ -138,16 +138,35 @@ void main() {
     expect(handler.sleepTimer.value, isNull);
   });
 
-  test('repeating and sleeping at the end replace each other', () {
+  test('stopping at the end waits for a few repeats, but not for endless '
+      'ones', () async {
+    SharedPreferences.setMockInitialValues({});
     final handler = QuranAudioHandler();
     handler.sleepAtEndOfTrack();
+    handler.setStopAtEnd(true);
     handler.setRepeatsLeft(2);
-    expect(handler.sleepTimer.value, isNull);
-    expect(handler.repeatsLeft.value, 2);
+    expect(handler.sleepTimer.value, isNotNull);
+    expect(handler.stopAtEnd.value, isTrue);
 
+    handler.setRepeatsLeft(null);
+    expect(handler.sleepTimer.value, isNull);
+    expect(handler.stopAtEnd.value, isFalse);
+
+    handler.setStopAtEnd(true);
+    expect(handler.repeatsLeft.value, 0);
+
+    handler.setRepeatsLeft(null);
     handler.sleepAtEndOfTrack();
     expect(handler.repeatsLeft.value, 0);
-    expect(handler.sleepTimer.value, isNotNull);
+  });
+
+  test('stopping at the end stays on after a restart', () async {
+    SharedPreferences.setMockInitialValues({});
+    QuranAudioHandler().setStopAtEnd(true);
+    await pumpEventQueue();
+    final restarted = QuranAudioHandler();
+    await restarted.restoreStopAtEnd();
+    expect(restarted.stopAtEnd.value, isTrue);
   });
 
   group('player UI', () {
@@ -199,7 +218,17 @@ void main() {
           await tester.pump(const Duration(seconds: 1));
         }
 
-        await choose('تكرار', 'مرتين');
+        await choose('تكرار', 'الوقوف عند نهاية السورة');
+        expect(handler.stopAtEnd.value, isTrue);
+        // The switch leaves the sheet open, so a repeat can be added.
+        await tester.tap(find.text('بدون تكرار'));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        await choose('يقف بعدها', 'الوقوف عند نهاية السورة');
+        expect(handler.stopAtEnd.value, isFalse);
+        await tester.tap(find.text('مرتين'));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
         expect(handler.repeatsLeft.value, 2);
         await choose('مرتين', 'مرة واحدة');
         expect(handler.repeatsLeft.value, 1);
