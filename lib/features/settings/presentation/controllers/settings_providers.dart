@@ -13,10 +13,11 @@ class TextSizeController extends AsyncNotifier<int> {
   }
 
   Future<void> setTextSize(int delta) async {
-    state = const AsyncLoading();
-    final db = SettingsDatabase();
-    await db.setValue(_key, delta.toString());
+    if (state.valueOrNull == delta) return;
+    // No loading state in between: it would take the slider off the screen
+    // and end the drag after one step.
     state = AsyncData(delta);
+    await SettingsDatabase().setValue(_key, delta.toString());
   }
 }
 

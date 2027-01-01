@@ -249,8 +249,8 @@ class SelectedTranslationNotifier extends StateNotifier<TranslationEdition> {
   }
 
   Future<void> select(TranslationEdition edition) async {
-    state = edition;
     await _prefs.saveSelectedEdition(edition.identifier);
+    if (mounted) state = edition;
   }
 }
 
@@ -452,11 +452,18 @@ final ayahOfTheDayServiceProvider = Provider((ref) => AyahOfTheDayService());
 final ayahOfTheDayProvider = FutureProvider<AyahOfTheDay>((ref) async {
   final cacheService = ref.watch(ayahOfTheDayServiceProvider);
   final apiService = ref.watch(quranApiServiceProvider);
-  final editionIdentifier = ref.watch(selectedTranslationProvider).identifier;
+  final preferences = ref.watch(translationPreferencesServiceProvider);
+  // Both are read from storage after the app starts. Wait for them, so the
+  // first answer isn't for the default language or edition.
+  await ref.watch(languageProvider.future);
+  final selected = ref.watch(selectedTranslationProvider).identifier;
+  final editionIdentifier = await preferences.loadSelectedEdition() ?? selected;
   final todayKey = todayDateKey();
 
   final cached = await cacheService.loadCached();
-  if (cached != null && cached.dateKey == todayKey) {
+  if (cached != null &&
+      cached.dateKey == todayKey &&
+      cached.edition == editionIdentifier) {
     return cached;
   }
 
@@ -485,6 +492,7 @@ final ayahOfTheDayProvider = FutureProvider<AyahOfTheDay>((ref) async {
       arabicText: verse.verse.text,
       translationText: translation,
       dateKey: todayKey,
+      edition: editionIdentifier,
     );
     // Saved once complete, so the translation is tried again next time.
     if (translation.isNotEmpty) await cacheService.save(ayah);
