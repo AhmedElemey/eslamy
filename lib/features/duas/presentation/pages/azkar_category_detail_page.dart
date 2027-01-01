@@ -83,6 +83,8 @@ class _AzkarItemCardState extends State<_AzkarItemCard> {
   Widget build(BuildContext context) {
     final item = widget.item;
     final title = localizedAzkarTitle(context.l10n, item);
+    // The translations are English, out of place in the Arabic app.
+    final translation = context.l10n.localeName == 'ar' ? '' : item.translation;
     final target = item.repeat;
     final complete = _done >= target;
 
@@ -110,10 +112,10 @@ class _AzkarItemCardState extends State<_AzkarItemCard> {
               height: 1.8,
             ),
           ),
-          if (item.translation.isNotEmpty) ...[
+          if (translation.isNotEmpty) ...[
             const SizedBox(height: 10),
             Text(
-              item.translation,
+              translation,
               textDirection: TextDirection.ltr,
               style: TextStyle(
                 color: AppColors.mutedText(context),
@@ -164,7 +166,12 @@ class _AzkarItemCardState extends State<_AzkarItemCard> {
                   color: AppColors.mutedText(context),
                 ),
                 onPressed:
-                    () => Share.share('${item.arabic}\n\n${item.translation}'),
+                    () => Share.share(
+                      [
+                        item.arabic,
+                        if (translation.isNotEmpty) translation,
+                      ].join('\n\n'),
+                    ),
               ),
             ],
           ),

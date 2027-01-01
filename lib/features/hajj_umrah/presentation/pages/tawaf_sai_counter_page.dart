@@ -9,6 +9,7 @@ import '../../../../shared/widgets/glass_card.dart';
 import '../../../../shared/widgets/ring_progress_painter.dart';
 import '../../../quran/presentation/controllers/quran_providers.dart';
 import '../../data/hajj_umrah_content.dart';
+import '../../l10n/hajj_umrah_l10n.dart';
 import '../controllers/tawaf_sai_counter_provider.dart';
 
 class TawafSaiCounterPage extends ConsumerWidget {
@@ -65,7 +66,9 @@ class TawafSaiCounterPage extends ConsumerWidget {
                 ),
               ),
               Expanded(
-                child: Center(
+                // Shrinks when a short screen or the mini player leaves no room.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -147,7 +150,7 @@ class TawafSaiCounterPage extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          dua.name,
+                          dua.localizedName(context),
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
                             fontSize: 13,
@@ -170,8 +173,8 @@ class TawafSaiCounterPage extends ConsumerWidget {
                         const SizedBox(height: 6),
                         Text(
                           dua.translation.isNotEmpty
-                              ? dua.translation
-                              : dua.note,
+                              ? dua.localizedTranslation(context)
+                              : dua.localizedNote(context),
                           style: TextStyle(
                             color: AppColors.mutedText(context),
                             fontSize: 13,

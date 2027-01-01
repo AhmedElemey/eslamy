@@ -366,7 +366,8 @@ class _DuaOfTheDayPage extends ConsumerWidget {
                   ),
                 ),
               ),
-              if (dua.translation.isNotEmpty) ...[
+              // The translations are English.
+              if (l10n.localeName != 'ar' && dua.translation.isNotEmpty) ...[
                 const SizedBox(height: 4),
                 Text(
                   dua.translation,

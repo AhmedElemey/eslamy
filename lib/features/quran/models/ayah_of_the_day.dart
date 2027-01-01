@@ -14,6 +14,10 @@ class AyahOfTheDay {
   /// only happens once the current date no longer matches this key.
   final String dateKey;
 
+  /// The edition [translationText] is from; null when saved by an older
+  /// version of the app.
+  final String? edition;
+
   const AyahOfTheDay({
     required this.chapterNumber,
     required this.chapterArabicName,
@@ -22,6 +26,7 @@ class AyahOfTheDay {
     required this.arabicText,
     required this.translationText,
     required this.dateKey,
+    this.edition,
   });
 
   factory AyahOfTheDay.fromJson(Map<String, dynamic> json) => AyahOfTheDay(
@@ -32,6 +37,7 @@ class AyahOfTheDay {
     arabicText: json['arabicText'] as String,
     translationText: json['translationText'] as String,
     dateKey: json['dateKey'] as String,
+    edition: json['edition'] as String?,
   );
 
   Map<String, dynamic> toJson() => {
@@ -42,5 +48,6 @@ class AyahOfTheDay {
     'arabicText': arabicText,
     'translationText': translationText,
     'dateKey': dateKey,
+    'edition': edition,
   };
 }
