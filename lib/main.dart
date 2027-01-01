@@ -157,7 +157,13 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 Future<void> _initFirebaseMessaging() async {
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
   final fcm = FirebaseMessaging.instance;
-  await fcm.requestPermission(alert: true, badge: true, sound: true);
+  try {
+    await fcm.requestPermission(alert: true, badge: true, sound: true);
+  } catch (e) {
+    // Android can't ask while the app has no page open, as when a headset
+    // starts playback. It is asked again the next time the app starts.
+    debugPrint('Asking for notification permission failed: $e');
+  }
   // iOS: show foreground notifications
   await fcm.setForegroundNotificationPresentationOptions(
     alert: true,
@@ -310,7 +316,9 @@ Future<void> _ensureOverlayPermissionAndShowBubble(
   AppLocalizations l10n,
 ) async {
   if (!Platform.isAndroid) return;
-  if (await BubbleOverlayChannel.hasOverlayPermission()) {
+  final allowed = await BubbleOverlayChannel.hasOverlayPermission();
+  if (allowed == null) return;
+  if (allowed) {
     await BubbleOverlayChannel.show();
     return;
   }
