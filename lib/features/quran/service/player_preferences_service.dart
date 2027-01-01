@@ -10,6 +10,7 @@ class PlayerPreferencesService {
 
   static const _progressKey = 'listening_progress';
   static const _speedKey = 'playback_speed';
+  static const _stopAtEndKey = 'stop_at_surah_end';
   static const _favoriteRecitersKey = 'favorite_reciters';
 
   static Future<ListeningProgress?> loadProgress() async {
@@ -40,6 +41,13 @@ class PlayerPreferencesService {
 
   static Future<void> saveSpeed(double speed) async {
     await (await SharedPreferences.getInstance()).setDouble(_speedKey, speed);
+  }
+
+  static Future<bool> loadStopAtEnd() async =>
+      (await SharedPreferences.getInstance()).getBool(_stopAtEndKey) ?? false;
+
+  static Future<void> saveStopAtEnd(bool stop) async {
+    await (await SharedPreferences.getInstance()).setBool(_stopAtEndKey, stop);
   }
 
   static Future<List<String>> loadFavoriteReciters() async =>

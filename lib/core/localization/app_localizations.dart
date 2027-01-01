@@ -4266,6 +4266,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not open the live page'**
   String get quranRadioCouldNotOpen;
+
+  /// No description provided for @stopAtSurahEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop at the end of the surah'**
+  String get stopAtSurahEnd;
+
+  /// No description provided for @stopAtSurahEndHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Doesn\'t go on to the next surah'**
+  String get stopAtSurahEndHint;
+
+  /// No description provided for @stopAtSurahEndShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Then stop'**
+  String get stopAtSurahEndShort;
 }
 
 class _AppLocalizationsDelegate

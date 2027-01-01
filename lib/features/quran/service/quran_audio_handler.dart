@@ -222,7 +222,7 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
         if (sleepNow) cancelSleepTimer();
         final next = nextSurah;
         if (_intent == _PlayIntent.surah && next != null) {
-          if (sleepNow) {
+          if (sleepNow || stopAtEnd.value) {
             _reportStartOf(next);
             unawaited(_pauseAndRewind());
             return;
@@ -232,8 +232,8 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
           unawaited(_skipSafely(() => playSurah(next)));
           return;
         }
-        // The last surah (114, or the reciter's last) finished: reset to the start and pause
-        // rather than wrapping around.
+        // The last surah (114, or the reciter's last) finished: reset to the
+        // start and pause rather than wrapping around.
         _progressController.add(null);
         unawaited(_pauseAndRewind());
       },
@@ -314,6 +314,10 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
   /// How many more times the current surah or range starts over once this pass
   /// ends: 0 is no repeat, null repeats until the user stops.
   final ValueNotifier<int?> repeatsLeft = ValueNotifier(0);
+
+  /// Whether a surah, once its repeats are done, pauses instead of going on
+  /// to the next one. Unlike the end-of-surah [sleepTimer] it stays on.
+  final ValueNotifier<bool> stopAtEnd = ValueNotifier(false);
 
   // Non-null while playing a specific ayah range (from `playAyahRange`);
   // null while playing a whole surah (from `playSurah`). Holds the ordered
@@ -450,9 +454,11 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
   /// ends; null repeats until the user stops. Applies to what is loaded now:
   /// another surah starts without repeating.
   void setRepeatsLeft(int? times) {
-    // A sleep timer set for the end of this pass contradicts repeating it.
-    if (times != 0 && sleepTimer.value != null && _sleepsAtEnd) {
-      cancelSleepTimer();
+    // Repeating forever never reaches the end that these wait for. A few
+    // repeats do, so then playback stops after the last of them.
+    if (times == null) {
+      if (sleepTimer.value != null && _sleepsAtEnd) cancelSleepTimer();
+      if (!isRangeMode) _saveStopAtEnd(false);
     }
     if (isRangeMode) {
       setRepeatTarget(times == null ? null : _completedPlays + 1 + times);
@@ -460,6 +466,31 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
     }
     _surahRepeatsLeft = times;
     _publishRepeatsLeft();
+  }
+
+  /// Chooses between pausing and going on to the next surah at the end.
+  void setStopAtEnd(bool stop) {
+    if (stop && repeatsLeft.value == null) setRepeatsLeft(0);
+    _saveStopAtEnd(stop);
+  }
+
+  void _saveStopAtEnd(bool stop) {
+    if (stopAtEnd.value == stop) return;
+    stopAtEnd.value = stop;
+    unawaited(
+      PlayerPreferencesService.saveStopAtEnd(stop).catchError((Object e) {
+        debugPrint('Quran stop-at-end save failed: $e');
+      }),
+    );
+  }
+
+  /// Applies the choice made in an earlier session.
+  Future<void> restoreStopAtEnd() async {
+    try {
+      stopAtEnd.value = await PlayerPreferencesService.loadStopAtEnd();
+    } catch (e) {
+      debugPrint('Quran stop-at-end restore failed: $e');
+    }
   }
 
   void _publishRepeatsLeft() {
@@ -1281,12 +1312,12 @@ class QuranAudioHandler extends BaseAudioHandler with SeekHandler {
     });
   }
 
-  /// Pauses when the current pass of the surah or range ends, so any repeats
-  /// still to come are dropped.
+  /// Pauses when the surah or range ends, after any repeats still to come.
+  /// Endless repeats are dropped, since they would never end.
   void sleepAtEndOfTrack() {
     _sleepCountdown?.cancel();
     sleepTimer.value = const SleepTimer.endOfTrack();
-    setRepeatsLeft(0);
+    if (repeatsLeft.value == null) setRepeatsLeft(0);
   }
 
   void cancelSleepTimer() {

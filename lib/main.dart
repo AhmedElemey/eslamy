@@ -83,6 +83,7 @@ Future<void> main() async {
       });
       BubbleOverlayChannel.setOpenNowPlayingHandler(openNowPlayingPage);
       unawaited(_audioHandler.restoreSpeed());
+      unawaited(_audioHandler.restoreStopAtEnd());
       _audioHandler.playbackFailures.listen((_) => _showPlaybackFailure());
 
       await Firebase.initializeApp(
