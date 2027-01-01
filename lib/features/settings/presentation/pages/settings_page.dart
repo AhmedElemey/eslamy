@@ -256,108 +256,108 @@ class SettingsPage extends ConsumerWidget {
                       title: l10n.sectionDailyWerdTime,
                     ),
                     const SizedBox(height: 8),
-                    FutureBuilder<TimeOfDay?>(
-                      future: SettingsDatabase().getWerdTime(),
-                      builder: (context, snap) {
-                        final current = snap.data;
-                        return Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            OutlinedButton(
-                              onPressed: () async {
-                                final now = TimeOfDay.now();
-                                final picked = await showTimePicker(
-                                  context: context,
-                                  initialTime: current ?? now,
-                                );
-                                if (picked != null) {
-                                  await SettingsDatabase().setWerdTime(picked);
-                                  try {
-                                    await NotificationService()
-                                        .requestPermissions();
-                                  } catch (_) {
-                                    // Best-effort — still try to schedule below.
-                                  }
-                                  await NotificationService().scheduleDaily(
-                                    time: picked,
-                                    title: l10n.sectionDailyWerdTime,
-                                    body: l10n.werdTimeSavedAndScheduled,
-                                  );
-                                  if (!context.mounted) return;
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        l10n.werdTimeSavedAndScheduled,
-                                      ),
-                                    ),
-                                  );
-                                }
-                              },
-                              child: Text(
-                                current != null
-                                    ? '${current.hour.toString().padLeft(2, '0')}:${current.minute.toString().padLeft(2, '0')}'
-                                    : l10n.pickTime,
-                              ),
-                            ),
-                            FilledButton(
-                              onPressed: () async {
+                    // Rebuilt after a pick, so the button shows the new time.
+                    StatefulBuilder(
+                      builder:
+                          (context, rebuild) => FutureBuilder<TimeOfDay?>(
+                            future: SettingsDatabase().getWerdTime(),
+                            builder: (context, snap) {
+                              final current = snap.data;
+                              Future<void> schedule(
+                                TimeOfDay time,
+                                String message,
+                              ) async {
                                 try {
                                   await NotificationService()
                                       .requestPermissions();
                                 } catch (_) {
                                   // Best-effort — still try to schedule below.
                                 }
-                                final t =
-                                    await SettingsDatabase().getWerdTime();
-                                if (t != null) {
-                                  await NotificationService().scheduleDaily(
-                                    time: t,
-                                    title: l10n.sectionDailyWerdTime,
-                                    body: l10n.werdTimeSavedAndScheduled,
-                                  );
-                                  if (!context.mounted) return;
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(l10n.reminderScheduled),
-                                    ),
-                                  );
-                                }
-                              },
-                              child: Text(l10n.scheduleButton),
-                            ),
-                            OutlinedButton(
-                              onPressed: () async {
-                                try {
-                                  await NotificationService()
-                                      .requestPermissions();
-                                } catch (_) {
-                                  // Best-effort — still check/show below.
-                                }
-                                final enabled =
-                                    await NotificationService()
-                                        .areNotificationsEnabled();
-                                if (!enabled) {
-                                  if (!context.mounted) return;
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        l10n.notificationsDisabledMessage,
-                                      ),
-                                    ),
-                                  );
-                                  return;
-                                }
-                                await NotificationService().showNow(
-                                  title: l10n.testNotificationTitle,
-                                  body: l10n.testNotificationBody,
+                                await NotificationService().scheduleDaily(
+                                  time: time,
+                                  title: l10n.notificationChannelDailyWerd,
+                                  body:
+                                      l10n.notificationChannelDailyWerdDescription,
                                 );
-                              },
-                              child: Text(l10n.testNowButton),
-                            ),
-                          ],
-                        );
-                      },
+                                if (!context.mounted) return;
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text(message)),
+                                );
+                              }
+
+                              Future<void> pick() async {
+                                final picked = await showTimePicker(
+                                  context: context,
+                                  initialTime: current ?? TimeOfDay.now(),
+                                );
+                                if (picked == null) return;
+                                await SettingsDatabase().setWerdTime(picked);
+                                if (context.mounted) rebuild(() {});
+                                await schedule(
+                                  picked,
+                                  l10n.werdTimeSavedAndScheduled,
+                                );
+                              }
+
+                              return Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  OutlinedButton(
+                                    onPressed: pick,
+                                    child: Text(
+                                      current != null
+                                          ? '${current.hour.toString().padLeft(2, '0')}:${current.minute.toString().padLeft(2, '0')}'
+                                          : l10n.pickTime,
+                                    ),
+                                  ),
+                                  FilledButton(
+                                    // With no time chosen yet there is nothing to
+                                    // schedule: ask for it.
+                                    onPressed:
+                                        current == null
+                                            ? pick
+                                            : () => schedule(
+                                              current,
+                                              l10n.reminderScheduled,
+                                            ),
+                                    child: Text(l10n.scheduleButton),
+                                  ),
+                                  OutlinedButton(
+                                    onPressed: () async {
+                                      try {
+                                        await NotificationService()
+                                            .requestPermissions();
+                                      } catch (_) {
+                                        // Best-effort — still check/show below.
+                                      }
+                                      final enabled =
+                                          await NotificationService()
+                                              .areNotificationsEnabled();
+                                      if (!enabled) {
+                                        if (!context.mounted) return;
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              l10n.notificationsDisabledMessage,
+                                            ),
+                                          ),
+                                        );
+                                        return;
+                                      }
+                                      await NotificationService().showNow(
+                                        title: l10n.testNotificationTitle,
+                                        body: l10n.testNotificationBody,
+                                      );
+                                    },
+                                    child: Text(l10n.testNowButton),
+                                  ),
+                                ],
+                              );
+                            },
+                          ),
                     ),
                   ],
                 ),

@@ -744,5 +744,8 @@
   "sheikhSurahsAvailable": "{count, plural, =1{سورة واحدة} =2{سورتان} few{{count} سور} other{{count} سورة}}",
   "quranRadioTitle": "إذاعة القرآن الكريم",
   "quranRadioDescription": "البث المباشر من القاهرة على موقع ماسبيرو",
-  "quranRadioCouldNotOpen": "تعذّر فتح صفحة البث"
+  "quranRadioCouldNotOpen": "تعذّر فتح صفحة البث",
+  "stopAtSurahEnd": "الوقوف عند نهاية السورة",
+  "stopAtSurahEndHint": "من غير ما يكمل على السورة اللي بعدها",
+  "stopAtSurahEndShort": "يقف بعدها"
 }

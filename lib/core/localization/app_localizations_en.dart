@@ -2520,4 +2520,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranRadioCouldNotOpen => 'Could not open the live page';
+
+  @override
+  String get stopAtSurahEnd => 'Stop at the end of the surah';
+
+  @override
+  String get stopAtSurahEndHint => 'Doesn\'t go on to the next surah';
+
+  @override
+  String get stopAtSurahEndShort => 'Then stop';
 }

@@ -110,31 +110,54 @@ class RepeatButton extends StatelessWidget {
           handler.isRangeMode ? l10n.repeatRangeTitle : l10n.repeatSurahTitle,
       options:
           (sheetContext) => [
-            for (final times in _choices)
-              ListTile(
-                leading: Icon(switch (times) {
-                  0 => Icons.arrow_forward_rounded,
-                  1 => Icons.repeat_one_rounded,
-                  null => Icons.all_inclusive_rounded,
-                  _ => Icons.repeat_rounded,
-                }),
-                title: Text(switch (times) {
-                  0 => l10n.repeatOff,
-                  null => l10n.repeatForever,
-                  _ => l10n.repeatTimes(times),
-                }),
-                trailing:
-                    handler.repeatsLeft.value == times
-                        ? Icon(
-                          Icons.check_rounded,
-                          color: AppColors.primaryOnBg(context),
-                        )
-                        : null,
-                onTap: () {
-                  handler.setRepeatsLeft(times);
-                  Navigator.of(sheetContext).pop();
-                },
-              ),
+            ListenableBuilder(
+              listenable: Listenable.merge([
+                handler.repeatsLeft,
+                handler.stopAtEnd,
+              ]),
+              builder:
+                  (context, _) => Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (final times in _choices)
+                        ListTile(
+                          leading: Icon(switch (times) {
+                            0 => Icons.arrow_forward_rounded,
+                            1 => Icons.repeat_one_rounded,
+                            null => Icons.all_inclusive_rounded,
+                            _ => Icons.repeat_rounded,
+                          }),
+                          title: Text(switch (times) {
+                            0 => l10n.repeatOff,
+                            null => l10n.repeatForever,
+                            _ => l10n.repeatTimes(times),
+                          }),
+                          trailing:
+                              handler.repeatsLeft.value == times
+                                  ? Icon(
+                                    Icons.check_rounded,
+                                    color: AppColors.primaryOnBg(context),
+                                  )
+                                  : null,
+                          onTap: () {
+                            handler.setRepeatsLeft(times);
+                            Navigator.of(sheetContext).pop();
+                          },
+                        ),
+                      // An ayah range always stops at its end.
+                      if (!handler.isRangeMode) ...[
+                        const Divider(height: 8),
+                        SwitchListTile(
+                          secondary: const Icon(Icons.stop_circle_outlined),
+                          title: Text(l10n.stopAtSurahEnd),
+                          subtitle: Text(l10n.stopAtSurahEndHint),
+                          value: handler.stopAtEnd.value,
+                          onChanged: handler.setStopAtEnd,
+                        ),
+                      ],
+                    ],
+                  ),
+            ),
           ],
     );
   }
@@ -142,23 +165,27 @@ class RepeatButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return ValueListenableBuilder<int?>(
-      valueListenable: handler.repeatsLeft,
-      builder:
-          (context, left, _) => PlayerOptionButton(
-            icon:
-                left == null
-                    ? Icons.all_inclusive_rounded
-                    : Icons.repeat_rounded,
-            label: switch (left) {
-              0 => l10n.repeatLabel,
-              null => l10n.repeatForeverShort,
-              _ => l10n.repeatTimesShort(left),
-            },
-            color: left == 0 ? color : AppColors.gold,
-            tooltip: l10n.repeatLabel,
-            onPressed: () => _open(context),
-          ),
+    return ListenableBuilder(
+      listenable: Listenable.merge([handler.repeatsLeft, handler.stopAtEnd]),
+      builder: (context, _) {
+        final left = handler.repeatsLeft.value;
+        final stops = handler.stopAtEnd.value && !handler.isRangeMode;
+        return PlayerOptionButton(
+          icon: switch (left) {
+            null => Icons.all_inclusive_rounded,
+            0 when stops => Icons.stop_circle_outlined,
+            _ => Icons.repeat_rounded,
+          },
+          label: switch (left) {
+            0 => stops ? l10n.stopAtSurahEndShort : l10n.repeatLabel,
+            null => l10n.repeatForeverShort,
+            _ => l10n.repeatTimesShort(left),
+          },
+          color: left == 0 && !stops ? color : AppColors.gold,
+          tooltip: l10n.repeatLabel,
+          onPressed: () => _open(context),
+        );
+      },
     );
   }
 }

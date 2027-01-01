@@ -119,8 +119,8 @@ class _BackupPageState extends ConsumerState<BackupPage> {
       if (werd != null) {
         await NotificationService().scheduleDaily(
           time: werd,
-          title: l10n.sectionDailyWerdTime,
-          body: l10n.werdTimeSavedAndScheduled,
+          title: l10n.notificationChannelDailyWerd,
+          body: l10n.notificationChannelDailyWerdDescription,
         );
       }
       final review = await settings.getTimeValue('hifz_review_time');
